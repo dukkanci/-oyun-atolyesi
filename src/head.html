@@ -7,7 +7,8 @@
   // Dynamically set base href for GitHub Pages deployment (must run before manifest link AND before loading bundled scripts)
   (function() {
     var path = window.location.pathname;
-    var match = path.match(/^(\/-[^\/]+\/[^\/]+\/)/);
+    // Match /-repo-name/ pattern for GitHub Pages project sites
+    var match = path.match(/^(\/-[^\/]+\/)/);
     if (match && match[1] !== '/') {
       document.querySelector('base').href = match[1];
     }
