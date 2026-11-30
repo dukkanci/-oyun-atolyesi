@@ -69,11 +69,12 @@ function assemble() {
     "<script>\n", read("supabase.js"), "</script>\n",
     // y-deps-bundled.js MUST load FIRST - it defines Y and YWebsocket globals
     "<script>\n", read("y-deps-bundled.js"), "</script>\n",
+    // y-websocket-bundled.js MUST load before tiptap-editor.js (provides Y.WebsocketProvider)
+    "<script>\n", read("y-websocket-bundled.js"), "</script>\n",
     // These files depend on Y and YWebsocket being global
     "<script>\n", read("yjs-client.js"), "</script>\n",
     "<script>\n", read("yjs-store.js"), "</script>\n",
     "<script>\n", read("tiptap-editor.js"), "</script>\n",
-    "<script>\n", read("y-websocket-bundled.js"), "</script>\n",
     "<script>\n", read("app.js"), "</script>\n",
     "\n</body></html>",
   ];
