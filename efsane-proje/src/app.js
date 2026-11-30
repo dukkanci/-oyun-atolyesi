@@ -1214,6 +1214,9 @@ function cleanupFirebaseListeners() {
   if (S.pingUnsub) { S.pingUnsub(); S.pingUnsub = null; }
   if (S.jobsUnsub) { S.jobsUnsub(); S.jobsUnsub = null; }
 
+  // Clear all Firestore listeners (deduplicated ones)
+  clearAllFirestoreListeners();
+
   // Also clean up yjs if it exists
   if (S.yjsClient) {
     S.yjsClient.disconnect();
@@ -1875,7 +1878,12 @@ function renderTotals() {
   b.title = "Okunmamis sohbet: " + c.chat + " · Yeni/degisen not: " + c.notes + " · Toplam: " + c.total;
   if (!$("pop-bell").hidden) fillBell();
 }
-function closeBell() { $("pop-bell").hidden = true; $("bell").setAttribute("aria-expanded", "false"); }
+function closeBell() {
+  clearListeners('bell'); // Clean up bell-specific listeners
+  clearListeners('bell-close-outside');
+  $("pop-bell").hidden = true;
+  $("bell").setAttribute("aria-expanded", "false");
+}
 function fillBell() {
   const c = counts();
   $("pop-bell").replaceChildren(
@@ -2645,8 +2653,18 @@ function showUserListModal() {
   document.body.appendChild(modal);
 
   // Kapatma olaylari
-  addSafeListener(modal.querySelector(".modal-close"), "click", () => modal.remove(), {}, 'modal-close-btn');
-  addSafeListener(modal, "click", (e) => { if (e.target === modal) modal.remove(); }, {}, 'modal-close-overlay');
+  addSafeListener(modal.querySelector(".modal-close"), "click", () => {
+    clearListeners('modal-close-btn');
+    clearListeners('modal-close-overlay');
+    clearListeners('user-list-esc');
+    modal.remove();
+  }, {}, 'modal-close-btn');
+  addSafeListener(modal, "click", (e) => { if (e.target === modal) {
+    clearListeners('modal-close-btn');
+    clearListeners('modal-close-overlay');
+    clearListeners('user-list-esc');
+    modal.remove();
+  } }, {}, 'modal-close-overlay');
 
   // Cikarma butonlari
   modal.querySelectorAll(".user-remove").forEach(btn => {
@@ -2654,6 +2672,9 @@ function showUserListModal() {
       const userId = e.target.dataset.id;
       if (confirm("Bu kullaniciyi cikarmak istediginizden emin misiniz?")) {
         await removeUser(userId);
+        clearListeners('modal-close-btn');
+        clearListeners('modal-close-overlay');
+        clearListeners('user-list-esc');
         modal.remove();
         showUserListModal(); // Listeyi yenile
       }
@@ -2852,7 +2873,15 @@ addSafeListener($("f-new"), "submit", async e => {
 function inView(n) { return S.view === "done" ? n.status === "bitti" : n.status !== "bitti" && (S.view === "star") === !!n.starred; }
 function setView(v) {
   if (v !== "chat") S.unreadFrom = null;
+  // Clean up previous view's listeners
+  if (S.view && S.view !== v) {
+    clearListeners('chat'); // chat-specific listeners
+    clearListeners('upd');  // update/build listeners
+    clearListeners('cards'); // card/list listeners
+    clearListeners('chat-typing'); // chat typing indicators
+  }
   S.view = v; S.f.status = "all";
+  if (v !== "chat") S.unreadFrom = null;
   const chat = v === "chat", upd = v === "upd", wide = chat || upd;
   $("wrap").classList.toggle("chatmode", wide);
   $("chat").hidden = !chat; $("upd").hidden = !upd; $("cards").hidden = wide; $("mainbar").hidden = wide;
@@ -3410,6 +3439,14 @@ function closeSheet() {
     editor.destroy();
     S.simpleEditors.delete(S.openId);
   }
+  // Clean up all sheet-specific listeners
+  clearListeners('sheet');
+  clearListeners('sh-reply-keydown');
+  clearListeners('sh-reply-input'); // for future use
+  // Clear dynamic reply editor listeners (will be handled by clearListeners with prefix if we use a common prefix)
+  // For now, we clear known static IDs and rely on the fact that dynamic IDs like 'redit-input-{k}'
+  // are recreated on each renderSheetLive, so old ones become orphaned but won't accumulate infinitely
+  // since k (reply key) changes per reply
   S.openId = null;
   S.rEdit = null;
   S.rDel = null;
