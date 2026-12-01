@@ -11495,7 +11495,7 @@ ${err.toString()}`);
     }
   };
 
-  // ../node_modules/lib0/map.js
+  // ../../node_modules/lib0/map.js
   var create10 = () => /* @__PURE__ */ new Map();
   var copy3 = (m) => {
     const r = create10();
@@ -11527,10 +11527,10 @@ ${err.toString()}`);
     return false;
   };
 
-  // ../node_modules/lib0/set.js
+  // ../../node_modules/lib0/set.js
   var create11 = () => /* @__PURE__ */ new Set();
 
-  // ../node_modules/lib0/array.js
+  // ../../node_modules/lib0/array.js
   var last2 = (arr) => arr[arr.length - 1];
   var appendTo2 = (dest, src) => {
     for (let i = 0; i < src.length; i++) {
@@ -11563,7 +11563,7 @@ ${err.toString()}`);
   };
   var isArray3 = Array.isArray;
 
-  // ../node_modules/lib0/observable.js
+  // ../../node_modules/lib0/observable.js
   var ObservableV22 = class {
     constructor() {
       this._observers = create10();
@@ -11685,7 +11685,7 @@ ${err.toString()}`);
     }
   };
 
-  // ../node_modules/lib0/math.js
+  // ../../node_modules/lib0/math.js
   var floor2 = Math.floor;
   var abs2 = Math.abs;
   var min2 = (a, b) => a < b ? a : b;
@@ -11694,7 +11694,7 @@ ${err.toString()}`);
   var pow2 = Math.pow;
   var isNegativeZero2 = (n) => n !== 0 ? n < 0 : 1 / n < 0;
 
-  // ../node_modules/lib0/binary.js
+  // ../../node_modules/lib0/binary.js
   var BIT110 = 1;
   var BIT210 = 2;
   var BIT33 = 4;
@@ -11736,7 +11736,7 @@ ${err.toString()}`);
   var BITS302 = BIT312 - 1;
   var BITS312 = 2147483647;
 
-  // ../node_modules/lib0/number.js
+  // ../../node_modules/lib0/number.js
   var MAX_SAFE_INTEGER2 = Number.MAX_SAFE_INTEGER;
   var MIN_SAFE_INTEGER2 = Number.MIN_SAFE_INTEGER;
   var LOWEST_INT322 = 1 << 31;
@@ -11744,7 +11744,7 @@ ${err.toString()}`);
   var isNaN4 = Number.isNaN;
   var parseInt2 = Number.parseInt;
 
-  // ../node_modules/lib0/string.js
+  // ../../node_modules/lib0/string.js
   var fromCharCode2 = String.fromCharCode;
   var fromCodePoint2 = String.fromCodePoint;
   var MAX_UTF16_CHARACTER2 = fromCharCode2(65535);
@@ -11775,7 +11775,7 @@ ${err.toString()}`);
   }
   var repeat2 = (source, n) => unfold2(n, () => source).join("");
 
-  // ../node_modules/lib0/encoding.js
+  // ../../node_modules/lib0/encoding.js
   var Encoder2 = class {
     constructor() {
       this.cpos = 0;
@@ -12082,7 +12082,7 @@ ${err.toString()}`);
     }
   };
 
-  // ../node_modules/lib0/error.js
+  // ../../node_modules/lib0/error.js
   var create12 = (s) => new Error(s);
   var methodUnimplemented2 = () => {
     throw create12("Method unimplemented");
@@ -12091,7 +12091,7 @@ ${err.toString()}`);
     throw create12("Unexpected case");
   };
 
-  // ../node_modules/lib0/decoding.js
+  // ../../node_modules/lib0/decoding.js
   var errorUnexpectedEndOfArray2 = create12("Unexpected end of array");
   var errorIntegerOutOfRange2 = create12("Integer out of Range");
   var subarray2 = (arr, begin, len) => {
@@ -12346,11 +12346,11 @@ ${err.toString()}`);
     }
   };
 
-  // ../node_modules/lib0/webcrypto.js
+  // ../../node_modules/lib0/webcrypto.js
   var subtle2 = crypto.subtle;
   var getRandomValues2 = crypto.getRandomValues.bind(crypto);
 
-  // ../node_modules/lib0/random.js
+  // ../../node_modules/lib0/random.js
   var uint323 = () => getRandomValues2(new Uint32Array(1))[0];
   var uuidv4Template2 = "10000000-1000-4000-8000" + -1e11;
   var uuidv42 = () => uuidv4Template2.replace(
@@ -12359,20 +12359,20 @@ ${err.toString()}`);
     (c) => (c ^ uint323() & 15 >> c / 4).toString(16)
   );
 
-  // ../node_modules/lib0/time.js
+  // ../../node_modules/lib0/time.js
   var getUnixTime2 = Date.now;
 
-  // ../node_modules/lib0/promise.js
+  // ../../node_modules/lib0/promise.js
   var create13 = (f) => (
     /** @type {Promise<T>} */
     new Promise(f)
   );
   var all3 = Promise.all.bind(Promise);
 
-  // ../node_modules/lib0/conditions.js
+  // ../../node_modules/lib0/conditions.js
   var undefinedToNull2 = (v) => v === void 0 ? null : v;
 
-  // ../node_modules/lib0/storage.js
+  // ../../node_modules/lib0/storage.js
   var VarStoragePolyfill2 = class {
     constructor() {
       this.map = /* @__PURE__ */ new Map();
@@ -12412,11 +12412,11 @@ ${err.toString()}`);
     eventHandler
   );
 
-  // ../node_modules/lib0/trait/equality.js
+  // ../../node_modules/lib0/trait/equality.js
   var EqualityTraitSymbol2 = /* @__PURE__ */ Symbol("Equality");
   var equals2 = (a, b) => a === b || !!a?.[EqualityTraitSymbol2]?.(b) || false;
 
-  // ../node_modules/lib0/object.js
+  // ../../node_modules/lib0/object.js
   var isObject2 = (o) => typeof o === "object";
   var assign2 = Object.assign;
   var keys2 = Object.keys;
@@ -12460,7 +12460,7 @@ ${err.toString()}`);
     return freeze2(o);
   };
 
-  // ../node_modules/lib0/function.js
+  // ../../node_modules/lib0/function.js
   var callAll2 = (fs, args3, i = 0) => {
     try {
       for (; i < fs.length; i++) {
@@ -12549,7 +12549,7 @@ ${err.toString()}`);
   };
   var isOneOf2 = (value, options) => options.includes(value);
 
-  // ../node_modules/lib0/environment.js
+  // ../../node_modules/lib0/environment.js
   var isNode2 = typeof process !== "undefined" && process.release && /node|io\.js/.test(process.release.name) && Object.prototype.toString.call(typeof process !== "undefined" ? process : 0) === "[object process]";
   var isBrowser2 = typeof window !== "undefined" && typeof document !== "undefined" && !isNode2;
   var isMac2 = typeof navigator !== "undefined" ? /Mac/.test(navigator.platform) : false;
@@ -12603,7 +12603,7 @@ ${err.toString()}`);
   var supportsColor2 = forceColor2 || !hasParam2("--no-colors") && // @todo deprecate --no-colors
   !hasConf2("no-color") && (!isNode2 || process.stdout.isTTY) && (!isNode2 || hasParam2("--color") || getVariable2("COLORTERM") !== null || (getVariable2("TERM") || "").includes("color"));
 
-  // ../node_modules/lib0/buffer.js
+  // ../../node_modules/lib0/buffer.js
   var createUint8ArrayFromLen2 = (len) => new Uint8Array(len);
   var createUint8ArrayFromArrayBuffer2 = (buffer) => new Uint8Array(buffer);
   var toBase64Browser2 = (bytes) => {
@@ -12631,7 +12631,7 @@ ${err.toString()}`);
     return newBuf;
   };
 
-  // ../node_modules/lib0/pair.js
+  // ../../node_modules/lib0/pair.js
   var Pair2 = class {
     /**
      * @param {L} left
@@ -12644,7 +12644,7 @@ ${err.toString()}`);
   };
   var create14 = (left, right) => new Pair2(left, right);
 
-  // ../node_modules/lib0/prng.js
+  // ../../node_modules/lib0/prng.js
   var bool2 = (gen) => gen.next() >= 0.5;
   var int532 = (gen, min3, max3) => floor2(gen.next() * (max3 + 1 - min3) + min3);
   var int322 = (gen, min3, max3) => floor2(gen.next() * (max3 + 1 - min3) + min3);
@@ -12660,7 +12660,7 @@ ${err.toString()}`);
   };
   var oneOf2 = (gen, array) => array[int312(gen, 0, array.length - 1)];
 
-  // ../node_modules/lib0/schema.js
+  // ../../node_modules/lib0/schema.js
   var schemaSymbol2 = /* @__PURE__ */ Symbol("0schema");
   var ValidationError2 = class {
     constructor() {
@@ -13396,7 +13396,7 @@ ${err.toString()}`);
     _random2($2(schema), gen)
   );
 
-  // ../node_modules/lib0/dom.js
+  // ../../node_modules/lib0/dom.js
   var doc2 = (
     /** @type {Document} */
     typeof document !== "undefined" ? document : {}
@@ -13418,10 +13418,10 @@ ${err.toString()}`);
   var DOCUMENT_FRAGMENT_NODE2 = doc2.DOCUMENT_FRAGMENT_NODE;
   var $node2 = $custom2((el) => el.nodeType === DOCUMENT_NODE2);
 
-  // ../node_modules/lib0/symbol.js
+  // ../../node_modules/lib0/symbol.js
   var create15 = Symbol;
 
-  // ../node_modules/lib0/logging.common.js
+  // ../../node_modules/lib0/logging.common.js
   var BOLD2 = create15();
   var UNBOLD2 = create15();
   var BLUE2 = create15();
@@ -13463,7 +13463,7 @@ ${err.toString()}`);
   };
   var lastLoggingTime2 = getUnixTime2();
 
-  // ../node_modules/lib0/logging.js
+  // ../../node_modules/lib0/logging.js
   var _browserStyleMap2 = {
     [BOLD2]: create14("font-weight", "bold"),
     [UNBOLD2]: create14("font-weight", "normal"),
@@ -13533,7 +13533,7 @@ ${err.toString()}`);
   };
   var vconsoles2 = create11();
 
-  // ../node_modules/lib0/iterator.js
+  // ../../node_modules/lib0/iterator.js
   var createIterator2 = (next) => ({
     /**
      * @return {IterableIterator<T>}
@@ -13556,7 +13556,7 @@ ${err.toString()}`);
     return { done, value: done ? void 0 : fmap(value) };
   });
 
-  // ../node_modules/yjs/dist/yjs.mjs
+  // ../../node_modules/yjs/dist/yjs.mjs
   var DeleteItem2 = class {
     /**
      * @param {number} clock
@@ -19991,7 +19991,7 @@ ${err.toString()}`);
   }
   glo2[importIdentifier2] = true;
 
-  // ../node_modules/lib0/broadcastchannel.js
+  // ../../node_modules/lib0/broadcastchannel.js
   var channels = /* @__PURE__ */ new Map();
   var LocalStoragePolyfill = class {
     /**
@@ -20042,7 +20042,7 @@ ${err.toString()}`);
     c.subs.forEach((sub) => sub(data, origin));
   };
 
-  // ../node_modules/y-protocols/sync.js
+  // ../../node_modules/y-protocols/sync.js
   var messageYjsSyncStep1 = 0;
   var messageYjsSyncStep2 = 1;
   var messageYjsUpdate = 2;
@@ -20090,7 +20090,7 @@ ${err.toString()}`);
     return messageType;
   };
 
-  // ../node_modules/y-protocols/auth.js
+  // ../../node_modules/y-protocols/auth.js
   var messagePermissionDenied = 0;
   var readAuthMessage = (decoder, y, permissionDeniedHandler2) => {
     switch (readVarUint2(decoder)) {
@@ -20099,7 +20099,7 @@ ${err.toString()}`);
     }
   };
 
-  // ../node_modules/y-protocols/awareness.js
+  // ../../node_modules/y-protocols/awareness.js
   var outdatedTimeout = 3e4;
   var Awareness = class extends Observable2 {
     /**
@@ -20301,10 +20301,10 @@ ${err.toString()}`);
     }
   };
 
-  // ../node_modules/lib0/url.js
+  // ../../node_modules/lib0/url.js
   var encodeQueryParams = (params3) => map6(params3, (val, key) => `${encodeURIComponent(key)}=${encodeURIComponent(val)}`).join("&");
 
-  // ../node_modules/y-websocket/src/y-websocket.js
+  // ../../node_modules/y-websocket/src/y-websocket.js
   var messageSync = 0;
   var messageQueryAwareness = 3;
   var messageAwareness = 1;
