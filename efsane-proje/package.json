@@ -1,13 +1,19 @@
 {
   "name": "oyun-atolyesi",
   "private": true,
+  "type": "module",
   "description": "Oyun Atölyesi — bağımsız HTML/JS tek sayfalık ekip uygulaması",
   "scripts": {
-    "build": "node build.js",
-    "check": "node build.js --check",
-    "dev": "node build.js --dev",
+    "build": "node build.cjs",
+    "check": "node build.cjs --check",
+    "dev": "node build.cjs --dev",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:ui": "playwright test --ui",
+    "test:all": "npm run test && npm run test:e2e"
   },
   "dependencies": {
     "lib0": "^0.2.120",
@@ -17,6 +23,7 @@
     "yjs": "^13.6.33"
   },
   "devDependencies": {
+    "@playwright/test": "^1.45.0",
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.0.1",
     "vitest": "^5.1.2"

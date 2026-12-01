@@ -689,6 +689,9 @@ async function boot() {
     route();
   }, () => show("s-noaccess"));
 
+  // Fallback: ensure route() is called even if onSnapshot doesn't fire immediately
+  route();
+
   // Fix: gizli dosya input'una name attribute ekle (form validation hatasi onlemi)
   setSafeTimeout(() => {
     const fileInput = document.getElementById("nw-file");
@@ -3457,6 +3460,10 @@ addSafeListener(document, "keydown", e => {
   const lb = document.querySelector(".lightbox");
   if (lb) lb.remove(); else if (S.openId) closeSheet();
 }, {}, 'global-escape');
+  renderNewKinds();
+  // Force show login screen as last resort
+  show("s-login");
+}
 
 function openSheet(id) {
   const n = S.notes.find(x => x.id === id); if (!n) return;
@@ -3765,6 +3772,5 @@ async function deleteReply(id, k) {
   if (ok) { S.rDel = null; renderSheetLive(); toast("Yanit silindi"); }
 }
 
-renderNewKinds();
 boot();
 

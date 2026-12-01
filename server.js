@@ -15,10 +15,15 @@ const wss = new WebSocket.Server({ server });
 // Store connected clients for signaling
 const clients = new Set();
 
+// Serve index.html explicitly for root path (before static to avoid directory listing)
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
 // Serve static files
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Fallback to index.html for SPA routing
+// Fallback to index.html for SPA routing (other routes)
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
