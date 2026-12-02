@@ -1,0 +1,318 @@
+<!-- skip to main content -->
+<a href="#main-content" class="skip-link" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;">Ana içeriğe atla</a>
+
+<!-- Avatar SVG symbols (defined once, reused via <use>) -->
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="avatar-baykus" viewBox="0 0 64 64"><rect width="64" height="64" fill="#33265a"/><path d="M15 17l8 9M49 17l-8 9" stroke="#6b4428" stroke-width="5" stroke-linecap="round"/><ellipse cx="32" cy="39" rx="19" ry="22" fill="#8a5a3b"/><ellipse cx="32" cy="47" rx="11" ry="12" fill="#d8b48a"/><circle cx="24" cy="31" r="8" fill="#fff"/><circle cx="40" cy="31" r="8" fill="#fff"/><circle cx="24" cy="31" r="4.6" fill="#f2b705"/><circle cx="40" cy="31" r="4.6" fill="#f2b705"/><circle cx="24" cy="31" r="2.3" fill="#111"/><circle cx="40" cy="31" r="2.3" fill="#111"/><path d="M29 37l3 5 3-5z" fill="#f29e05"/></symbol>
+  <symbol id="avatar-tilki" viewBox="0 0 64 64"><rect width="64" height="64" fill="#173a4a"/><path d="M13 12l12 15-8 5z" fill="#e8711c"/><path d="M51 12l-12 15 8 5z" fill="#e8711c"/><path d="M16 16l6 8-3 2z" fill="#3a1a08"/><path d="M48 16l-6 8 3 2z" fill="#3a1a08"/><path d="M12 32Q14 20 32 20Q50 20 52 32L32 55Z" fill="#f07f22"/><path d="M12 32L32 55L25 37Z" fill="#fff3e6"/><path d="M52 32L32 55L39 37Z" fill="#fff3e6"/><circle cx="32" cy="52" r="3" fill="#1a1a1a"/><ellipse cx="25" cy="31" rx="2.2" ry="3" fill="#1a1a1a"/><ellipse cx="39" cy="31" rx="2.2" ry="3" fill="#1a1a1a"/></symbol>
+  <symbol id="avatar-panda" viewBox="0 0 64 64"><rect width="64" height="64" fill="#2b6a4b"/><circle cx="17" cy="18" r="7" fill="#111"/><circle cx="47" cy="18" r="7" fill="#111"/><ellipse cx="32" cy="35" rx="20" ry="19" fill="#f7f7f2"/><ellipse cx="24" cy="33" rx="5" ry="6.5" transform="rotate(-25 24 33)" fill="#111"/><ellipse cx="40" cy="33" rx="5" ry="6.5" transform="rotate(25 40 33)" fill="#111"/><circle cx="24.5" cy="32" r="1.8" fill="#fff"/><circle cx="39.5" cy="32" r="1.8" fill="#fff"/><ellipse cx="32" cy="42" rx="3.5" ry="2.5" fill="#111"/><path d="M28 46q4 3 8 0" stroke="#111" stroke-width="1.6" fill="none"/></symbol>
+  <symbol id="avatar-kurt" viewBox="0 0 64 64"><rect width="64" height="64" fill="#4a1820"/><path d="M14 9l9 19-11 2z" fill="#6f7a83"/><path d="M50 9l-9 19 11 2z" fill="#6f7a83"/><path d="M12 30Q14 18 32 18Q50 18 52 30L44 48L32 56L20 48Z" fill="#8d98a1"/><path d="M24 40L32 56L40 40Q32 36 24 40Z" fill="#e6e9ec"/><circle cx="32" cy="50" r="2.8" fill="#111"/><ellipse cx="25" cy="31" rx="2.8" ry="1.9" fill="#ffd23f"/><ellipse cx="39" cy="31" rx="2.8" ry="1.9" fill="#ffd23f"/><circle cx="25" cy="31" r="1.1" fill="#111"/><circle cx="39" cy="31" r="1.1" fill="#111"/><path d="M21 27.5l7 2M43 27.5l-7 2" stroke="#2a2f33" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="avatar-kedi" viewBox="0 0 64 64"><rect width="64" height="64" fill="#b07a00"/><path d="M14 12l12 12-12 6z" fill="#2b2b2e"/><path d="M50 12l-12 12 12 6z" fill="#2b2b2e"/><ellipse cx="32" cy="36" rx="19" ry="17" fill="#2b2b2e"/><ellipse cx="25" cy="33" rx="3.5" ry="4.2" fill="#7ee081"/><ellipse cx="39" cy="33" rx="3.5" ry="4.2" fill="#7ee081"/><ellipse cx="25" cy="33" rx="1.1" ry="3.4" fill="#111"/><ellipse cx="39" cy="33" rx="1.1" ry="3.4" fill="#111"/><path d="M30 40h4l-2 2.5z" fill="#ff8fb1"/><path d="M13 40l11 1M13 44l11-1M51 40l-11 1M51 44l-11-1" stroke="#dddddd" stroke-width="1"/></symbol>
+  <symbol id="avatar-ayi" viewBox="0 0 64 64"><rect width="64" height="64" fill="#2d4f8a"/><circle cx="16" cy="18" r="8" fill="#7a4a24"/><circle cx="48" cy="18" r="8" fill="#7a4a24"/><circle cx="16" cy="18" r="4" fill="#c48a5a"/><circle cx="48" cy="18" r="4" fill="#c48a5a"/><circle cx="32" cy="36" r="20" fill="#8b5a2b"/><ellipse cx="32" cy="43" rx="9" ry="7" fill="#d9a874"/><ellipse cx="32" cy="40" rx="3.6" ry="2.6" fill="#2a1a0e"/><circle cx="24" cy="31" r="2.4" fill="#111"/><circle cx="40" cy="31" r="2.4" fill="#111"/><path d="M29 46q3 2 6 0" stroke="#2a1a0e" stroke-width="1.5" fill="none"/></symbol>
+  <symbol id="avatar-tavsan" viewBox="0 0 64 64"><rect width="64" height="64" fill="#a3174f"/><ellipse cx="24" cy="16" rx="5" ry="14" fill="#f1eef0"/><ellipse cx="40" cy="16" rx="5" ry="14" fill="#f1eef0"/><ellipse cx="24" cy="17" rx="2.4" ry="10" fill="#ffb3c7"/><ellipse cx="40" cy="17" rx="2.4" ry="10" fill="#ffb3c7"/><circle cx="32" cy="40" r="17" fill="#f1eef0"/><circle cx="26" cy="37" r="2.3" fill="#111"/><circle cx="38" cy="37" r="2.3" fill="#111"/><path d="M30 43h4l-2 2.4z" fill="#ff7aa0"/><path d="M32 45.5v2.5M29 49q3 2 6 0" stroke="#555555" stroke-width="1.2" fill="none"/></symbol>
+  <symbol id="avatar-penguen" viewBox="0 0 64 64"><rect width="64" height="64" fill="#3b8fc0"/><ellipse cx="32" cy="36" rx="20" ry="24" fill="#1b1f24"/><ellipse cx="32" cy="42" rx="13" ry="17" fill="#f5f5f5"/><circle cx="26" cy="28" r="2.6" fill="#ffffff"/><circle cx="38" cy="28" r="2.6" fill="#ffffff"/><circle cx="26" cy="28" r="1.4" fill="#111"/><circle cx="38" cy="28" r="1.4" fill="#111"/><path d="M28 32l4 5 4-5z" fill="#f5a623"/></symbol>
+  <symbol id="avatar-kurbaga" viewBox="0 0 64 64"><rect width="64" height="64" fill="#14213d"/><circle cx="21" cy="22" r="8" fill="#4caf50"/><circle cx="43" cy="22" r="8" fill="#4caf50"/><ellipse cx="32" cy="40" rx="21" ry="16" fill="#4caf50"/><circle cx="21" cy="22" r="4.5" fill="#ffffff"/><circle cx="43" cy="22" r="4.5" fill="#ffffff"/><circle cx="21" cy="22" r="2.3" fill="#111"/><circle cx="43" cy="22" r="2.3" fill="#111"/><path d="M20 42q12 9 24 0" stroke="#1b5e20" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="27" cy="35" r="1" fill="#1b5e20"/><circle cx="37" cy="35" r="1" fill="#1b5e20"/></symbol>
+  <symbol id="avatar-aslan" viewBox="0 0 64 64"><rect width="64" height="64" fill="#3a3f47"/><circle cx="32" cy="34" r="24" fill="#b5651d"/><circle cx="32" cy="35" r="16" fill="#f2c46d"/><circle cx="26" cy="32" r="2.2" fill="#111"/><circle cx="38" cy="32" r="2.2" fill="#111"/><path d="M29 38h6l-3 3z" fill="#5a3210"/><path d="M32 41v3M28 46q4 2 8 0" stroke="#5a3210" stroke-width="1.4" fill="none"/></symbol>
+</svg>
+
+<!-- loading -->
+<section id="s-loading" class="gate">
+  <div class="gate-card"><span class="label">Oyun Atölyesi</span><p>Atölye açılıyor…</p></div>
+</section>
+
+<!-- no db access -->
+<section id="s-noaccess" class="gate" hidden>
+  <div class="gate-card">
+    <h1>Atölyeye ulaşılamıyor</h1>
+    <p>Bu sayfa yerel modda çalışıyor. Veriler tarayıcınızda saklanır.</p>
+  </div>
+</section>
+
+<!-- username login -->
+<section id="s-login" class="gate" hidden>
+  <div class="gate-card">
+    <div class="gate-mark"><span style="background:var(--k-fikir)"></span><span style="background:var(--k-mekanik)"></span><span style="background:var(--k-hikaye)"></span><span style="background:var(--k-sanat)"></span></div>
+    <h1>Oyun Atölyesi</h1>
+    <p>Kullanıcı adınızı girip atölyeye girin.</p>
+    <form id="f-login">
+      <label class="label" for="lg-username">Kullanıcı adı</label>
+      <input class="field" id="lg-username" required maxlength="30" placeholder="ör. oyuncu1" autocomplete="username">
+      <p class="err" id="lg-err"></p>
+      <button class="btn primary" type="submit">Giriş Yap</button>
+    </form>
+  </div>
+</section>
+
+<!-- welcome screen after login - shows "Lobi Listele" button -->
+<section id="s-welcome" class="gate" hidden>
+  <div class="gate-card welcome-card">
+    <div class="welcome-header">
+      <h1>Hoş Geldiniz, <span id="welcome-username"></span>!</h1>
+    </div>
+    <p class="welcome-desc">Atölyelerinizi görmek ve yönetmek için lobiyi açın.</p>
+    <button class="btn primary" id="btn-open-lobby" type="button">Lobi Listele</button>
+    <button class="btn ghost" id="btn-logout-welcome" type="button">Çıkış Yap</button>
+  </div>
+</section>
+
+<!-- waiting for setup (cannot write) -->
+<section id="s-wait" class="gate" hidden>
+  <div class="gate-card">
+    <h1>Atölye henüz kurulmadı</h1>
+    <p>Sayfanın sahibi önce oyun adını belirlemeli. Kurulum bitince bu ekran kendiliğinden giriş ekranına döner.</p>
+  </div>
+</section>
+
+<!-- lobby - atölye listesi ve yönetimi -->
+<section id="s-lobby" class="gate" hidden>
+  <div class="gate-card lobby-card">
+    <div class="lobby-header">
+      <h1>Oyun Atölyesi</h1>
+      <div class="lobby-user">
+        <span id="lobby-username"></span>
+        <button class="btn ghost" id="btn-logout-lobby" type="button">Çıkış</button>
+      </div>
+    </div>
+    <div class="lobby-content">
+      <div class="lobby-section">
+        <h2>Tüm Atölyeler</h2>
+        <div id="lobby-workshops" class="workshop-list">
+          <div class="empty">Henüz atölyeniz yok. Yeni atölye oluşturun veya davet koduyla katılın.</div>
+        </div>
+      </div>
+      <div class="lobby-actions">
+        <button class="btn primary" id="btn-create-workshop" type="button">Yeni Atölye Oluştur</button>
+        <button class="btn" id="btn-join-workshop" type="button">Davet Kodu ile Katıl</button>
+        <button class="btn ghost" id="btn-refresh-lobby" type="button" title="Lobiyi yenile">🔄 Yenile</button>
+      </div>
+    </div>
+
+    <!-- Create workshop modal -->
+    <dialog id="create-workshop-modal" class="modal-overlay">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>Yeni Atölye Oluştur</h3>
+          <button class="modal-close" aria-label="Kapat">×</button>
+        </div>
+        <form id="f-create-workshop" style="display:grid;gap:8px" method="dialog">
+          <label class="label" for="cw-game">Atölye Adı</label>
+          <input class="field" id="cw-game" name="cw-game" maxlength="60" required placeholder="ör. Proje Fener">
+          <p class="err" id="cw-err"></p>
+          <button class="btn primary" type="submit">Oluştur</button>
+          <button class="btn ghost" type="button" id="btn-cancel-create">İptal</button>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- Join workshop modal -->
+    <dialog id="join-workshop-modal" class="modal-overlay">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>Davet Kodu ile Katıl</h3>
+          <button class="modal-close" aria-label="Kapat">×</button>
+        </div>
+        <form id="f-join-workshop" style="display:grid;gap:8px" method="dialog">
+          <label class="label" for="jw-code">Davet Kodu</label>
+          <input class="field" id="jw-code" name="jw-code" maxlength="60" required placeholder="ör. a1b2c3d4e5f6">
+          <p class="err" id="jw-err"></p>
+          <button class="btn primary" type="submit">Katıl</button>
+          <button class="btn ghost" type="button" id="btn-cancel-join">İptal</button>
+        </form>
+      </div>
+    </dialog>
+  </div>
+</section>
+
+<!-- app -->
+<div id="s-app" hidden>
+  <header class="top">
+    <div class="top-in">
+      <div class="brand"><span class="label">Atölye</span><h1 id="game-name">—</h1></div>
+      <div class="menu" id="bellwrap">
+        <button class="bell" id="bell" type="button" aria-expanded="false" aria-label="Bildirimler">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <span class="bparts" id="bell-parts"></span>
+          <span class="bn" id="bell-n">0</span>
+        </button>
+        <div class="pop" id="pop-bell" hidden></div>
+      </div>
+      <div class="people" id="people"></div>
+      <button class="btn ghost" id="btn-sound" type="button" title="Yeni içerik geldiğinde ses çal">Ses açık</button>
+      <div class="menu">
+        <button class="btn ghost" id="btn-settings" aria-expanded="false">Ayarlar</button>
+        <div class="pop" id="pop-settings" hidden>
+          <form id="f-game" style="display:grid;gap:8px">
+            <label class="label" for="st-game">Oyun adı</label>
+            <input class="field" id="st-game" maxlength="60" required>
+            <button class="btn" type="submit">Adı kaydet</button>
+          </form>
+          <div style="display:grid;gap:6px">
+            <span class="label">Davet kodu (arkadaşına gönder)</span>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <code id="inv-link-value" style="flex:1;background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-family:var(--f-mono);font-size:13px;word-break:break-all"></code>
+              <button class="btn" type="button" id="btn-copy-invite" title="Kopyala">Kopyala</button>
+              <button class="btn" type="button" id="btn-generate-invite" title="Yeni davet kodu oluştur">Yeniden Oluştur</button>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px">
+              <input type="text" id="invite-code-input" class="field" placeholder="Davet kodunu buraya yapıştır" style="flex:1;min-width:200px" title="Arkadaşın gönderdiği davet kodunu buraya yapıştır">
+              <button class="btn" type="button" id="btn-apply-invite" title="Davet kodunu uygula">Katıl</button>
+            </div>
+            <span class="hint">Bu kodu arkadaşına gönder. O "Katıl" butonuna basıp kodu yapıştırıp atölyeye girecek. Veya arkadaşın gönderdiği davet kodunu yukarıya yapıştırıp "Katıl" butonuna bas.</span>
+          </div>
+          <div style="display:grid;gap:6px">
+            <span class="label">Profil fotoğrafın</span>
+            <div class="kinds" id="av-list"></div>
+          </div>
+          <div style="display:grid;gap:6px">
+            <span class="label">Hesap</span>
+            <button class="btn danger" id="btn-logout" type="button">Çıkış yap</button>
+          </div>
+          <div style="display:grid;gap:6px">
+            <span class="label">Kullanıcılar</span>
+            <button class="btn" id="btn-user-list" type="button">Kullanıcı Listesi</button>
+          </div>
+          <div style="display:grid;gap:6px">
+            <span class="label">Bildirim seslerini dinle</span>
+            <div class="kinds" id="snd-list"></div>
+          </div>
+          <div style="display:grid;gap:6px" id="collab-settings" hidden>
+            <span class="label">İşbirlikli düzenleme</span>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <label class="chip" style="cursor:pointer">
+                <input type="checkbox" id="collab-toggle" style="width:18px;height:18px;accent-color:var(--teal)">
+                <span id="collab-toggle-label">Gerçek zamanlı işbirlikli düzenlemeyi etkinleştir</span>
+              </label>
+            </div>
+            <span class="hint" id="collab-hint">Açıldığında bu atölyedeki herkes aynı anda notları, sohbeti ve güncellemeleri düzenleyebilir. Değişiklikler anlık senkronize olur.</span>
+          </div>
+          <form id="f-publish" style="display:grid;gap:8px">
+            <span class="label">Artifact'ı güncelle</span>
+            <p class="hint">Yerel geliştirme için: <code>node build.js</code> → <code>dist/index.html</code> oluşur.</p>
+            <button class="btn" type="button" id="btn-publish" onclick="publishArtifact()">Artifact'ı Güncelle</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="nowrite" id="nowrite" hidden>Notları okuyabiliyorsun ama yazamıyorsun. Sayfanın sahibi Paylaş menüsünden seni <b>Düzenleyici</b> olarak eklemeli; herkese açık link açıksa onu da kapatmalı.</div>
+  <div class="wrap" id="wrap main-content">
+    <aside class="side">
+      <form class="panel" id="f-new">
+        <h2>Yeni not</h2>
+        <input class="field" id="nw-title" placeholder="Başlık" maxlength="120" required>
+        <div class="field" id="nw-editor" data-placeholder="Fikrini, mekaniği, hikâye parçasını yaz…" style="min-height:120px"></div>
+        <div class="up">
+          <div class="thumbs" id="nw-thumbs"></div>
+          <label class="btn" for="nw-file" id="nw-filebtn">Görsel / video ekle<input type="file" id="nw-file" accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm" multiple hidden></label>
+          <span class="hint" id="nw-uphint">Sürükleyip bırakabilir ya da Ctrl+V ile yapıştırabilirsin.</span>
+        </div>
+        <span class="label">Tür</span>
+        <div class="kinds" id="nw-kinds"></div>
+        <button class="btn primary" type="submit" id="nw-submit">Notu ekle</button>
+        <p class="err" id="nw-err"></p>
+      </form>
+      <div class="panel">
+        <h2>Göster</h2>
+        <span class="label">Kim yazdı</span>
+        <div class="seg" id="flt-who"></div>
+        <span class="label" id="lbl-status">Durum</span>
+        <div class="seg" id="flt-status" style="grid-template-columns:repeat(4,1fr)"></div>
+        <span class="label">İçerik</span>
+        <div class="seg" id="flt-media" style="grid-template-columns:repeat(4,1fr)"></div>
+        <span class="label">Tür</span>
+        <div class="kinds" id="flt-kinds"></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tab-active" aria-selected="true">Çalışma masası <span class="n" id="n-active"></span></button>
+        <button type="button" role="tab" id="tab-star" aria-selected="false">★ Yıldızlılar <span class="n" id="n-star"></span></button>
+        <button type="button" role="tab" id="tab-done" aria-selected="false">✓ Bitenler <span class="n" id="n-done"></span></button>
+        <button type="button" role="tab" id="tab-chat" aria-selected="false">Sohbet <span class="n unread" id="n-chat" title="Okunmamış mesaj" hidden></span></button>
+        <button type="button" role="tab" id="tab-upd" aria-selected="false">Güncellemeler <span class="n unread" id="n-upd" title="Yeni güncelleme" hidden></span></button>
+      </div>
+      <div class="donesum" id="donesum" hidden></div>
+      <div class="mainbar" id="mainbar">
+        <input class="field" id="q" type="search" placeholder="Notlarda ara">
+        <button class="chip" id="fresh-clear" type="button" aria-pressed="true" hidden>Sadece yeniler ✕</button>
+        <span class="label" id="count"></span>
+      </div>
+      <div class="cards" id="cards"></div>
+      <section class="panel chat" id="chat" hidden>
+        <div class="chat-head"><h2>Sohbet</h2><span class="chat-online" id="chat-online"></span><span class="vcall" id="vcall" hidden><button type="button" id="vc-join">📞 Sesli sohbete katıl</button><button type="button" id="vc-mute" hidden aria-label="Mikrofonu kapat veya aç" title="Mikrofonu kapat / aç">🎙️</button><span class="vc-who" id="vc-who"></span></span><span class="hint">Fikirlerden ayrı, ikinizin konuşma alanı · Enter gönderir, Shift + Enter yeni satır</span></div>
+        <div class="chat-log" id="chat-log" aria-live="polite"></div>
+        <div class="typing" id="typing" aria-live="polite" hidden></div>
+        <div class="replybar" id="replybar" hidden></div>
+        <div class="epop" id="emoji-pop" hidden></div>
+        <div class="epop" id="poll-pop" hidden></div>
+        <div class="chat-att" id="chat-att" hidden></div>
+        <form class="chat-form" id="f-chat">
+          <label class="btn" for="chat-file" id="chat-filebtn" title="Fotoğraf ya da dosya ekle (Ctrl+V ile de yapıştırabilirsin)">Dosya<input type="file" id="chat-file" accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm,application/pdf,.pdf,.txt,.md,.csv,.json,.mp4,.webm" multiple hidden></label>
+          <button class="btn" type="button" id="emoji-btn" aria-expanded="false" aria-label="Emoji ve sticker" title="Emoji ve sticker">😊</button>
+          <button class="btn" type="button" id="poll-btn" aria-expanded="false" aria-label="Oylama başlat" title="Oylama başlat">📊</button>
+          <button class="btn" type="button" id="voice-btn" aria-pressed="false" aria-label="Sesli mesaj kaydet" title="Sesli mesaj kaydet: bir kez tıkla başlasın, tekrar tıkla gönderilsin">🎤</button>
+          <textarea class="field" id="chat-in" rows="2" placeholder="Mesaj yaz, Enter ile gönder · fotoğraf ya da dosyayı Ctrl+V ile yapıştır ya da sürükle…" aria-label="Mesaj"></textarea>
+          <button class="btn primary" type="submit">Gönder</button>
+        </form>
+      </section>
+      <section class="panel chat upd" id="upd" hidden>
+        <div class="chat-head"><h2>Güncellemeler</h2><span class="hint">Oyunun ilerlemesi ve sürüm notları. Herkes yeni güncelleme notu ekleyebilir, eklenince herkese bildirim gider.</span></div>
+        <div class="ai-body">
+          <div class="ai-col">
+            <div class="prog">
+              <span class="label">Oyunun durumu</span>
+              <div class="pbar"><i id="upd-bar"></i></div>
+              <div class="prow2">
+                <select class="field" id="upd-phase" aria-label="Aşama"><option value="fikir">Fikir aşaması</option><option value="prototip">Prototip</option><option value="alfa">Alfa</option><option value="beta">Beta</option><option value="yayin">Yayında</option></select>
+                <input type="range" id="upd-pct" min="0" max="100" step="5" value="0" aria-label="Tamamlanma yüzdesi">
+                <b class="mono" id="upd-pctv">%0</b>
+              </div>
+              <span class="hint" id="upd-pmeta"></span>
+            </div>
+            <form class="ai-add" id="f-upd">
+              <span class="label">Yeni güncelleme notu</span>
+              <div class="prow2">
+                <input class="field" id="upd-ver" maxlength="20" placeholder="Sürüm (ör. v0.3)" style="max-width:150px">
+                <select class="field" id="upd-type" aria-label="Tür"><option value="ozellik">Yeni özellik</option><option value="duzeltme">Hata düzeltme</option><option value="icerik">İçerik / hikâye</option><option value="denge">Denge / ayar</option><option value="gorsel">Görsel / ses</option><option value="diger">Diğer</option></select>
+              </div>
+              <input class="field" id="upd-title" maxlength="120" placeholder="Başlık (ör. Envanter sistemi eklendi)" required>
+              <textarea class="field" id="upd-body" rows="5" placeholder="Neler değişti? Maddeler halinde yazabilirsin:&#10;- Yeni düşman tipi&#10;- Zipla hatası düzeltildi"></textarea>
+              <button class="btn primary" type="submit">Güncellemeyi yayınla</button>
+              <p class="err" id="upd-err"></p>
+            </form>
+            <form class="ai-add" id="f-build">
+              <span class="label">Oyunun güncel dosyalarını yükle</span>
+              <div class="prow2">
+                <input class="field" id="bd-ver" maxlength="20" placeholder="Sürüm (ör. v0.4)" style="max-width:150px" required>
+                <input class="field" id="bd-note" maxlength="200" placeholder="Kısa not (ör. Windows test sürümü)">
+              </div>
+              <input class="field" id="bd-file" type="file" multiple aria-label="Dosya seç">
+              <input class="field" id="bd-link" type="url" maxlength="500" placeholder="Ya da bağlantı (Drive, itch.io… büyük zip/exe için)">
+              <span class="hint">Dosya başına en fazla 20 MB, sürüm başına en fazla 5 dosya. Yüklenebilen türler: görsel, PDF, MP4/WEBM, TXT, MD, CSV, JSON. Zip/exe gibi oyun paketleri platforma yüklenemiyor, onlar için bağlantı ekle. Eski sürümler silinmez, geçmişte kalır.</span>
+              <button class="btn primary" type="submit" id="bd-submit">Sürümü yükle</button>
+              <p class="err" id="bd-err"></p>
+            </form>
+          </div>
+          <div class="ai-col">
+            <span class="label">Oyun dosyaları · sürüm geçmişi</span>
+            <div class="ai-runs" id="build-list"></div>
+            <span class="label">Güncelleme geçmişi</span>
+            <div class="ai-runs" id="upd-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="panel log">
+      <h2>Son hareketler</h2>
+      <div id="events"></div>
+    </aside>
+  </div>
+</div>
+
+<div id="sheet-root"></div>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+<div class="notifs" id="notifs" aria-live="polite"></div>
+<div class="pingbar" id="pingbar" role="alert" hidden></div>
