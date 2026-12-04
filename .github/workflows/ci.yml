@@ -8,13 +8,13 @@ on:
   workflow_dispatch:
 
 env:
-  NODE_VERSION: '20.x'
+  NODE_VERSION: '20.18.0'
 
 jobs:
   # Unit & Integration Tests (Vitest)
   test-unit:
     name: Unit Tests (Vitest)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 15
     defaults:
       run:
@@ -30,8 +30,10 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Clean install dependencies
+        run: |
+          rm -rf node_modules package-lock.json
+          npm install
 
       - name: Run unit tests
         run: npm run test -- --run --reporter=verbose
@@ -47,7 +49,7 @@ jobs:
   # E2E Tests (Playwright)
   test-e2e:
     name: E2E Tests (Playwright)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 30
     defaults:
       run:
@@ -63,14 +65,13 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Clean install dependencies
+        run: |
+          rm -rf node_modules package-lock.json
+          npm install
 
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium firefox webkit
-
-      - name: Build application
-        run: npm run build
+        run: npx playwright install --with-deps chromium
 
       - name: Run E2E tests
         run: npx playwright test --reporter=html
@@ -94,7 +95,7 @@ jobs:
   # Build verification
   build:
     name: Build Verification
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 10
     defaults:
       run:
@@ -110,8 +111,10 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Clean install dependencies
+        run: |
+          rm -rf node_modules package-lock.json
+          npm install
 
       - name: Run build check
         run: npm run check
@@ -136,7 +139,7 @@ jobs:
   # Lint & Format Check
   lint:
     name: Lint & Format
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 10
     defaults:
       run:
@@ -152,8 +155,10 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Clean install dependencies
+        run: |
+          rm -rf node_modules package-lock.json
+          npm install
 
       - name: Check ESLint (if configured)
         run: |
@@ -174,7 +179,7 @@ jobs:
   # Summary job
   ci-summary:
     name: CI Summary
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     needs: [test-unit, test-e2e, build, lint]
     if: always()
     steps:

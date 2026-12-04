@@ -38,4 +38,7 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  optimizeDeps: {
+    include: ['html-encoding-sniffer', '@exodus/bytes'],
+  },
 });
