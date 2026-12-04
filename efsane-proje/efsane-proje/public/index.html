@@ -26870,6 +26870,13 @@ addSafeListener(document, "click", e => {
   }
 }, {}, 'modal-close-handler');
 
+// Global Escape key handler to close all modals
+addSafeListener(document, "keydown", e => {
+  if (e.key === "Escape") {
+    document.querySelectorAll(".modal-overlay:not([hidden])").forEach(m => m.hidden = true);
+  }
+}, {}, 'modal-close-escape');
+
 /* ---------- notifications & sound ---------- */
 let audioCtx = null;
 S.sound = ls.get("atolye-sound") !== "off";
