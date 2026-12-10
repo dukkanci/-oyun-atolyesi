@@ -87,12 +87,13 @@ test.describe('Accessibility', () => {
     await page.click('button[type="submit"]');
     await createWorkshopAndEnterApp(page, 'A11y Test');
 
-    // Check heading hierarchy
-    const h1 = page.locator('h1');
-    await expect(h1.first()).toBeVisible();
+    // Check heading hierarchy - h1 is the workshop name in header (#game-name)
+    // The first h1 in DOM is in s-noaccess (hidden), so target the visible one
+    await expect(page.locator('#game-name')).toBeVisible();
 
-    const h2 = page.locator('h2');
-    await expect(h2.first()).toBeVisible();
+    // First h2 in the app side panel (not the hidden lobby's "Tüm Atölyeler")
+    // Side panel is in aside.side, first h2 is "Yeni not" in #f-new form
+    await expect(page.locator('.side h2').first()).toBeVisible();
   });
 
   test('should have skip link for keyboard navigation', async ({ page }) => {
@@ -160,9 +161,14 @@ test.describe('Accessibility', () => {
     await page.click('button[type="submit"]');
     await createWorkshopAndEnterApp(page, 'Motion Test');
 
-    // Check that animations are disabled
-    const card = page.locator('.card').first();
-    const transition = await card.evaluate(el => getComputedStyle(el).transitionDuration);
+    // Switch to Updates tab to access the progress bar (.pbar i)
+    // which has a transition in the prefers-reduced-motion: no-preference media query
+    await page.click('#tab-upd');
+    await expect(page.locator('#upd')).toBeVisible({ timeout: 5000 });
+
+    // Check that transition is disabled on the progress bar inner element
+    const progressBar = page.locator('#upd-bar');
+    const transition = await progressBar.evaluate(el => getComputedStyle(el).transitionDuration);
     // With reduced motion, transitions should be 0s or very fast
     expect(['0s', '0.01s']).toContain(transition);
   });

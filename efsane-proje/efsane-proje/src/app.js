@@ -1597,7 +1597,7 @@ addSafeListener($("btn-logout"), "click", () => {
 addSafeListener($("btn-create-workshop"), "click", () => {
   const modal = $("create-workshop-modal");
   if (modal) {
-    modal.hidden = false;
+    modal.showModal();
     setSafeTimeout(() => {
       const input = $("cw-game");
       if (input) input.focus();
@@ -1607,7 +1607,7 @@ addSafeListener($("btn-create-workshop"), "click", () => {
 
 addSafeListener($("btn-cancel-create"), "click", () => {
   const modal = $("create-workshop-modal");
-  if (modal) modal.hidden = true;
+  if (modal) modal.close();
 });
 
 addSafeListener($("f-create-workshop"), "submit", async e => {
@@ -1619,7 +1619,7 @@ addSafeListener($("f-create-workshop"), "submit", async e => {
     const workshop = await createWorkshop(gameName);
     if (workshop) {
       const modal = $("create-workshop-modal");
-      if (modal) modal.hidden = true;
+      if (modal) modal.close();
       $("cw-game").value = "";
       toast("Atölye oluşturuldu!");
       renderLobby();
@@ -1639,7 +1639,7 @@ addSafeListener($("f-create-workshop"), "submit", async e => {
 addSafeListener($("btn-join-workshop"), "click", () => {
   const modal = $("join-workshop-modal");
   if (modal) {
-    modal.hidden = false;
+    modal.showModal();
     setSafeTimeout(() => {
       const input = $("jw-code");
       if (input) input.focus();
@@ -1649,7 +1649,7 @@ addSafeListener($("btn-join-workshop"), "click", () => {
 
 addSafeListener($("btn-cancel-join"), "click", () => {
   const modal = $("join-workshop-modal");
-  if (modal) modal.hidden = true;
+  if (modal) modal.close();
 });
 
 addSafeListener($("btn-refresh-lobby"), "click", () => {
@@ -2886,8 +2886,11 @@ function setView(v) {
   S.view = v; S.f.status = "all";
   if (v !== "chat") S.unreadFrom = null;
   const chat = v === "chat", upd = v === "upd", wide = chat || upd;
-  $("wrap").classList.toggle("chatmode", wide);
-  $("chat").hidden = !chat; $("upd").hidden = !upd; $("cards").hidden = wide; $("mainbar").hidden = wide;
+  $("main-content").classList.toggle("chatmode", wide);
+  // Use explicit attribute manipulation for reliability
+  if (chat) { $("chat").removeAttribute("hidden"); } else { $("chat").setAttribute("hidden", ""); }
+  if (upd) { $("upd").removeAttribute("hidden"); } else { $("upd").setAttribute("hidden", ""); }
+  if (wide) { $("cards").setAttribute("hidden", ""); $("mainbar").setAttribute("hidden", ""); } else { $("cards").removeAttribute("hidden"); $("mainbar").removeAttribute("hidden"); }
   if (upd) { markUpdSeen(); renderUpd(); }
   renderFilters(); renderCards();
   if (chat) { renderChat(true); markChatSeen(); setSafeTimeout(() => $("chat-in").focus(), 0); }

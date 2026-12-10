@@ -126,8 +126,8 @@ if (typeof module !== 'undefined' && module.exports) {
   // This ensures Escape key works even when modals are shown via different mechanisms
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
-      // Find all open modals and close them
-      document.querySelectorAll('dialog.modal-overlay[open], dialog.modal-overlay:not([hidden]), .modal-overlay[open], .modal-overlay:not([hidden])').forEach(function(modal) {
+      // Find all open modals (with open attribute) and close them
+      document.querySelectorAll('dialog.modal-overlay[open], .modal-overlay[open]').forEach(function(modal) {
         if (modal.close && typeof modal.close === 'function') {
           modal.close();
         } else {
@@ -135,10 +135,7 @@ if (typeof module !== 'undefined' && module.exports) {
           modal.removeAttribute('open');
         }
       });
-      // Also close any elements with class 'modal' that are visible
-      document.querySelectorAll('.modal[style*="display: block"], .modal:not([hidden])').forEach(function(modal) {
-        modal.setAttribute('hidden', '');
-      });
+      // Note: We don't hide .modal content divs here - they're inside dialogs and will be hidden when dialog closes
     }
   });
 }

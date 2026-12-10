@@ -390,19 +390,10 @@
     if (isDev) console.log('Verileri temizlemek için: localStorage.clear()');
   }
 
-  // Mock'u başlat (gerçek ortam yoksa)
+  // Mock'u başlat (gerçek ortam yoksa) - scripts are inline in body, so initialize immediately
   if (typeof window !== 'undefined') {
-    // Sayfa yüklendiğinde kontrol et
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => {
-        if (!window.claude || typeof window.claude.use !== 'function') {
-          initMock();
-        }
-      });
-    } else {
-      if (!window.claude || typeof window.claude.use !== 'function') {
-        initMock();
-      }
+    if (!window.claude || typeof window.claude.use !== 'function') {
+      initMock();
     }
   }
 

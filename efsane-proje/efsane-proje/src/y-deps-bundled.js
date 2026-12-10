@@ -21790,5 +21790,9 @@ ${reason}`);
       }
     }
   };
+  // Expose Y and YWebsocket globally for yjs-client.js and other consumers
+  var glo = (typeof globalThis !== "undefined" ? globalThis : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : {});
+  glo.Y = yjs_exports;
+  glo.YWebsocket = WebsocketProvider;
   return __toCommonJS(y_deps_entry_exports);
 })();

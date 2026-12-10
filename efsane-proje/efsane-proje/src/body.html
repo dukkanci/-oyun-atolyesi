@@ -88,13 +88,13 @@
     </div>
 
     <!-- Create workshop modal -->
-    <dialog id="create-workshop-modal" class="modal-overlay" hidden>
+    <dialog id="create-workshop-modal" class="modal-overlay">
       <div class="modal">
         <div class="modal-header">
           <h3>Yeni Atölye Oluştur</h3>
           <button class="modal-close" aria-label="Kapat">×</button>
         </div>
-        <form id="f-create-workshop" style="display:grid;gap:8px" method="dialog">
+        <form id="f-create-workshop" style="display:grid;gap:8px">
           <label class="label" for="cw-game">Atölye Adı</label>
           <input class="field" id="cw-game" name="cw-game" maxlength="60" required placeholder="ör. Proje Fener">
           <p class="err" id="cw-err"></p>
@@ -105,7 +105,7 @@
     </dialog>
 
     <!-- Join workshop modal -->
-    <dialog id="join-workshop-modal" class="modal-overlay" hidden>
+    <dialog id="join-workshop-modal" class="modal-overlay">
       <div class="modal">
         <div class="modal-header">
           <h3>Davet Kodu ile Katıl</h3>
@@ -196,7 +196,7 @@
   </header>
 
   <div class="nowrite" id="nowrite" hidden>Notları okuyabiliyorsun ama yazamıyorsun. Sayfanın sahibi Paylaş menüsünden seni <b>Düzenleyici</b> olarak eklemeli; herkese açık link açıksa onu da kapatmalı.</div>
-  <div class="wrap" id="wrap main-content">
+  <div class="wrap" id="main-content">
     <aside class="side">
       <form class="panel" id="f-new">
         <h2>Yeni not</h2>
@@ -227,11 +227,11 @@
 
     <main class="main">
       <div class="tabs" role="tablist">
-        <button type="button" role="tab" id="tab-active" aria-selected="true">Çalışma masası <span class="n" id="n-active"></span></button>
-        <button type="button" role="tab" id="tab-star" aria-selected="false">★ Yıldızlılar <span class="n" id="n-star"></span></button>
-        <button type="button" role="tab" id="tab-done" aria-selected="false">✓ Bitenler <span class="n" id="n-done"></span></button>
-        <button type="button" role="tab" id="tab-chat" aria-selected="false">Sohbet <span class="n unread" id="n-chat" title="Okunmamış mesaj" hidden></span></button>
-        <button type="button" role="tab" id="tab-upd" aria-selected="false">Güncellemeler <span class="n unread" id="n-upd" title="Yeni güncelleme" hidden></span></button>
+        <button type="button" role="tab" id="tab-active" aria-selected="true" onclick="setView('active')">Çalışma masası <span class="n" id="n-active"></span></button>
+        <button type="button" role="tab" id="tab-star" aria-selected="false" onclick="setView('star')">★ Yıldızlılar <span class="n" id="n-star"></span></button>
+        <button type="button" role="tab" id="tab-done" aria-selected="false" onclick="setView('done')">✓ Bitenler <span class="n" id="n-done"></span></button>
+        <button type="button" role="tab" id="tab-chat" aria-selected="false" onclick="setView('chat')">Sohbet <span class="n unread" id="n-chat" title="Okunmamış mesaj" hidden></span></button>
+        <button type="button" role="tab" id="tab-upd" aria-selected="false" onclick="setView('upd')">Güncellemeler <span class="n unread" id="n-upd" title="Yeni güncelleme" hidden></span></button>
       </div>
       <div class="donesum" id="donesum" hidden></div>
       <div class="mainbar" id="mainbar">

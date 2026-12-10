@@ -10,12 +10,13 @@ test.describe('Login Flow', () => {
   test('should show login screen when no username stored', async ({ page }) => {
     await expect(page.locator('#s-login')).toBeVisible();
     await expect(page.locator('#lg-username')).toBeVisible();
-    await expect(page.locator('button[type="submit"]')).toContainText('Giriş Yap');
+    // Use specific selector for login form submit button
+    await expect(page.locator('#f-login button[type="submit"]')).toContainText('Giriş Yap');
   });
 
   test('should allow user to enter username and login', async ({ page }) => {
     await page.fill('#lg-username', 'testuser');
-    await page.click('button[type="submit"]');
+    await page.click('#f-login button[type="submit"]');
 
     // Should show welcome screen or lobby
     await Promise.race([
@@ -29,13 +30,13 @@ test.describe('Login Flow', () => {
   });
 
   test('should show error for empty username', async ({ page }) => {
-    await page.click('button[type="submit"]');
+    await page.click('#f-login button[type="submit"]');
     await expect(page.locator('#lg-err')).toBeVisible();
   });
 
   test('should persist login across page reloads', async ({ page }) => {
     await page.fill('#lg-username', 'persistentuser');
-    await page.click('button[type="submit"]');
+    await page.click('#f-login button[type="submit"]');
     await Promise.race([
       page.waitForSelector('#s-welcome:not([hidden])', { timeout: 5000 }),
       page.waitForSelector('#s-lobby:not([hidden])', { timeout: 5000 })
@@ -43,17 +44,18 @@ test.describe('Login Flow', () => {
 
     await page.reload();
 
-    // Should not show login screen again
-    await expect(page.locator('#s-login')).toBeHidden();
+    // Wait for welcome or lobby to appear (boot process completes)
     await Promise.race([
       page.waitForSelector('#s-welcome:not([hidden])', { timeout: 5000 }),
       page.waitForSelector('#s-lobby:not([hidden])', { timeout: 5000 })
     ]);
+    // Login should be hidden now
+    await expect(page.locator('#s-login')).toBeHidden();
   });
 
   test('should logout and return to login screen', async ({ page }) => {
     await page.fill('#lg-username', 'logoutuser');
-    await page.click('button[type="submit"]');
+    await page.click('#f-login button[type="submit"]');
     await Promise.race([
       page.waitForSelector('#s-welcome:not([hidden])', { timeout: 5000 }),
       page.waitForSelector('#s-lobby:not([hidden])', { timeout: 5000 })
