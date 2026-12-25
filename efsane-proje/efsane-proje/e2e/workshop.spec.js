@@ -110,6 +110,11 @@ test.describe('Workshop Management', () => {
     await expect(page.locator('#pop-settings')).toBeVisible();
     await page.click('#btn-generate-invite');
     const inviteCode = await page.locator('#inv-link-value').textContent();
+    const migratedInviteCode = await page.evaluate(() => {
+      const workshop = window.localStorageBackend.exportData().collections.workshops[S.currentWorkshop];
+      return workshop.inviteToken;
+    });
+    expect(migratedInviteCode).toBe(inviteCode.trim());
 
     // Local-storage mode shares data only within the same browser profile.
     await page.click('#btn-logout');
@@ -122,6 +127,7 @@ test.describe('Workshop Management', () => {
     // Join via invite code
     await page.click('#btn-join-workshop');
     await expect(page.locator('#join-workshop-modal')).toBeVisible();
+    await page.evaluate(() => { S.workshops = []; });
     await page.fill('#jw-code', inviteCode.trim());
     await page.click('#join-workshop-modal button[type="submit"]');
 

@@ -546,6 +546,16 @@ async function write(fn, errEl) {
 /* ---------- boot & routing ---------- */
 
 async function boot() {
+  try {
+    if (window.firebaseBackendReady) await window.firebaseBackendReady;
+  } catch (e) {
+    error("Shared backend initialization failed:", e);
+    const message = $("noaccess-message");
+    if (message) message.textContent = "Paylaşımlı atölye sunucusuna bağlanılamadı. Firebase Authentication'da Anonymous girişini ve Firestore erişimini kontrol edip sayfayı yenileyin.";
+    show("s-noaccess");
+    return;
+  }
+
   const use = window.claude && window.claude.use;
   const [db, user, assets] = use ? await Promise.all([window.claude.use("db"), window.claude.use("user"), window.claude.use("assets")]) : [null, null, null];
   if (!db) { show("s-noaccess"); return; }
@@ -790,16 +800,55 @@ function startGlobalWorkshopsListener() {
     });
 }
 
+async function findWorkshopByInviteCode(code) {
+  const normalizedCode = String(code || "").trim();
+  if (!normalizedCode) return null;
+
+  const isMatch = workshop => workshop.inviteToken &&
+    String(workshop.inviteToken).trim().toLowerCase() === normalizedCode.toLowerCase() &&
+    !workshop.isDeleted;
+  const cachedWorkshop = S.workshops.find(isMatch);
+  if (cachedWorkshop) return cachedWorkshop;
+  if (!S.db) return null;
+
+  const candidates = [...new Set([
+    normalizedCode,
+    normalizedCode.toLowerCase(),
+    normalizedCode.toUpperCase()
+  ])];
+  for (const candidate of candidates) {
+    const snapshot = await S.db.collection("workshops").where("inviteToken", "==", candidate).get();
+    const workshop = snapshot.docs
+      .map(doc => ({ id: doc.id, ...doc.data() }))
+      .find(isMatch);
+    if (workshop) {
+      const index = S.workshops.findIndex(item => item.id === workshop.id);
+      if (index === -1) S.workshops.push(workshop);
+      else S.workshops[index] = workshop;
+      return workshop;
+    }
+  }
+  return null;
+}
+
 async function createWorkshop(gameName) {
   const meId = S.meId;
   if (!meId) return null;
 
   const workshopId = "ws_" + Date.now() + "_" + Math.random().toString(36).substring(2, 8);
   const now = Date.now();
+  const settingsKey = `workshop_${workshopId}_settings`;
+  const newSettings = {
+    game: gameName || "Oyun Atölyesi",
+    createdBy: meId,
+    createdAt: now,
+    workshopId: workshopId
+  };
 
   const workshopData = {
     id: workshopId,
     game: gameName || "Oyun Atölyesi",
+    settings: newSettings,
     createdBy: meId,
     createdAt: now,
     updatedAt: now,
@@ -832,13 +881,6 @@ async function createWorkshop(gameName) {
   addWorkshopToUser({ id: workshopId, game: workshopData.game, createdAt: now });
 
   // Create settings for this workshop (using a workshop-specific key)
-  const settingsKey = `workshop_${workshopId}_settings`;
-  const newSettings = {
-    game: workshopData.game,
-    createdBy: meId,
-    createdAt: now,
-    workshopId: workshopId
-  };
   ls.set(`supabase_doc_${settingsKey}`, JSON.stringify(newSettings));
 
   log("🔍 Workshop created:", workshopData);
@@ -846,40 +888,51 @@ async function createWorkshop(gameName) {
 }
 
 async function joinWorkshop(workshopId) {
-  if (!S.meId) return;
+  if (!S.meId) return false;
   const ws = S.workshops.find(w => w.id === workshopId);
-  if (!ws) return;
-  if (ws.members[S.meId]) return; // already member
+  if (!ws) return false;
+  ws.members = ws.members || {};
+  if (ws.members[S.meId]) {
+    switchWorkshop(workshopId);
+    return true;
+  }
   if (ws.memberCount >= (ws.maxMembers || MAX_MEMBERS_DEFAULT)) {
     toast("Atölye dolu!");
-    return;
+    return false;
   }
 
   const now = Date.now();
-  ws.members[S.meId] = { joinedAt: now, lastSeen: now };
-  ws.memberCount = Object.keys(ws.members).length;
-  ws.updatedAt = now;
+  const members = { ...ws.members, [S.meId]: { joinedAt: now, lastSeen: now } };
+  const memberCount = Object.keys(members).length;
 
   if (S.db) {
     try {
       await S.db.collection("workshops").doc(workshopId).update({
-        members: ws.members,
-        memberCount: ws.memberCount,
+        members: members,
+        memberCount: memberCount,
         updatedAt: now
       });
       log("🔍 Joined workshop in Firebase:", workshopId);
     } catch (e) {
       warn("Firebase join error:", e);
-      saveGlobalWorkshops(S.workshops);
+      toast("Atölyeye katılamadınız. Bağlantınızı kontrol edip tekrar deneyin.");
+      return false;
     }
   } else {
+    ws.members = members;
+    ws.memberCount = memberCount;
+    ws.updatedAt = now;
     saveGlobalWorkshops(S.workshops);
   }
 
+  ws.members = members;
+  ws.memberCount = memberCount;
+  ws.updatedAt = now;
   toast("Atölyeye katıldınız!");
   renderLobby();
   // Auto-switch to workshop
   switchWorkshop(workshopId);
+  return true;
 }
 
 async function leaveWorkshop(workshopId) {
@@ -955,7 +1008,13 @@ async function deleteWorkshop(workshopId) {
 
 function switchWorkshop(workshopId) {
   S.currentWorkshop = workshopId;
-  // Load workshop-specific settings if they exist, otherwise keep existing S.settings
+  const workshop = S.workshops.find(item => item.id === workshopId);
+  if (workshop && workshop.settings) {
+    S.settings = workshop.settings;
+    route();
+    return;
+  }
+  // Read legacy workshop settings stored before the shared backend was enabled.
   const settingsKey = `workshop_${workshopId}_settings`;
   const storedSettings = ls.get(`supabase_doc_${settingsKey}`);
   if (storedSettings) {
@@ -1523,21 +1582,19 @@ addSafeListener($("f-login"), "submit", async e => {
   const storedInviteToken = ls.get('atolye-invite');
   if (storedInviteToken) {
     log("🔍 Processing invite token after login:", storedInviteToken);
-    // Wait for global workshops to load
-    let attempts = 0;
-    while ((!S.workshops || S.workshops.length === 0) && attempts < 30) {
-      await new Promise(r => setTimeout(r, 100));
-      attempts++;
+    try {
+      const targetWorkshop = await findWorkshopByInviteCode(storedInviteToken);
+      if (targetWorkshop) {
+        if (await joinWorkshop(targetWorkshop.id)) toast("Atölyeye davet edildiniz! Hoş geldiniz!");
+      } else {
+        warn("🔍 Invalid invitation token after login, no workshop found with this token");
+        toast("Geçersiz davet kodu!");
+      }
+      ls.del('atolye-invite');
+    } catch (e) {
+      warn("Invite lookup failed after login:", e);
+      toast("Davet kodu doğrulanamadı. Bağlantınızı kontrol edip tekrar deneyin.");
     }
-    const targetWorkshop = S.workshops.find(w => w.inviteToken && w.inviteToken.trim().toLowerCase() === storedInviteToken.trim().toLowerCase() && !w.isDeleted);
-    if (targetWorkshop) {
-      await joinWorkshop(targetWorkshop.id);
-      toast("Atölyeye davet edildiniz! Hoş geldiniz!");
-    } else {
-      warn("🔍 Invalid invitation token after login, no workshop found with this token");
-      toast("Geçersiz davet kodu!");
-    }
-    ls.del('atolye-invite');
   }
 
   err.textContent = "";
@@ -1634,9 +1691,16 @@ addSafeListener($("f-join-workshop"), "submit", async e => {
   const code = $("jw-code").value.trim();
   const err = $("jw-err");
   if (!code) { err.textContent = "Davet kodu girin."; return; }
-  const workshop = S.workshops.find(w => w.inviteToken && String(w.inviteToken).toLowerCase() === code.toLowerCase() && !w.isDeleted);
+  let workshop;
+  try {
+    workshop = await findWorkshopByInviteCode(code);
+  } catch (e) {
+    warn("Invite lookup failed:", e);
+    err.textContent = "Davet kodu doğrulanamadı. Bağlantınızı kontrol edip tekrar deneyin.";
+    return;
+  }
   if (!workshop) { err.textContent = "Geçersiz davet kodu."; return; }
-  await joinWorkshop(workshop.id);
+  if (!await joinWorkshop(workshop.id)) return;
   const modal = $("join-workshop-modal");
   if (modal) modal.close();
   $("jw-code").value = "";
@@ -2536,9 +2600,16 @@ addSafeListener($("btn-copy-invite"), "click", async () => {
 addSafeListener($("btn-apply-invite"), "click", async () => {
   const input = $("invite-code-input");
   const code = input.value.trim();
-  const workshop = S.workshops.find(w => w.inviteToken && String(w.inviteToken).toLowerCase() === code.toLowerCase() && !w.isDeleted);
+  let workshop;
+  try {
+    workshop = await findWorkshopByInviteCode(code);
+  } catch (e) {
+    warn("Invite lookup failed:", e);
+    toast("Davet kodu doğrulanamadı. Bağlantınızı kontrol edip tekrar deneyin.");
+    return;
+  }
   if (!workshop) { toast("Geçersiz davet kodu."); return; }
-  await joinWorkshop(workshop.id);
+  if (!await joinWorkshop(workshop.id)) return;
   input.value = "";
   $("pop-settings").hidden = true;
 }, {}, 'apply-invite');

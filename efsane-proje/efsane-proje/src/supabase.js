@@ -116,6 +116,72 @@
     return docs;
   }
 
+  function exportLocalData() {
+    var collections = {};
+    var assets = {};
+    var collectionNames = [];
+
+    for (var i = 0; i < localStorage.length; i++) {
+      var key = localStorage.key(i);
+      if (key && key.indexOf(COLLECTION_PREFIX) === 0) {
+        var name = key.slice(COLLECTION_PREFIX.length);
+        if (collectionNames.indexOf(name) === -1) collectionNames.push(name);
+      } else if (key && key.indexOf(STORAGE_PREFIX_ASSETS) === 0) {
+        var assetId = key.slice(STORAGE_PREFIX_ASSETS.length);
+        try {
+          var asset = JSON.parse(localStorage.getItem(key));
+          if (asset && asset.data) assets[assetId] = asset;
+        } catch (e) {
+          if (isDev) console.warn('Yerel dosya dışa aktarılamadı:', assetId, e);
+        }
+      }
+    }
+
+    var documentCollections = collectionNames.concat([
+      'team', 'notes', 'chat', 'jobs', 'updates', 'builds', 'settings',
+      'lastseen', 'chatseen', 'stickers', 'pings', 'users', 'assets',
+      'rooms', 'workshop'
+    ]);
+    documentCollections = documentCollections.filter(function(name, index, all) {
+      return all.indexOf(name) === index;
+    }).sort(function(a, b) { return b.length - a.length; });
+
+    for (var j = 0; j < localStorage.length; j++) {
+      var docKey = localStorage.key(j);
+      if (!docKey || docKey.indexOf(DOC_PREFIX) !== 0) continue;
+      var suffix = docKey.slice(DOC_PREFIX.length);
+      var collectionName = documentCollections.find(function(name) {
+        return suffix.indexOf(name + '_') === 0;
+      });
+      if (!collectionName) continue;
+
+      var docId = suffix.slice(collectionName.length + 1);
+      try {
+        var storedDoc = JSON.parse(localStorage.getItem(docKey));
+        if (storedDoc && docId) {
+          if (!collections[collectionName]) collections[collectionName] = {};
+          collections[collectionName][docId] = fromSnakeCase(storedDoc);
+        }
+      } catch (e) {
+        if (isDev) console.warn('Yerel kayıt dışa aktarılamadı:', docKey, e);
+      }
+    }
+
+    for (var k = 0; k < collectionNames.length; k++) {
+      var collectionName = collectionNames[k];
+      var ids = Object.keys(getCollection(collectionName));
+      if (!collections[collectionName]) collections[collectionName] = {};
+      for (var n = 0; n < ids.length; n++) {
+        var collectionDoc = getDoc(collectionName, ids[n]);
+        if (collectionDoc && !collections[collectionName][ids[n]]) {
+          collections[collectionName][ids[n]] = fromSnakeCase(collectionDoc);
+        }
+      }
+    }
+
+    return { collections: collections, assets: assets };
+  }
+
   // Simple event system for real-time-ish updates
   var listeners = {};
 
@@ -145,6 +211,31 @@
       where: function(field, op, value) { this._query[field] = { op: op, value: value }; return this; },
       orderBy: function(field, dir) { this._orderBy = { field: field, dir: dir || 'asc' }; return this; },
       limit: function(n) { this._limit = n; return this; },
+      get: function() {
+        var self = this;
+        var results = Object.values(getAllDocs(self.tableName)).map(function(d) { return fromSnakeCase(d); });
+
+        for (var field in self._query) {
+          var q = self._query[field];
+          if (q.op === '==') results = results.filter(function(d) { return d[field] === q.value; });
+        }
+
+        if (self._orderBy) {
+          var f = self._orderBy.field;
+          var asc = self._orderBy.dir === 'asc';
+          results.sort(function(a, b) {
+            var av = a[f], bv = b[f];
+            if (av === bv) return 0;
+            return (av < bv ? -1 : 1) * (asc ? 1 : -1);
+          });
+        }
+
+        if (self._limit) results = results.slice(0, self._limit);
+        var docs = results.map(function(d) {
+          return { id: d.id, data: function() { return d; }, exists: true };
+        });
+        return Promise.resolve({ docs: docs, empty: docs.length === 0 });
+      },
       add: function(data) {
         var id = uuid();
         var now = new Date().toISOString();
@@ -302,6 +393,7 @@
   // Expose localStorage backend via window.claude.use
   // This is the primary backend - no CDN, no external dependencies
   window.claude = window.claude || {};
+  window.localStorageBackend = { exportData: exportLocalData };
   window.claude.use = function(name) {
     switch (name) {
       case 'db':

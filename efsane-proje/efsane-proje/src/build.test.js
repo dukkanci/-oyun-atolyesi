@@ -60,12 +60,13 @@ describe('Build Script', () => {
       // 4. utils.js
       // 5. mock.js
       // 6. supabase.js
-      // 7. y-deps-bundled.js (MUST be first - defines Y global)
-      // 8. y-websocket-bundled.js (MUST be before tiptap-editor)
-      // 9. yjs-client.js
-      // 10. yjs-store.js
-      // 11. tiptap-editor.js
-      // 12. app.js
+      // 7. firebase.js (waited for before the app bootstraps)
+      // 8. y-deps-bundled.js (MUST be first - defines Y global)
+      // 9. y-websocket-bundled.js (MUST be before tiptap-editor)
+      // 10. yjs-client.js
+      // 11. yjs-store.js
+      // 12. tiptap-editor.js
+      // 13. app.js
       const expectedOrder = [
         'head.html',
         'styles.css',
@@ -73,6 +74,7 @@ describe('Build Script', () => {
         'utils.js',
         'mock.js',
         'supabase.js',
+        'firebase.js',
         'y-deps-bundled.js',
         'yjs-client.js',
         'yjs-store.js',
@@ -81,7 +83,7 @@ describe('Build Script', () => {
       ];
 
       // This is more of a documentation test - the actual order is in build.cjs
-      expect(expectedOrder[6]).toBe('y-deps-bundled.js');
+      expect(expectedOrder.indexOf('firebase.js')).toBeLessThan(expectedOrder.indexOf('app.js'));
       expect(expectedOrder.indexOf('y-deps-bundled.js')).toBeLessThan(expectedOrder.indexOf('yjs-client.js'));
       expect(expectedOrder.indexOf('yjs-client.js')).toBeLessThan(expectedOrder.indexOf('tiptap-editor.js'));
     });

@@ -50,6 +50,7 @@ function assemble() {
     "<script>\n", read("utils.js"), "</script>\n",
     "<script>\n", read("mock.js"), "</script>\n",
     "<script>\n", read("supabase.js"), "</script>\n",
+    "<script>\n", read("firebase.js"), "</script>\n",
     // y-deps-bundled.js MUST load FIRST - it defines Y and YWebsocket globals
     "<script>\n", read("y-deps-bundled.js"), "</script>\n",
     // These files depend on Y and YWebsocket being global

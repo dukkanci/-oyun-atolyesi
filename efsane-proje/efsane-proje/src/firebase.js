@@ -19,24 +19,77 @@
     measurementId: "G-HHNFJ85508"
   };
 
-  // Global firebase namespace'ini bekle (CDN'den yüklenecek)
-  function waitForFirebase() {
-    return new Promise((resolve) => {
-      if (window.firebase && window.firebase.firestore && window.firebase.auth && window.firebase.storage) {
-        resolve();
-        return;
+  function hasFirebaseServices() {
+    return window.firebase && window.firebase.firestore && window.firebase.auth && window.firebase.storage;
+  }
+
+  async function migrateLocalData(db, storage) {
+    const migrationKey = 'oyun-atolyesi-firebase-migration-v1';
+    if (localStorage.getItem(migrationKey) === 'complete' || !window.localStorageBackend) return;
+
+    const localData = window.localStorageBackend.exportData();
+    const localWorkshops = localData.collections.workshops || {};
+    if (!Object.keys(localWorkshops).length) {
+      try {
+        const legacyWorkshops = JSON.parse(localStorage.getItem('atolye-global-workshops') || '[]');
+        legacyWorkshops.forEach(workshop => {
+          if (workshop && workshop.id) localWorkshops[workshop.id] = workshop;
+        });
+      } catch (e) {
+        console.warn('Legacy workshop migration data is invalid.', e);
       }
-      const check = setInterval(() => {
-        if (window.firebase && window.firebase.firestore && window.firebase.auth && window.firebase.storage) {
-          clearInterval(check);
-          resolve();
-        }
-      }, 50);
+    }
+    Object.keys(localWorkshops).forEach(workshopId => {
+      const settings = localStorage.getItem('supabase_doc_workshop_' + workshopId + '_settings');
+      if (settings && !localWorkshops[workshopId].settings) {
+        localWorkshops[workshopId].settings = JSON.parse(settings);
+      }
     });
+
+    for (const [collectionName, documents] of Object.entries(localData.collections)) {
+      const rows = Object.entries(documents);
+      for (let offset = 0; offset < rows.length; offset += 80) {
+        const chunk = rows.slice(offset, offset + 80);
+        const refs = chunk.map(([id]) => db.collection(collectionName).doc(id));
+        const snapshots = await Promise.all(refs.map(ref => ref.get()));
+        const batch = db.batch();
+        let pendingWrites = 0;
+        for (let i = 0; i < chunk.length; i++) {
+          if (!snapshots[i].exists) {
+            batch.set(refs[i], chunk[i][1]);
+            pendingWrites++;
+          }
+        }
+        if (pendingWrites) await batch.commit();
+      }
+    }
+
+    for (const [id, asset] of Object.entries(localData.assets)) {
+      const assetDoc = db.collection('assets').doc(id);
+      const existing = await assetDoc.get();
+      if (existing.exists) continue;
+
+      const storageRef = storage.ref().child('assets').child(id);
+      const upload = await storageRef.putString(
+        asset.data,
+        firebase.storage.StringFormat.DATA_URL,
+        { contentType: asset.type || 'application/octet-stream' }
+      );
+      const url = await upload.ref.getDownloadURL();
+      await assetDoc.set({
+        id: id,
+        url: url,
+        type: asset.type || 'application/octet-stream',
+        size: asset.size || 0,
+        name: asset.name || id
+      });
+    }
+
+    localStorage.setItem(migrationKey, 'complete');
   }
 
   async function initFirebase() {
-    await waitForFirebase();
+    if (!hasFirebaseServices()) throw new Error('Firebase SDK services could not be loaded.');
 
     // Firebase'i başlat
     if (!firebase.apps.length) {
@@ -48,9 +101,12 @@
     const storage = firebase.storage();
 
     // Anonymous auth ile giriş yap
-    await auth.signInAnonymously();
-    const currentUser = auth.currentUser;
+    const credential = await auth.signInAnonymously();
+    const currentUser = credential.user || auth.currentUser;
+    if (!currentUser) throw new Error('Firebase anonymous sign-in did not return a user.');
     const myUid = currentUser.uid;
+
+    await migrateLocalData(db, storage);
 
     // --- Yardımcılar ---
     const uuid = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
@@ -84,6 +140,19 @@
       limit(n) {
         this._limit = n;
         return this;
+      }
+
+      get() {
+        let query = db.collection(this.name);
+        for (const [field, { op, value }] of Object.entries(this._query)) {
+          if (op === '==') query = query.where(field, '==', value);
+        }
+        if (this._orderBy) query = query.orderBy(this._orderBy.field, this._orderBy.dir);
+        if (this._limit) query = query.limit(this._limit);
+        return query.get().then(snapshot => ({
+          docs: snapshot.docs.map(doc => ({ id: doc.id, data: () => doc.data(), exists: doc.exists })),
+          empty: snapshot.empty
+        }));
       }
 
       add(data) {
@@ -163,7 +232,7 @@
       async me() {
         const user = auth.currentUser;
         if (!user) await auth.signInAnonymously();
-        return { id: auth.currentUser.uid };
+        return { id: localStorage.getItem('atolye-meid') || auth.currentUser.uid };
       },
       async can(permission) {
         // Herkese yazma izni ver (Anonymous auth ile giriş yapan herkes)
@@ -328,35 +397,35 @@
 
   // Firebase SDK'sını CDN'den yükle
   function loadFirebaseSDK() {
-    return new Promise((resolve, reject) => {
-      if (window.firebase) {
-        resolve();
-        return;
-      }
-      // Firebase v9 compat (modular SDK but with compat for easier migration)
-      const scripts = [
-        'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
-        'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',
-        'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js',
-        'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js'
-      ];
-      let loaded = 0;
-      scripts.forEach(src => {
-        const script = document.createElement('script');
-        script.src = src;
-        script.onload = () => { loaded++; if (loaded === scripts.length) resolve(); };
-        script.onerror = reject;
-        document.head.appendChild(script);
-      });
+    if (hasFirebaseServices()) return Promise.resolve();
+    const scripts = [
+      'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
+      'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',
+      'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js',
+      'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js'
+    ];
+
+    return scripts.reduce((chain, src) => chain.then(() => new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      const timeout = setTimeout(() => reject(new Error('Firebase SDK timed out while loading.')), 15000);
+      script.src = src;
+      script.onload = () => { clearTimeout(timeout); resolve(); };
+      script.onerror = () => { clearTimeout(timeout); reject(new Error('Failed to load Firebase SDK: ' + src)); };
+      document.head.appendChild(script);
+    })), Promise.resolve()).then(() => {
+      if (!hasFirebaseServices()) throw new Error('Firebase SDK is missing required services.');
     });
   }
 
-  // Başlat
   if (typeof window !== 'undefined') {
-    loadFirebaseSDK().then(initFirebase).catch(e => {
-      if (isDev) console.error('Firebase yükleme hatası:', e);
-      // Fallback: mock.js'i yüklemeye çalış
-      if (isDev) console.log('Mock moduna düşülüyor...');
-    });
+    if (isDev) {
+      window.oyunAtolyesiBackend = 'local';
+      window.firebaseBackendReady = Promise.resolve();
+    } else {
+      window.oyunAtolyesiBackend = 'connecting';
+      window.firebaseBackendReady = loadFirebaseSDK().then(initFirebase).then(() => {
+        window.oyunAtolyesiBackend = 'firebase';
+      });
+    }
   }
 })();
