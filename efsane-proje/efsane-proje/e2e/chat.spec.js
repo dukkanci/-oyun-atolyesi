@@ -7,7 +7,7 @@ test.describe('Chat Functionality', () => {
     await page.reload();
 
     await page.fill('#lg-username', 'chatuser');
-    await page.click('button[type="submit"]');
+    await page.click('#f-login button[type="submit"]');
 
     // Wait for welcome or lobby
     await Promise.race([

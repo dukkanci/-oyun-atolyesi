@@ -8,7 +8,7 @@ test.describe('Notes CRUD', () => {
 
     // Login and create/join workshop
     await page.fill('#lg-username', 'notesuser');
-    await page.click('button[type="submit"]');
+    await page.click('#f-login button[type="submit"]');
 
     // Wait for welcome or lobby
     await Promise.race([

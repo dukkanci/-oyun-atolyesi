@@ -53,19 +53,12 @@ test.describe('Login Flow', () => {
     await expect(page.locator('#s-login')).toBeHidden();
   });
 
-  test('should logout and return to login screen', async ({ page }) => {
+  test('should logout from the welcome screen and return to login', async ({ page }) => {
     await page.fill('#lg-username', 'logoutuser');
     await page.click('#f-login button[type="submit"]');
-    await Promise.race([
-      page.waitForSelector('#s-welcome:not([hidden])', { timeout: 5000 }),
-      page.waitForSelector('#s-lobby:not([hidden])', { timeout: 5000 })
-    ]);
+    await page.waitForSelector('#s-welcome:not([hidden])', { timeout: 5000 });
+    await page.click('#btn-logout-welcome');
 
-    // Click logout from welcome or lobby
-    const logoutBtn = page.locator('#btn-logout-welcome, #btn-logout-lobby, #btn-logout').first();
-    await logoutBtn.click();
-
-    // Should return to login
     await expect(page.locator('#s-login')).toBeVisible({ timeout: 5000 });
   });
 });

@@ -84,7 +84,7 @@ test.describe('Accessibility', () => {
 
   test('should have proper heading hierarchy', async ({ page }) => {
     await page.fill('#lg-username', 'a11yuser');
-    await page.click('button[type="submit"]');
+    await page.click('#f-login button[type="submit"]');
     await createWorkshopAndEnterApp(page, 'A11y Test');
 
     // Check heading hierarchy - h1 is the workshop name in header (#game-name)
@@ -98,7 +98,7 @@ test.describe('Accessibility', () => {
 
   test('should have skip link for keyboard navigation', async ({ page }) => {
     await page.fill('#lg-username', 'skipuser');
-    await page.click('button[type="submit"]');
+    await page.click('#f-login button[type="submit"]');
     await createWorkshopAndEnterApp(page, 'Skip Link Test');
 
     // Check skip link exists
@@ -108,7 +108,7 @@ test.describe('Accessibility', () => {
 
   test('should have proper ARIA labels on interactive elements', async ({ page }) => {
     await page.fill('#lg-username', 'ariauser');
-    await page.click('button[type="submit"]');
+    await page.click('#f-login button[type="submit"]');
     await createWorkshopAndEnterApp(page, 'ARIA Test');
 
     // Check key elements have ARIA labels
@@ -122,7 +122,7 @@ test.describe('Accessibility', () => {
 
   test('should support keyboard navigation', async ({ page }) => {
     await page.fill('#lg-username', 'keyboarduser');
-    await page.click('button[type="submit"]');
+    await page.click('#f-login button[type="submit"]');
     await createWorkshopAndEnterApp(page, 'Keyboard Test');
 
     // Tab through main interactive elements
@@ -139,7 +139,7 @@ test.describe('Accessibility', () => {
 
   test('should have sufficient color contrast', async ({ page }) => {
     await page.fill('#lg-username', 'contrastuser');
-    await page.click('button[type="submit"]');
+    await page.click('#f-login button[type="submit"]');
     await createWorkshopAndEnterApp(page, 'Contrast Test');
 
     // Check primary button has proper contrast
@@ -158,7 +158,7 @@ test.describe('Accessibility', () => {
     await page.reload();
 
     await page.fill('#lg-username', 'motionuser');
-    await page.click('button[type="submit"]');
+    await page.click('#f-login button[type="submit"]');
     await createWorkshopAndEnterApp(page, 'Motion Test');
 
     // Switch to Updates tab to access the progress bar (.pbar i)

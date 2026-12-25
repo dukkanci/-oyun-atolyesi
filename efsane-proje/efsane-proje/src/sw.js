@@ -1,9 +1,10 @@
 // Oyun Atölyesi Service Worker — Offline-first caching
 // Build version injected by build.js
-const CACHE_NAME = 'atolye-v2';
+const CACHE_NAME = 'atolye-v3';
+const APP_ROOT = self.registration.scope;
 const STATIC_ASSETS = [
-  '/-oyun-atolyesi/efsane-proje/',
-  '/-oyun-atolyesi/efsane-proje/manifest.json'
+  APP_ROOT,
+  new URL('manifest.json', APP_ROOT).href
 ];
 
 // Firebase/Firestore hosts that need network-first strategy
@@ -88,7 +89,7 @@ async function networkFirst(request) {
 function offlineFallback(request) {
   // Return a simple offline page for navigation requests
   if (request.mode === 'navigate') {
-    return caches.match('/-oyun-atolyesi/efsane-proje/');
+    return caches.match(APP_ROOT);
   }
   return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
 }

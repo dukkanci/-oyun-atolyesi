@@ -17,7 +17,7 @@ for (const viewport of viewports) {
       await page.reload();
 
       await page.fill('#lg-username', `resp${viewport.name.toLowerCase()}user`);
-      await page.click('button[type="submit"]');
+      await page.click('#f-login button[type="submit"]');
 
       // Wait for welcome or lobby
       await Promise.race([
@@ -82,7 +82,7 @@ test.describe('Orientation Changes', () => {
     await page.reload();
 
     await page.fill('#lg-username', 'orientationuser');
-    await page.click('button[type="submit"]');
+    await page.click('#f-login button[type="submit"]');
     await Promise.race([
       page.waitForSelector('#s-welcome:not([hidden])', { timeout: 5000 }),
       page.waitForSelector('#s-lobby:not([hidden])', { timeout: 5000 })
@@ -126,7 +126,7 @@ test.describe('Safe Area Insets', () => {
     await page.reload();
 
     await page.fill('#lg-username', 'safeuser');
-    await page.click('button[type="submit"]');
+    await page.click('#f-login button[type="submit"]');
     await Promise.race([
       page.waitForSelector('#s-welcome:not([hidden])', { timeout: 5000 }),
       page.waitForSelector('#s-lobby:not([hidden])', { timeout: 5000 })

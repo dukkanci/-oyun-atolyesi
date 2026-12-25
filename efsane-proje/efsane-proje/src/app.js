@@ -551,13 +551,10 @@ async function boot() {
   if (!db) { show("s-noaccess"); return; }
   S.db = db; S.user = user; S.assets = assets;
 
-  // Register Service Worker for PWA/offline support
-  // Use absolute path based on current origin to work with both preview (localhost:3000/) and production (GitHub Pages)
+  // Register the Service Worker relative to the configured app base for previews and GitHub Pages.
   if ('serviceWorker' in navigator) {
     try {
-      // Determine the correct SW path: /sw.js for preview, /-oyun-atolyesi/efsane-proje/sw.js for production
-      const isPreview = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-      const swPath = isPreview ? '/sw.js' : '/-oyun-atolyesi/efsane-proje/sw.js';
+      const swPath = new URL('sw.js', document.baseURI).href;
       const reg = await navigator.serviceWorker.register(swPath);
       log('SW registered:', reg.scope);
       // Listen for SW updates
@@ -1584,14 +1581,19 @@ addSafeListener($("f-login"), "submit", async e => {
   route();
 });
 
-addSafeListener($("btn-logout"), "click", () => {
+function logout() {
   ls.del(LS_USERNAME);
   S.meId = null;
   S.username = null;
   S.canWrite = false;
+  S.currentWorkshop = null;
   S.welcomeShown = false;
   route();
-}, {}, 'btn-logout-login');
+}
+
+for (const id of ["btn-logout", "btn-logout-welcome", "btn-logout-lobby"]) {
+  addSafeListener($(id), "click", logout, {}, "logout-" + id);
+}
 
 /* Lobby event handlers */
 addSafeListener($("btn-create-workshop"), "click", () => {
@@ -1673,15 +1675,6 @@ addSafeListener($("f-join-workshop"), "submit", async e => {
   window.location.href = link;
 });
 
-addSafeListener($("btn-logout-lobby"), "click", () => {
-  ls.del(LS_USERNAME);
-  S.meId = null;
-  S.username = null;
-  S.canWrite = false;
-  S.currentWorkshop = null;
-  route();
-});
-
 addSafeListener($("btn-open-lobby"), "click", () => {
   S.welcomeShown = true;
   showLobby();
@@ -1689,7 +1682,7 @@ addSafeListener($("btn-open-lobby"), "click", () => {
 
 addSafeListener(document, "click", e => {
   if (e.target.classList.contains("modal-overlay") || e.target.classList.contains("modal-close")) {
-    document.querySelectorAll(".modal-overlay").forEach(m => m.hidden = true);
+    document.querySelectorAll("dialog.modal-overlay[open]").forEach(modal => modal.close());
   }
 }, {}, 'modal-close-handler');
 

@@ -8,7 +8,7 @@ test.describe('Workshop Management', () => {
 
     // Login first
     await page.fill('#lg-username', 'workshopuser');
-    await page.click('button[type="submit"]');
+    await page.click('#f-login button[type="submit"]');
 
     // Wait for welcome or lobby
     await Promise.race([
@@ -62,6 +62,19 @@ test.describe('Workshop Management', () => {
     await expect(page.locator('#game-name')).toContainText('Test Oyun Atölyesi');
   });
 
+  test('should close and reopen a native workshop dialog', async ({ page }) => {
+    const modal = page.locator('#create-workshop-modal');
+    await page.click('#btn-create-workshop');
+    await expect(modal).toBeVisible();
+    await page.click('#create-workshop-modal .modal-close');
+    await expect(modal).not.toHaveAttribute('open', '');
+
+    await page.click('#btn-create-workshop');
+    await expect(modal).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(modal).not.toHaveAttribute('open', '');
+  });
+
   test('should show workshop in lobby list', async ({ page }) => {
     await page.click('#btn-create-workshop');
     await page.fill('#cw-game', 'Lobi Test Atölyesi');
@@ -100,7 +113,7 @@ test.describe('Workshop Management', () => {
     await page2.reload();
 
     await page2.fill('#lg-username', 'inviteeuser');
-    await page2.click('button[type="submit"]');
+    await page2.click('#f-login button[type="submit"]');
     await Promise.race([
       page2.waitForSelector('#s-welcome:not([hidden])', { timeout: 5000 }),
       page2.waitForSelector('#s-lobby:not([hidden])', { timeout: 5000 })
