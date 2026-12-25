@@ -18,6 +18,7 @@ const PRECONNECT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com", "www.gsta
 
 // CDN URL'ler için sürüm kontrolü - tam sürüm ile yazılmalı
 const CDN_URLS = [
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.js",
   "https://cdn.jsdelivr.net/npm/prosemirror-state@1.4.3/dist/prosemirror-state.js",
   "https://cdn.jsdelivr.net/npm/prosemirror-view@1.37.1/dist/prosemirror-view.js",
   "https://cdn.jsdelivr.net/npm/prosemirror-model@1.24.1/dist/prosemirror-model.js",
@@ -43,14 +44,33 @@ function copyStaticAssets() {
 }
 
 function assemble() {
+  const supabaseUrl = process.env.SUPABASE_URL || "";
+  const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || "";
+  if (Boolean(supabaseUrl) !== Boolean(supabaseAnonKey)) {
+    throw new Error("SUPABASE_URL ve SUPABASE_ANON_KEY birlikte tanımlanmalı.");
+  }
+  if (supabaseUrl) {
+    let parsedSupabaseUrl;
+    try {
+      parsedSupabaseUrl = new URL(supabaseUrl);
+    } catch {
+      throw new Error("SUPABASE_URL geçerli bir HTTPS adresi olmalı.");
+    }
+    if (parsedSupabaseUrl.protocol !== "https:") {
+      throw new Error("SUPABASE_URL geçerli bir HTTPS adresi olmalı.");
+    }
+  }
+  const supabaseConfig = JSON.stringify({ url: supabaseUrl, anonKey: supabaseAnonKey }).replace(/</g, "\\u003c");
   const parts = [
     read("head.html"),
+    '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.js"></script>\n',
+    "<script>window.ATOLYE_SUPABASE_CONFIG = " + supabaseConfig + ";</script>\n",
     "<style>\n", read("styles.css"), "</style>\n",
     read("body.html"),
     "<script>\n", read("utils.js"), "</script>\n",
     "<script>\n", read("mock.js"), "</script>\n",
     "<script>\n", read("supabase.js"), "</script>\n",
-    "<script>\n", read("firebase.js"), "</script>\n",
+    "<script>\n", read("supabase-cloud.js"), "</script>\n",
     // y-deps-bundled.js MUST load FIRST - it defines Y and YWebsocket globals
     "<script>\n", read("y-deps-bundled.js"), "</script>\n",
     // These files depend on Y and YWebsocket being global

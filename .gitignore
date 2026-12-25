@@ -20,3 +20,8 @@ desktop.ini
 # Build çıktıları
 *.log
 *.tsbuildinfo
+
+# Playwright çıktıları
+efsane-proje/efsane-proje/test-results/
+efsane-proje/efsane-proje/playwright-report/
+efsane-proje/efsane-proje/playwright-results.json

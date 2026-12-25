@@ -1,0 +1,149 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const source = readFileSync('src/supabase-cloud.js', 'utf8');
+
+function createBackend(workshopId = 'ws-current', legacyData, legacyUserId) {
+  const state = {
+    filters: [],
+    rpcCalls: [],
+    upserts: [],
+    inserts: [],
+    rows: [
+      { collection_name: 'notes', workshop_id: 'ws-current', doc_id: 'note-1', data: { id: 'note-1' } },
+      { collection_name: 'notes', workshop_id: 'ws-other', doc_id: 'note-2', data: { id: 'note-2' } }
+    ]
+  };
+  const session = { user: { id: 'auth-user-1' } };
+
+  function queryBuilder() {
+    const filters = [];
+    const builder = {
+      select() { return this; },
+      eq(column, value) { filters.push([column, value]); return this; },
+      upsert(row) {
+        state.upserts.push(row);
+        return Promise.resolve({ data: null, error: null });
+      },
+      insert(row) {
+        state.inserts.push(row);
+        return Promise.resolve({ data: null, error: null });
+      },
+      then(resolve, reject) {
+        state.filters = filters;
+        const rows = state.rows.filter(row => filters.every(([column, value]) => {
+          const key = column === 'collection_name' ? row.collection_name
+            : column === 'workshop_id' ? row.workshop_id
+              : column === 'doc_id' ? row.doc_id : undefined;
+          return key === value;
+        }));
+        return Promise.resolve({ data: rows, error: null }).then(resolve, reject);
+      }
+    };
+    return builder;
+  }
+
+  const client = {
+    auth: {
+      async getSession() { return { data: { session }, error: null }; },
+      async getUser() { return { data: { user: session.user }, error: null }; },
+      async signInAnonymously() { return { data: { session }, error: null }; },
+      async signOut() { return { data: {}, error: null }; }
+    },
+    from() { return queryBuilder(); },
+    async rpc(name, args) {
+      state.rpcCalls.push([name, args]);
+      return {
+        data: {
+          id: 'ws-invited',
+          data: { inviteToken: 'ABCD', members: { 'auth-user-1': {} } }
+        },
+        error: null
+      };
+    },
+    channel() {
+      return {
+        on() { return this; },
+        subscribe() { return this; }
+      };
+    },
+    async removeChannel() {}
+  };
+  const storage = new Map([['atolye-current-workshop', workshopId]]);
+  if (legacyUserId) storage.set('atolye-meid', legacyUserId);
+  const localStorage = {
+    getItem(key) { return storage.has(key) ? storage.get(key) : null; },
+    setItem(key, value) { storage.set(key, String(value)); }
+  };
+  const window = {
+    ATOLYE_SUPABASE_CONFIG: { url: 'https://example.supabase.co', anonKey: 'public-test-key' },
+    supabase: { createClient: () => client },
+    localStorageBackend: legacyData ? { exportData: () => legacyData } : undefined,
+    claude: {}
+  };
+  const context = {
+    window,
+    location: { hostname: 'example.com' },
+    localStorage,
+    crypto: { randomUUID: () => 'generated-id' },
+    console,
+    Promise,
+    JSON,
+    Object,
+    Date,
+    Error
+  };
+
+  vm.runInNewContext(source, context);
+  return { state, window, storage };
+}
+
+describe('Supabase cloud adapter', () => {
+  it('redeems an invite through the membership RPC', async () => {
+    const { state, window } = createBackend();
+    await window.supabaseBackendReady;
+    const db = await window.claude.use('db');
+
+    const workshop = await db.joinByInviteCode(' abcd ');
+
+    expect(state.rpcCalls).toEqual([['join_workshop_by_invite', { invite_code: 'abcd' }]]);
+    expect(workshop.id).toBe('ws-invited');
+    expect(workshop.members['auth-user-1']).toEqual({});
+  });
+
+  it('scopes collection reads and writes to the active workshop', async () => {
+    const { state, window } = createBackend();
+    await window.supabaseBackendReady;
+    const db = await window.claude.use('db');
+
+    const snapshot = await db.collection('notes').get();
+    await db.collection('notes').doc('new-note').set({ body: 'private' });
+
+    expect(snapshot.docs.map(doc => doc.id)).toEqual(['note-1']);
+    expect(state.filters).toContainEqual(['workshop_id', 'ws-current']);
+    expect(state.upserts[0].workshop_id).toBe('ws-current');
+  });
+
+  it('migrates opted-in legacy documents into the selected workshop and remaps the user id', async () => {
+    const legacyData = {
+      collections: {
+        notes: { 'note-old': { id: 'note-old', a: 'user_old', votes: { user_old: 'yes' } } },
+        workshops: {}
+      },
+      assets: {}
+    };
+    const { state, window, storage } = createBackend('ws-current', legacyData, 'user_old');
+    await window.supabaseBackendReady;
+    storage.set('atolye-meid', 'auth-user-1');
+    const db = await window.claude.use('db');
+
+    expect(db.hasLocalData()).toBe(true);
+    await db.migrateLocalData('ws-current');
+
+    expect(state.inserts).toHaveLength(1);
+    expect(state.inserts[0].workshop_id).toBe('ws-current');
+    expect(state.inserts[0].data.a).toBe('auth-user-1');
+    expect(state.inserts[0].data.votes['auth-user-1']).toBe('yes');
+  });
+});

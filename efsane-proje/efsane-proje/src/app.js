@@ -42,6 +42,7 @@ const S = {
   /** @type {string} */ view: "active",
   /** @type {string|null} */ openId: null,
   /** @type {Function|null} */ notesUnsub: null,
+  /** @type {Function|null} */ settingsUnsub: null,
   /** @type {number} */ prevSeen: 0,
   /** @type {boolean} */ offline: false,
   // Lobby/workshop state
@@ -547,11 +548,11 @@ async function write(fn, errEl) {
 
 async function boot() {
   try {
-    if (window.firebaseBackendReady) await window.firebaseBackendReady;
+    if (window.supabaseBackendReady) await window.supabaseBackendReady;
   } catch (e) {
     error("Shared backend initialization failed:", e);
     const message = $("noaccess-message");
-    if (message) message.textContent = "Paylaşımlı atölye sunucusuna bağlanılamadı. Firebase Authentication'da Anonymous girişini ve Firestore erişimini kontrol edip sayfayı yenileyin.";
+    if (message) message.textContent = e.message || "Paylaşımlı atölye sunucusuna bağlanılamadı. Supabase URL, public anon key, Anonymous Sign-Ins ve veritabanı migration ayarlarını kontrol edin.";
     show("s-noaccess");
     return;
   }
@@ -593,11 +594,7 @@ async function boot() {
   const storedMeId = ls.get("atolye-meid");
   if (storedUsername) {
     const generatedMeId = generateUserId(storedUsername);
-    const storedMeId = ls.get("atolye-meid");
-    if (storedMeId && storedMeId !== generateUserId(storedUsername)) {
-      warn("MeId uyusmazligi, yeniden hesaplaniyor:", storedMeId, "->", generateUserId(storedUsername));
-    }
-    S.meId = generateUserId(storedUsername);
+    S.meId = storedMeId || generatedMeId;
     S.username = storedUsername;
     S.canWrite = true;
     // MeId'yi localStorage'da da sakla (oturum kaliciligi icin)
@@ -634,36 +631,14 @@ async function boot() {
 
   S.prevSeen = Number(ls.get(LS_SEEN)) || 0;
 
-  // Check localStorage for existing settings document (team/settings)
-  // This prevents "Atolye aciliyor..." takilma sorunu
-  const settingsKey = 'supabase_doc_team_settings';
-  const storedSettings = ls.get(settingsKey);
-  if (storedSettings) {
-    try {
-      S.settings = JSON.parse(storedSettings);
-    } catch (e) {
-      warn('Settings parse hatasi:', e);
-      S.settings = null;
-    }
-  } else {
-    S.settings = null;
-  }
+  S.settings = null;
 
   // Initialize global workshops
-  loadGlobalWorkshops();
+  if (S.db) startGlobalWorkshopsListener();
+  else loadGlobalWorkshops();
   setupLocalStorageSync();
-  startGlobalWorkshopsListener();
 
-  // Listen to settings changes
-  // onSnapshot fires immediately with current document, so no initial route() call needed
-  db.doc("team/settings").onSnapshot(snap => {
-    S.settings = snap.exists ? toCamelCase(snap.data()) : null;
-    // Admin flag: settings.isAdmin === true and the admin user ID matches current user
-    S.isAdmin = S.settings?.isAdmin === true && S.settings?.adminUserId === S.meId;
-    route();
-  }, () => show("s-noaccess"));
-
-  // Fallback: ensure route() is called even if onSnapshot doesn't fire immediately
+  // Show login/lobby while no workshop-scoped settings document is selected.
   route();
 
   // Fix: gizli dosya input'una name attribute ekle (form validation hatasi onlemi)
@@ -703,7 +678,7 @@ function loadUserWorkshops() {
 }
 
 function loadGlobalWorkshops() {
-  // Always do an initial load via onSnapshot (works with both Firebase and mock)
+  // Load the shared workshop list from the active backend.
   if (!S.db) {
     try {
       const stored = ls.get(GLOBAL_WORKSHOPS_KEY);
@@ -719,7 +694,7 @@ function loadGlobalWorkshops() {
     }
   }
 
-  log("🔍 Firebase available, loading global workshops via listener...");
+  log("🔍 Shared backend available, loading workshops via listener...");
   let firstLoad = true;
 
   const loadAndListen = () => {
@@ -744,7 +719,7 @@ function loadGlobalWorkshops() {
 }
 
 function saveGlobalWorkshops(workshops) {
-  if (S.db) return; // Firebase handles persistence
+  if (S.db) return; // The shared backend handles persistence.
   try {
     ls.set(GLOBAL_WORKSHOPS_KEY, JSON.stringify(workshops));
   } catch (e) {
@@ -807,6 +782,14 @@ async function findWorkshopByInviteCode(code) {
   const isMatch = workshop => workshop.inviteToken &&
     String(workshop.inviteToken).trim().toLowerCase() === normalizedCode.toLowerCase() &&
     !workshop.isDeleted;
+  if (S.db && S.db.joinByInviteCode) {
+    const workshop = await S.db.joinByInviteCode(normalizedCode);
+    if (!workshop || !isMatch(workshop)) return null;
+    const index = S.workshops.findIndex(item => item.id === workshop.id);
+    if (index === -1) S.workshops.push(workshop);
+    else S.workshops[index] = workshop;
+    return workshop;
+  }
   const cachedWorkshop = S.workshops.find(isMatch);
   if (cachedWorkshop) return cachedWorkshop;
   if (!S.db) return null;
@@ -859,17 +842,17 @@ async function createWorkshop(gameName) {
     isDeleted: false
   };
 
-  // Save to Firebase first (must succeed for global visibility)
+  // Save to the shared backend first (must succeed for global visibility).
   if (S.db) {
     try {
       await S.db.collection("workshops").doc(workshopId).set(workshopData);
-      log("🔍 Workshop created in Firebase:", workshopId);
+      log("🔍 Workshop created in shared backend:", workshopId);
     } catch (e) {
-      warn("Firebase workshop create error:", e);
-      throw new Error("Atölye Firebase'e kaydedilemedi: " + (e.message || "bilinmiyor") + ". Bağlantınızı kontrol edin.");
+      warn("Shared backend workshop create error:", e);
+      throw new Error("Atölye sunucuya kaydedilemedi: " + (e.message || "bilinmiyor") + ". Bağlantınızı kontrol edin.");
     }
   } else {
-    throw new Error("Firebase bağlantısı yok. Çevrimdışı modda atölye oluşturulamaz.");
+    throw new Error("Paylaşımlı sunucu bağlantısı yok. Çevrimdışı modda atölye oluşturulamaz.");
   }
 
   // Add to global workshops (local cache)
@@ -893,7 +876,7 @@ async function joinWorkshop(workshopId) {
   if (!ws) return false;
   ws.members = ws.members || {};
   if (ws.members[S.meId]) {
-    switchWorkshop(workshopId);
+    await switchWorkshop(workshopId);
     return true;
   }
   if (ws.memberCount >= (ws.maxMembers || MAX_MEMBERS_DEFAULT)) {
@@ -912,9 +895,9 @@ async function joinWorkshop(workshopId) {
         memberCount: memberCount,
         updatedAt: now
       });
-      log("🔍 Joined workshop in Firebase:", workshopId);
+      log("🔍 Joined workshop in shared backend:", workshopId);
     } catch (e) {
-      warn("Firebase join error:", e);
+      warn("Shared backend join error:", e);
       toast("Atölyeye katılamadınız. Bağlantınızı kontrol edip tekrar deneyin.");
       return false;
     }
@@ -931,7 +914,7 @@ async function joinWorkshop(workshopId) {
   toast("Atölyeye katıldınız!");
   renderLobby();
   // Auto-switch to workshop
-  switchWorkshop(workshopId);
+  await switchWorkshop(workshopId);
   return true;
 }
 
@@ -940,26 +923,46 @@ async function leaveWorkshop(workshopId) {
   const ws = S.workshops.find(w => w.id === workshopId);
   if (!ws || !ws.members[S.meId]) return;
 
-  delete ws.members[S.meId];
-  ws.memberCount = Object.keys(ws.members).length;
-  ws.updatedAt = Date.now();
+  const remainingMembers = { ...ws.members };
+  delete remainingMembers[S.meId];
+  const updatedAt = Date.now();
 
   if (S.db) {
     try {
-      await S.db.collection("workshops").doc(workshopId).update({
-        members: ws.members,
-        memberCount: ws.memberCount,
-        updatedAt: ws.updatedAt
-      });
-      log("🔍 Left workshop in Firebase:", workshopId);
+      if (S.db.leaveWorkshop) {
+        const result = await S.db.leaveWorkshop(workshopId);
+        ws.members = result && result.data ? result.data.members : remainingMembers;
+        ws.memberCount = Object.keys(ws.members).length;
+      } else {
+        ws.members = remainingMembers;
+        ws.memberCount = Object.keys(ws.members).length;
+        ws.updatedAt = updatedAt;
+        await S.db.collection("workshops").doc(workshopId).update({
+          members: ws.members,
+          memberCount: ws.memberCount,
+          updatedAt: ws.updatedAt
+        });
+      }
+      log("🔍 Left workshop in shared backend:", workshopId);
     } catch (e) {
-      warn("Firebase leave error:", e);
-      saveGlobalWorkshops(S.workshops);
+      warn("Shared backend leave error:", e);
+      toast(e.code === "P0001" ? "Son üye atölyeden ayrılamaz. Atölyeyi silmeniz gerekir." : "Atölyeden ayrılamadınız. Bağlantınızı kontrol edip tekrar deneyin.");
+      return;
     }
   } else {
+    ws.members = remainingMembers;
+    ws.memberCount = Object.keys(ws.members).length;
+    ws.updatedAt = updatedAt;
     saveGlobalWorkshops(S.workshops);
   }
 
+  if (S.currentWorkshop === workshopId) {
+    S.currentWorkshop = null;
+    ls.del("atolye-current-workshop");
+    if (S.settingsUnsub) { S.settingsUnsub(); S.settingsUnsub = null; }
+    S.settings = null;
+    showLobby();
+  }
   toast("Atölyeden çıktınız");
   renderLobby();
 }
@@ -983,9 +986,9 @@ async function deleteWorkshop(workshopId) {
         isDeleted: true,
         updatedAt: ws.updatedAt
       });
-      log("🔍 Workshop deleted in Firebase:", workshopId);
+      log("🔍 Workshop deleted in shared backend:", workshopId);
     } catch (e) {
-      warn("Firebase delete error:", e);
+      warn("Shared backend delete error:", e);
       saveGlobalWorkshops(S.workshops);
     }
   } else {
@@ -1002,30 +1005,71 @@ async function deleteWorkshop(workshopId) {
   // If user was in this workshop, go back to lobby
   if (S.currentWorkshop === workshopId) {
     S.currentWorkshop = null;
+    ls.del("atolye-current-workshop");
+    if (S.settingsUnsub) { S.settingsUnsub(); S.settingsUnsub = null; }
+    S.settings = null;
     showLobby();
   }
 }
 
-function switchWorkshop(workshopId) {
+async function switchWorkshop(workshopId) {
   S.currentWorkshop = workshopId;
+  ls.set("atolye-current-workshop", workshopId);
   const workshop = S.workshops.find(item => item.id === workshopId);
+  const migrationMarker = "oyun-atolyesi-supabase-data-migration-v1";
+  if (S.db?.hasLocalData && S.db.hasLocalData() && !ls.get(migrationMarker)) {
+    const shouldMigrate = confirm("Bu cihazdaki eski not, sohbet ve dosyalar seçtiğiniz atölyenin üyeleriyle paylaşılacak. Aktarılsın mı?");
+    if (shouldMigrate) {
+      try {
+        await S.db.migrateLocalData(workshopId);
+        toast("Bu cihazdaki eski veriler atölyeye aktarıldı.");
+      } catch (e) {
+        warn("Local data migration failed:", e);
+        toast("Eski veriler aktarılamadı. Yerel kopyanız korunuyor; bağlantıyı kontrol edin.");
+      }
+    } else {
+      ls.set(migrationMarker, "declined");
+    }
+  }
   if (workshop && workshop.settings) {
-    S.settings = workshop.settings;
-    route();
-    return;
+    S.settings = { ...workshop.settings };
+  } else {
+    S.settings = {};
   }
   // Read legacy workshop settings stored before the shared backend was enabled.
   const settingsKey = `workshop_${workshopId}_settings`;
   const storedSettings = ls.get(`supabase_doc_${settingsKey}`);
   if (storedSettings) {
     try {
-      S.settings = JSON.parse(storedSettings);
+      S.settings = { ...S.settings, ...JSON.parse(storedSettings) };
     } catch (e) {
       warn("Settings parse error:", e);
       // Don't overwrite S.settings with null - keep existing settings
     }
   }
-  // If no workshop-specific settings, keep existing S.settings (from main settings listener)
+  if (S.settingsUnsub) S.settingsUnsub();
+  if (S.db) {
+    const selectedSettings = S.settings;
+    try {
+      const settingsRef = S.db.doc("team/settings");
+      const snapshot = await settingsRef.get();
+      if (S.currentWorkshop !== workshopId) return;
+      if (snapshot.exists) S.settings = { ...selectedSettings, ...snapshot.data() };
+      else await settingsRef.set(selectedSettings);
+    } catch (e) {
+      warn("Workshop settings initialization failed:", e);
+      toast("Atölye ayarları kaydedilemedi. Bağlantınızı kontrol edin.");
+    }
+    if (S.currentWorkshop !== workshopId) return;
+    S.settingsUnsub = S.db.doc("team/settings").onSnapshot(snap => {
+      if (snap.exists) S.settings = { ...S.settings, ...snap.data() };
+      S.isAdmin = S.settings?.isAdmin === true && S.settings?.adminUserId === S.meId;
+      route();
+    }, err => {
+      warn("Workshop settings listener error:", err);
+      toast("Atölye ayarları yüklenemedi. Bağlantınızı kontrol edin.");
+    });
+  }
   route();
 }
 
@@ -1570,13 +1614,23 @@ addSafeListener($("f-login"), "submit", async e => {
   if (!username) { err.textContent = "Kullanici adi girin."; return; }
   if (username.length < 2) { err.textContent = "Kullanici adi en az 2 karakter olmali."; return; }
 
-  const meId = generateUserId(username);
+  let authUser;
+  try {
+    authUser = await S.user?.me();
+  } catch (e) {
+    warn("Authentication lookup failed:", e);
+    err.textContent = "Oturum açılamadı. Bağlantınızı kontrol edip tekrar deneyin.";
+    return;
+  }
+  const meId = authUser?.id || generateUserId(username);
   log("🔍 Generated meId", meId);
   ls.set(LS_USERNAME, username);
+  ls.set("atolye-meid", meId);
   S.meId = meId;
   S.username = username;
   S.canWrite = true;
   log("🔍 S.meId set", S.meId);
+  if (S.db && !S.globalWorkshopsUnsub) startGlobalWorkshopsListener();
 
   // Process invite token after login if present
   const storedInviteToken = ls.get('atolye-invite');
@@ -1593,7 +1647,9 @@ addSafeListener($("f-login"), "submit", async e => {
       ls.del('atolye-invite');
     } catch (e) {
       warn("Invite lookup failed after login:", e);
-      toast("Davet kodu doğrulanamadı. Bağlantınızı kontrol edip tekrar deneyin.");
+      toast(e.message === "workshop_full"
+        ? "Atölye dolu."
+        : "Davet kodu doğrulanamadı. Bağlantınızı kontrol edip tekrar deneyin.");
     }
   }
 
@@ -1602,12 +1658,25 @@ addSafeListener($("f-login"), "submit", async e => {
   route();
 });
 
-function logout() {
+async function logout() {
+  try {
+    if (S.user?.signOut) await S.user.signOut();
+  } catch (e) {
+    warn("Logout failed:", e);
+    toast("Oturum kapatılamadı. Tekrar deneyin.");
+    return;
+  }
   ls.del(LS_USERNAME);
+  ls.del("atolye-meid");
+  ls.del("atolye-current-workshop");
+  if (S.settingsUnsub) { S.settingsUnsub(); S.settingsUnsub = null; }
+  if (S.globalWorkshopsUnsub) { S.globalWorkshopsUnsub(); S.globalWorkshopsUnsub = null; }
+  S.workshops = [];
   S.meId = null;
   S.username = null;
   S.canWrite = false;
   S.currentWorkshop = null;
+  S.settings = null;
   S.welcomeShown = false;
   route();
 }
@@ -1647,7 +1716,7 @@ addSafeListener($("f-create-workshop"), "submit", async e => {
       toast("Atölye oluşturuldu!");
       renderLobby();
       // Auto-switch to new workshop
-      switchWorkshop(workshop.id);
+      await switchWorkshop(workshop.id);
       showApp();
     } else {
       err.textContent = "Atölye oluşturulamadı. Lütfen tekrar deneyin.";
@@ -1696,7 +1765,9 @@ addSafeListener($("f-join-workshop"), "submit", async e => {
     workshop = await findWorkshopByInviteCode(code);
   } catch (e) {
     warn("Invite lookup failed:", e);
-    err.textContent = "Davet kodu doğrulanamadı. Bağlantınızı kontrol edip tekrar deneyin.";
+    err.textContent = e.message === "workshop_full"
+      ? "Atölye dolu."
+      : "Davet kodu doğrulanamadı. Bağlantınızı kontrol edip tekrar deneyin.";
     return;
   }
   if (!workshop) { err.textContent = "Geçersiz davet kodu."; return; }

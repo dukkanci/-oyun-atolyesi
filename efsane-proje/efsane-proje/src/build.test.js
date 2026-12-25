@@ -21,6 +21,7 @@ describe('Build Script', () => {
 
   describe('CDN URL Validation', () => {
     const CDN_URLS = [
+      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.js',
       'https://cdn.jsdelivr.net/npm/prosemirror-state@1.4.3/dist/prosemirror-state.js',
       'https://cdn.jsdelivr.net/npm/prosemirror-view@1.37.1/dist/prosemirror-view.js',
       'https://cdn.jsdelivr.net/npm/prosemirror-model@1.24.1/dist/prosemirror-model.js',
@@ -53,28 +54,17 @@ describe('Build Script', () => {
 
   describe('HTML Assembly', () => {
     it('should assemble HTML with correct order of scripts', () => {
-      // The build script assembles in specific order:
-      // 1. head.html
-      // 2. styles.css (inlined)
-      // 3. body.html
-      // 4. utils.js
-      // 5. mock.js
-      // 6. supabase.js
-      // 7. firebase.js (waited for before the app bootstraps)
-      // 8. y-deps-bundled.js (MUST be first - defines Y global)
-      // 9. y-websocket-bundled.js (MUST be before tiptap-editor)
-      // 10. yjs-client.js
-      // 11. yjs-store.js
-      // 12. tiptap-editor.js
-      // 13. app.js
+      // The build script assembles the Supabase SDK/config before the app adapter,
+      // and keeps the Yjs globals before their consumers.
       const expectedOrder = [
         'head.html',
+        '@supabase/supabase-js',
         'styles.css',
         'body.html',
         'utils.js',
         'mock.js',
         'supabase.js',
-        'firebase.js',
+        'supabase-cloud.js',
         'y-deps-bundled.js',
         'yjs-client.js',
         'yjs-store.js',
@@ -83,7 +73,7 @@ describe('Build Script', () => {
       ];
 
       // This is more of a documentation test - the actual order is in build.cjs
-      expect(expectedOrder.indexOf('firebase.js')).toBeLessThan(expectedOrder.indexOf('app.js'));
+      expect(expectedOrder.indexOf('supabase-cloud.js')).toBeLessThan(expectedOrder.indexOf('app.js'));
       expect(expectedOrder.indexOf('y-deps-bundled.js')).toBeLessThan(expectedOrder.indexOf('yjs-client.js'));
       expect(expectedOrder.indexOf('yjs-client.js')).toBeLessThan(expectedOrder.indexOf('tiptap-editor.js'));
     });

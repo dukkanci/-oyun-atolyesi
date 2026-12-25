@@ -1,20 +1,10 @@
 // Oyun Atölyesi Service Worker — Offline-first caching
 // Build version injected by build.js
-const CACHE_NAME = 'atolye-v3';
+const CACHE_NAME = 'atolye-v4';
 const APP_ROOT = self.registration.scope;
 const STATIC_ASSETS = [
   APP_ROOT,
   new URL('manifest.json', APP_ROOT).href
-];
-
-// Firebase/Firestore hosts that need network-first strategy
-const NETWORK_FIRST_HOSTS = [
-  'firestore.googleapis.com',
-  'firebase.googleapis.com',
-  'identitytoolkit.googleapis.com',
-  'securetoken.googleapis.com',
-  'www.gstatic.com',
-  'www.gstatic.cn'
 ];
 
 // Install: cache static assets
@@ -45,14 +35,13 @@ self.addEventListener('fetch', event => {
   // Skip chrome-extension, blob, data URLs
   if (!url.protocol.startsWith('http')) return;
 
-  // Network-first for Firebase/Firestore
-  const isNetworkFirst = NETWORK_FIRST_HOSTS.some(h => url.hostname.includes(h));
-
-  if (isNetworkFirst) {
-    event.respondWith(networkFirst(event.request));
-  } else {
-    event.respondWith(cacheFirst(event.request));
+  // Never persist authenticated Supabase responses in Cache Storage.
+  if (url.hostname.endsWith('.supabase.co') || /\/(auth|rest|storage|realtime)\/v1\//.test(url.pathname)) {
+    event.respondWith(fetch(event.request));
+    return;
   }
+
+  event.respondWith(cacheFirst(event.request));
 });
 
 async function cacheFirst(request) {
@@ -67,21 +56,6 @@ async function cacheFirst(request) {
     }
     return response;
   } catch (e) {
-    return offlineFallback(request);
-  }
-}
-
-async function networkFirst(request) {
-  try {
-    const response = await fetch(request);
-    if (response.ok) {
-      const cache = await caches.open(CACHE_NAME);
-      cache.put(request, response.clone());
-    }
-    return response;
-  } catch (e) {
-    const cached = await caches.match(request);
-    if (cached) return cached;
     return offlineFallback(request);
   }
 }
