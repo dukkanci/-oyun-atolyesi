@@ -3,15 +3,15 @@ var YDeps = (() => {
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
   var __getOwnPropNames = Object.getOwnPropertyNames;
   var __hasOwnProp = Object.prototype.hasOwnProperty;
-  var __export = (target, all4) => {
-    for (var name in all4)
-      __defProp(target, name, { get: all4[name], enumerable: true });
+  var __export = (target, all3) => {
+    for (var name in all3)
+      __defProp(target, name, { get: all3[name], enumerable: true });
   };
-  var __copyProps = (to, from4, except, desc) => {
-    if (from4 && typeof from4 === "object" || typeof from4 === "function") {
-      for (let key of __getOwnPropNames(from4))
+  var __copyProps = (to, from3, except, desc) => {
+    if (from3 && typeof from3 === "object" || typeof from3 === "function") {
+      for (let key of __getOwnPropNames(from3))
         if (!__hasOwnProp.call(to, key) && key !== except)
-          __defProp(to, key, { get: () => from4[key], enumerable: !(desc = __getOwnPropDesc(from4, key)) || desc.enumerable });
+          __defProp(to, key, { get: () => from3[key], enumerable: !(desc = __getOwnPropDesc(from3, key)) || desc.enumerable });
     }
     return to;
   };
@@ -23,10 +23,10 @@ var YDeps = (() => {
     IndexeddbPersistence: () => IndexeddbPersistence,
     WebsocketProvider: () => WebsocketProvider,
     Y: () => yjs_exports,
-    authProtocol: () => auth_exports2,
-    awarenessProtocol: () => awareness_exports2,
+    authProtocol: () => auth_exports,
+    awarenessProtocol: () => awareness_exports,
     lib0: () => lib0_exports,
-    syncProtocol: () => sync_exports2
+    syncProtocol: () => sync_exports
   });
 
   // node_modules/yjs/dist/yjs.mjs
@@ -155,10 +155,10 @@ var YDeps = (() => {
     });
     return r;
   };
-  var setIfUndefined = (map7, key, createT) => {
-    let set2 = map7.get(key);
+  var setIfUndefined = (map5, key, createT) => {
+    let set2 = map5.get(key);
     if (set2 === void 0) {
-      map7.set(key, set2 = createT());
+      map5.set(key, set2 = createT());
     }
     return set2;
   };
@@ -337,13 +337,13 @@ var YDeps = (() => {
      * @param {EVENTS[NAME]} f
      */
     once(name, f) {
-      const _f = (...args3) => {
+      const _f = (...args2) => {
         this.off(
           name,
           /** @type {any} */
           _f
         );
-        f(...args3);
+        f(...args2);
       };
       this.on(
         name,
@@ -375,8 +375,8 @@ var YDeps = (() => {
      * @param {NAME} name The event name.
      * @param {Parameters<EVENTS[NAME]>} args The arguments that are applied to the event listener.
      */
-    emit(name, args3) {
-      return from2((this._observers.get(name) || create()).values()).forEach((f) => f(...args3));
+    emit(name, args2) {
+      return from2((this._observers.get(name) || create()).values()).forEach((f) => f(...args2));
     }
     destroy() {
       this._observers = create();
@@ -398,9 +398,9 @@ var YDeps = (() => {
      * @param {function} f
      */
     once(name, f) {
-      const _f = (...args3) => {
+      const _f = (...args2) => {
         this.off(name, _f);
-        f(...args3);
+        f(...args2);
       };
       this.on(name, _f);
     }
@@ -426,8 +426,8 @@ var YDeps = (() => {
      * @param {N} name The event name.
      * @param {Array<any>} args The arguments that are applied to the event listener.
      */
-    emit(name, args3) {
-      return from2((this._observers.get(name) || create()).values()).forEach((f) => f(...args3));
+    emit(name, args2) {
+      return from2((this._observers.get(name) || create()).values()).forEach((f) => f(...args2));
     }
     destroy() {
       this._observers = create();
@@ -714,7 +714,7 @@ var YDeps = (() => {
   var trimLeftRegex = /^\s*/g;
   var trimLeft = (s) => s.replace(trimLeftRegex, "");
   var fromCamelCaseRegex = /([A-Z])/g;
-  var fromCamelCase = (s, separator) => trimLeft(s.replace(fromCamelCaseRegex, (match3) => `${separator}${toLowerCase(match3)}`));
+  var fromCamelCase = (s, separator) => trimLeft(s.replace(fromCamelCaseRegex, (match2) => `${separator}${toLowerCase(match2)}`));
   var utf8ByteLength = (str) => unescape(encodeURIComponent(str)).length;
   var _encodeUtf8Polyfill = (str) => {
     const encodedString = unescape(encodeURIComponent(str));
@@ -930,7 +930,7 @@ var YDeps = (() => {
     }
     write(encoder, 0);
   };
-  var writeBinaryEncoder = (encoder, append3) => writeUint8Array(encoder, toUint8Array(append3));
+  var writeBinaryEncoder = (encoder, append2) => writeUint8Array(encoder, toUint8Array(append2));
   var writeUint8Array = (encoder, uint8Array2) => {
     const bufferLen = encoder.cbuf.length;
     const cpos = encoder.cpos;
@@ -1006,10 +1006,10 @@ var YDeps = (() => {
           writeVarUint8Array(encoder, data);
         } else {
           write(encoder, 118);
-          const keys3 = Object.keys(data);
-          writeVarUint(encoder, keys3.length);
-          for (let i = 0; i < keys3.length; i++) {
-            const key = keys3[i];
+          const keys2 = Object.keys(data);
+          writeVarUint(encoder, keys2.length);
+          for (let i = 0; i < keys2.length; i++) {
+            const key = keys2[i];
             writeVarString(encoder, key);
             writeAny(encoder, data[key]);
           }
@@ -1970,14 +1970,14 @@ var YDeps = (() => {
   var setIfUndefined2 = (o, key, createT) => hasProperty(o, key) ? o[key] : o[key] = createT();
 
   // node_modules/lib0/function.js
-  var callAll = (fs, args3, i = 0) => {
+  var callAll = (fs, args2, i = 0) => {
     try {
       for (; i < fs.length; i++) {
-        fs[i](...args3);
+        fs[i](...args2);
       }
     } finally {
       if (i < fs.length) {
-        callAll(fs, args3, i + 1);
+        callAll(fs, args2, i + 1);
       }
     }
   };
@@ -2141,7 +2141,7 @@ var YDeps = (() => {
 
   // node_modules/lib0/buffer.js
   var createUint8ArrayFromLen = (len) => new Uint8Array(len);
-  var createUint8ArrayViewFromArrayBuffer = (buffer, byteOffset, length4) => new Uint8Array(buffer, byteOffset, length4);
+  var createUint8ArrayViewFromArrayBuffer = (buffer, byteOffset, length3) => new Uint8Array(buffer, byteOffset, length3);
   var createUint8ArrayFromArrayBuffer = (buffer) => new Uint8Array(buffer);
   var toBase64Browser = (bytes) => {
     let s = "";
@@ -2378,11 +2378,11 @@ var YDeps = (() => {
   var DefaultPRNG = Xoroshiro128plus;
   var create8 = (seed) => new DefaultPRNG(seed);
   var bool = (gen) => gen.next() >= 0.5;
-  var int53 = (gen, min3, max3) => floor(gen.next() * (max3 + 1 - min3) + min3);
-  var uint53 = (gen, min3, max3) => abs(int53(gen, min3, max3));
-  var int32 = (gen, min3, max3) => floor(gen.next() * (max3 + 1 - min3) + min3);
-  var uint322 = (gen, min3, max3) => int32(gen, min3, max3) >>> 0;
-  var int31 = (gen, min3, max3) => int32(gen, min3, max3);
+  var int53 = (gen, min2, max2) => floor(gen.next() * (max2 + 1 - min2) + min2);
+  var uint53 = (gen, min2, max2) => abs(int53(gen, min2, max2));
+  var int32 = (gen, min2, max2) => floor(gen.next() * (max2 + 1 - min2) + min2);
+  var uint322 = (gen, min2, max2) => int32(gen, min2, max2) >>> 0;
+  var int31 = (gen, min2, max2) => int32(gen, min2, max2);
   var real53 = (gen) => gen.next();
   var char = (gen) => fromCharCode(int31(gen, 32, 126));
   var letter = (gen) => fromCharCode(int31(gen, 97, 122));
@@ -2778,10 +2778,10 @@ var YDeps = (() => {
      * @param {Keys} keys
      * @param {Values} values
      */
-    constructor(keys3, values2) {
+    constructor(keys2, values2) {
       super();
       this.shape = {
-        keys: keys3,
+        keys: keys2,
         values: values2
       };
     }
@@ -2798,7 +2798,7 @@ var YDeps = (() => {
       });
     }
   };
-  var $record = (keys3, values2) => new $Record(keys3, values2);
+  var $record = (keys2, values2) => new $Record(keys2, values2);
   var $$record = $constructedBy($Record);
   var $Tuple = class extends Schema {
     /**
@@ -2876,11 +2876,11 @@ var YDeps = (() => {
     /**
      * @param {Args} args
      */
-    constructor(args3) {
+    constructor(args2) {
       super();
-      this.len = args3.length - 1;
-      this.args = $tuple(...args3.slice(-1));
-      this.res = args3[this.len];
+      this.len = args2.length - 1;
+      this.args = $tuple(...args2.slice(-1));
+      this.res = args2[this.len];
     }
     /**
      * @param {any} f
@@ -2997,10 +2997,10 @@ var YDeps = (() => {
       /** @type {$Record<$string,$any>} */
       $record($string, $any)
     );
-    const $json3 = $union($number, $string, $null, $boolean, $jsonArr, $jsonRecord);
-    $jsonArr.shape = $json3;
-    $jsonRecord.shape.values = $json3;
-    return $json3;
+    const $json2 = $union($number, $string, $null, $boolean, $jsonArr, $jsonRecord);
+    $jsonArr.shape = $json2;
+    $jsonRecord.shape.values = $json2;
+    return $json2;
   })();
   var $ = (o) => {
     if ($$schema.check(o)) {
@@ -3161,7 +3161,7 @@ ${err.toString()}`);
   var createElement = (name) => doc.createElement(name);
   var createDocumentFragment = () => doc.createDocumentFragment();
   var $fragment = $custom((el) => el.nodeType === DOCUMENT_FRAGMENT_NODE);
-  var createTextNode = (text3) => doc.createTextNode(text3);
+  var createTextNode = (text2) => doc.createTextNode(text2);
   var domParser = (
     /** @type {DOMParser} */
     typeof DOMParser !== "undefined" ? new DOMParser() : null
@@ -3225,9 +3225,9 @@ ${err.toString()}`);
   var mapToStyleString = (m) => map(m, (value, key) => `${key}:${value};`).join("");
   var querySelector = (el, query) => el.querySelector(query);
   var querySelectorAll = (el, query) => el.querySelectorAll(query);
-  var getElementById = (id3) => (
+  var getElementById = (id2) => (
     /** @type {HTMLElement} */
-    doc.getElementById(id3)
+    doc.getElementById(id2)
   );
   var _parse = (html) => domParser.parseFromString(`<html><body>${html}</body></html>`, "text/html").body;
   var parseFragment = (html) => fragment(
@@ -3356,17 +3356,17 @@ ${err.toString()}`);
   var PURPLE = create9();
   var ORANGE = create9();
   var UNCOLOR = create9();
-  var computeNoColorLoggingArgs = (args3) => {
-    if (args3.length === 1 && args3[0]?.constructor === Function) {
-      args3 = /** @type {Array<string|Symbol|Object|number>} */
+  var computeNoColorLoggingArgs = (args2) => {
+    if (args2.length === 1 && args2[0]?.constructor === Function) {
+      args2 = /** @type {Array<string|Symbol|Object|number>} */
       /** @type {[function]} */
-      args3[0]();
+      args2[0]();
     }
     const strBuilder = [];
     const logArgs = [];
     let i = 0;
-    for (; i < args3.length; i++) {
-      const arg = args3[i];
+    for (; i < args2.length; i++) {
+      const arg = args2[i];
       if (arg === void 0) {
         break;
       } else if (arg.constructor === String || arg.constructor === Number) {
@@ -3378,8 +3378,8 @@ ${err.toString()}`);
     if (i > 0) {
       logArgs.push(strBuilder.join(""));
     }
-    for (; i < args3.length; i++) {
-      const arg = args3[i];
+    for (; i < args2.length; i++) {
+      const arg = args2[i];
       if (!(arg instanceof Symbol)) {
         logArgs.push(arg);
       }
@@ -3395,9 +3395,9 @@ ${err.toString()}`);
     const doLogging = debugRegexVar !== null && (debugRegexVar === "*" || debugRegexVar === "true" || new RegExp(debugRegexVar, "gi").test(moduleName));
     nextColor = (nextColor + 1) % loggingColors.length;
     moduleName += ": ";
-    return !doLogging ? nop : (...args3) => {
-      if (args3.length === 1 && args3[0]?.constructor === Function) {
-        args3 = args3[0]();
+    return !doLogging ? nop : (...args2) => {
+      if (args2.length === 1 && args2[0]?.constructor === Function) {
+        args2 = args2[0]();
       }
       const timeNow = getUnixTime();
       const timeDiff = timeNow - lastLoggingTime;
@@ -3406,7 +3406,7 @@ ${err.toString()}`);
         color,
         moduleName,
         UNCOLOR,
-        ...args3.map((arg) => {
+        ...args2.map((arg) => {
           if (arg != null && arg.constructor === Uint8Array) {
             arg = Array.from(arg);
           }
@@ -3439,19 +3439,19 @@ ${err.toString()}`);
     // not well supported in chrome when debugging node with inspector - TODO: deprecate
     [UNCOLOR]: create7("color", "black")
   };
-  var computeBrowserLoggingArgs = (args3) => {
-    if (args3.length === 1 && args3[0]?.constructor === Function) {
-      args3 = /** @type {Array<string|Symbol|Object|number>} */
+  var computeBrowserLoggingArgs = (args2) => {
+    if (args2.length === 1 && args2[0]?.constructor === Function) {
+      args2 = /** @type {Array<string|Symbol|Object|number>} */
       /** @type {[function]} */
-      args3[0]();
+      args2[0]();
     }
     const strBuilder = [];
     const styles = [];
     const currentStyle = create();
     let logArgs = [];
     let i = 0;
-    for (; i < args3.length; i++) {
-      const arg = args3[i];
+    for (; i < args2.length; i++) {
+      const arg = args2[i];
       const style = _browserStyleMap[arg];
       if (style !== void 0) {
         currentStyle.set(style.left, style.right);
@@ -3476,8 +3476,8 @@ ${err.toString()}`);
       logArgs = styles;
       logArgs.unshift(strBuilder.join(""));
     }
-    for (; i < args3.length; i++) {
-      const arg = args3[i];
+    for (; i < args2.length; i++) {
+      const arg = args2[i];
       if (!(arg instanceof Symbol)) {
         logArgs.push(arg);
       }
@@ -3485,14 +3485,14 @@ ${err.toString()}`);
     return logArgs;
   };
   var computeLoggingArgs = supportsColor ? computeBrowserLoggingArgs : computeNoColorLoggingArgs;
-  var print = (...args3) => {
-    console.log(...computeLoggingArgs(args3));
-    vconsoles.forEach((vc) => vc.print(args3));
+  var print = (...args2) => {
+    console.log(...computeLoggingArgs(args2));
+    vconsoles.forEach((vc) => vc.print(args2));
   };
-  var warn = (...args3) => {
-    console.warn(...computeLoggingArgs(args3));
-    args3.unshift(ORANGE);
-    vconsoles.forEach((vc) => vc.print(args3));
+  var warn = (...args2) => {
+    console.warn(...computeLoggingArgs(args2));
+    args2.unshift(ORANGE);
+    vconsoles.forEach((vc) => vc.print(args2));
   };
   var printError = (err) => {
     console.error(err);
@@ -3508,13 +3508,13 @@ ${err.toString()}`);
     vconsoles.forEach((vc) => vc.printImg(url, height));
   };
   var printImgBase64 = (base64, height) => printImg(`data:image/gif;base64,${base64}`, height);
-  var group = (...args3) => {
-    console.group(...computeLoggingArgs(args3));
-    vconsoles.forEach((vc) => vc.group(args3));
+  var group = (...args2) => {
+    console.group(...computeLoggingArgs(args2));
+    vconsoles.forEach((vc) => vc.group(args2));
   };
-  var groupCollapsed = (...args3) => {
-    console.groupCollapsed(...computeLoggingArgs(args3));
-    vconsoles.forEach((vc) => vc.groupCollapsed(args3));
+  var groupCollapsed = (...args2) => {
+    console.groupCollapsed(...computeLoggingArgs(args2));
+    vconsoles.forEach((vc) => vc.groupCollapsed(args2));
   };
   var groupEnd = () => {
     console.groupEnd();
@@ -3523,12 +3523,12 @@ ${err.toString()}`);
   var printDom = (createNode) => vconsoles.forEach((vc) => vc.printDom(createNode()));
   var printCanvas = (canvas2, height) => printImg(canvas2.toDataURL(), height);
   var vconsoles = create2();
-  var _computeLineSpans = (args3) => {
+  var _computeLineSpans = (args2) => {
     const spans = [];
     const currentStyle = /* @__PURE__ */ new Map();
     let i = 0;
-    for (; i < args3.length; i++) {
-      let arg = args3[i];
+    for (; i < args2.length; i++) {
+      let arg = args2[i];
       const style = _browserStyleMap[arg];
       if (style !== void 0) {
         currentStyle.set(style.left, style.right);
@@ -3549,8 +3549,8 @@ ${err.toString()}`);
         }
       }
     }
-    for (; i < args3.length; i++) {
-      let content = args3[i];
+    for (; i < args2.length; i++) {
+      let content = args2[i];
       if (!(content instanceof Symbol)) {
         if (content.constructor !== String && content.constructor !== Number) {
           content = " " + stringify(content) + " ";
@@ -3580,7 +3580,7 @@ ${err.toString()}`);
      * @param {Array<string|Symbol|Object|number>} args
      * @param {boolean} collapsed
      */
-    group(args3, collapsed = false) {
+    group(args2, collapsed = false) {
       enqueue(() => {
         const triangleDown = element("span", [
           create7("hidden", collapsed),
@@ -3597,7 +3597,7 @@ ${err.toString()}`);
             `${lineStyle};padding-left:${this.depth * 10}px`
           )],
           [triangleDown, triangleRight, text(" ")].concat(
-            _computeLineSpans(args3)
+            _computeLineSpans(args2)
           )
         );
         const nextContainer = element("div", [
@@ -3617,8 +3617,8 @@ ${err.toString()}`);
     /**
      * @param {Array<string|Symbol|Object|number>} args
      */
-    groupCollapsed(args3) {
-      this.group(args3, true);
+    groupCollapsed(args2) {
+      this.group(args2, true);
     }
     groupEnd() {
       enqueue(() => {
@@ -3631,7 +3631,7 @@ ${err.toString()}`);
     /**
      * @param {Array<string|Symbol|Object|number>} args
      */
-    print(args3) {
+    print(args2) {
       enqueue(() => {
         append(this.ccontainer, [
           element("div", [
@@ -3639,7 +3639,7 @@ ${err.toString()}`);
               "style",
               `${lineStyle};padding-left:${this.depth * 10}px`
             )
-          ], _computeLineSpans(args3))
+          ], _computeLineSpans(args2))
         ]);
       });
     }
@@ -3778,9 +3778,9 @@ ${err.toString()}`);
     }
     return null;
   };
-  var isDeleted = (ds, id3) => {
-    const dis = ds.clients.get(id3.client);
-    return dis !== void 0 && findIndexDS(dis, id3.clock) !== null;
+  var isDeleted = (ds, id2) => {
+    const dis = ds.clients.get(id2.client);
+    return dis !== void 0 && findIndexDS(dis, id2.clock) !== null;
   };
   var sortAndMergeDeleteSet = (ds) => {
     ds.clients.forEach((dels) => {
@@ -3817,11 +3817,11 @@ ${err.toString()}`);
     sortAndMergeDeleteSet(merged);
     return merged;
   };
-  var addToDeleteSet = (ds, client, clock, length4) => {
+  var addToDeleteSet = (ds, client, clock, length3) => {
     setIfUndefined(ds.clients, client, () => (
       /** @type {Array<DeleteItem>} */
       []
-    )).push(new DeleteItem(clock, length4));
+    )).push(new DeleteItem(clock, length3));
   };
   var createDeleteSet = () => new DeleteSet();
   var createDeleteSetFromStructStore = (ss) => {
@@ -4022,7 +4022,7 @@ ${err.toString()}`);
       return this.subdocs;
     }
     getSubdocGuids() {
-      return new Set(from2(this.subdocs).map((doc3) => doc3.guid));
+      return new Set(from2(this.subdocs).map((doc2) => doc2.guid));
     }
     /**
      * Changes that happen inside of a transaction are bundled. This means that
@@ -4174,11 +4174,11 @@ ${err.toString()}`);
      * @return {Object<string, any>}
      */
     toJSON() {
-      const doc3 = {};
+      const doc2 = {};
       this.share.forEach((value, key) => {
-        doc3[key] = value.toJSON();
+        doc2[key] = value.toJSON();
       });
-      return doc3;
+      return doc2;
     }
     /**
      * Emit `destroy` event and unregister all event handlers.
@@ -4199,9 +4199,9 @@ ${err.toString()}`);
           /** @type {any} */
           item.parent.doc,
           (transaction) => {
-            const doc3 = content.doc;
+            const doc2 = content.doc;
             if (!item.deleted) {
-              transaction.subdocsAdded.add(doc3);
+              transaction.subdocsAdded.add(doc2);
             }
             transaction.subdocsRemoved.add(this);
           },
@@ -4476,16 +4476,16 @@ ${err.toString()}`);
     /**
      * @param {ID} id
      */
-    writeLeftID(id3) {
-      writeVarUint(this.restEncoder, id3.client);
-      writeVarUint(this.restEncoder, id3.clock);
+    writeLeftID(id2) {
+      writeVarUint(this.restEncoder, id2.client);
+      writeVarUint(this.restEncoder, id2.clock);
     }
     /**
      * @param {ID} id
      */
-    writeRightID(id3) {
-      writeVarUint(this.restEncoder, id3.client);
-      writeVarUint(this.restEncoder, id3.clock);
+    writeRightID(id2) {
+      writeVarUint(this.restEncoder, id2.client);
+      writeVarUint(this.restEncoder, id2.clock);
     }
     /**
      * Use writeClient and writeClock instead of writeID if possible.
@@ -4529,8 +4529,8 @@ ${err.toString()}`);
     /**
      * @param {any} any
      */
-    writeAny(any3) {
-      writeAny(this.restEncoder, any3);
+    writeAny(any2) {
+      writeAny(this.restEncoder, any2);
     }
     /**
      * @param {Uint8Array} buf
@@ -4614,16 +4614,16 @@ ${err.toString()}`);
     /**
      * @param {ID} id
      */
-    writeLeftID(id3) {
-      this.clientEncoder.write(id3.client);
-      this.leftClockEncoder.write(id3.clock);
+    writeLeftID(id2) {
+      this.clientEncoder.write(id2.client);
+      this.leftClockEncoder.write(id2.clock);
     }
     /**
      * @param {ID} id
      */
-    writeRightID(id3) {
-      this.clientEncoder.write(id3.client);
-      this.rightClockEncoder.write(id3.clock);
+    writeRightID(id2) {
+      this.clientEncoder.write(id2.client);
+      this.rightClockEncoder.write(id2.clock);
     }
     /**
      * @param {number} client
@@ -4666,8 +4666,8 @@ ${err.toString()}`);
     /**
      * @param {any} any
      */
-    writeAny(any3) {
-      writeAny(this.restEncoder, any3);
+    writeAny(any2) {
+      writeAny(this.restEncoder, any2);
     }
     /**
      * @param {Uint8Array} buf
@@ -4738,7 +4738,7 @@ ${err.toString()}`);
       );
     });
   };
-  var readClientsStructRefs = (decoder, doc3) => {
+  var readClientsStructRefs = (decoder, doc2) => {
     const clientRefs = create();
     const numOfStateUpdates = readVarUint(decoder.restDecoder);
     for (let i = 0; i < numOfStateUpdates; i++) {
@@ -4774,7 +4774,7 @@ ${err.toString()}`);
               // right
               (info & BIT7) === BIT7 ? decoder.readRightID() : null,
               // right origin
-              cantCopyParentInfo ? decoder.readParentInfo() ? doc3.get(decoder.readString()) : decoder.readLeftID() : null,
+              cantCopyParentInfo ? decoder.readParentInfo() ? doc2.get(decoder.readString()) : decoder.readLeftID() : null,
               // parent
               cantCopyParentInfo && (info & BIT6) === BIT6 ? decoder.readString() : null,
               // parentSub
@@ -4912,9 +4912,9 @@ ${err.toString()}`);
   var readUpdateV2 = (decoder, ydoc, transactionOrigin, structDecoder = new UpdateDecoderV2(decoder)) => transact(ydoc, (transaction) => {
     transaction.local = false;
     let retry = false;
-    const doc3 = transaction.doc;
-    const store = doc3.store;
-    const ss = readClientsStructRefs(structDecoder, doc3);
+    const doc2 = transaction.doc;
+    const store = doc2.store;
+    const ss = readClientsStructRefs(structDecoder, doc2);
     const restStructs = integrateStructs(transaction, store, ss);
     const pending = store.pendingStructs;
     if (pending) {
@@ -4964,19 +4964,19 @@ ${err.toString()}`);
     readUpdateV2(decoder, ydoc, transactionOrigin, new YDecoder(decoder));
   };
   var applyUpdate = (ydoc, update, transactionOrigin) => applyUpdateV2(ydoc, update, transactionOrigin, UpdateDecoderV1);
-  var writeStateAsUpdate = (encoder, doc3, targetStateVector = /* @__PURE__ */ new Map()) => {
-    writeClientsStructs(encoder, doc3.store, targetStateVector);
-    writeDeleteSet(encoder, createDeleteSetFromStructStore(doc3.store));
+  var writeStateAsUpdate = (encoder, doc2, targetStateVector = /* @__PURE__ */ new Map()) => {
+    writeClientsStructs(encoder, doc2.store, targetStateVector);
+    writeDeleteSet(encoder, createDeleteSetFromStructStore(doc2.store));
   };
-  var encodeStateAsUpdateV2 = (doc3, encodedTargetStateVector = new Uint8Array([0]), encoder = new UpdateEncoderV2()) => {
+  var encodeStateAsUpdateV2 = (doc2, encodedTargetStateVector = new Uint8Array([0]), encoder = new UpdateEncoderV2()) => {
     const targetStateVector = decodeStateVector(encodedTargetStateVector);
-    writeStateAsUpdate(encoder, doc3, targetStateVector);
+    writeStateAsUpdate(encoder, doc2, targetStateVector);
     const updates = [encoder.toUint8Array()];
-    if (doc3.store.pendingDs) {
-      updates.push(doc3.store.pendingDs);
+    if (doc2.store.pendingDs) {
+      updates.push(doc2.store.pendingDs);
     }
-    if (doc3.store.pendingStructs) {
-      updates.push(diffUpdateV2(doc3.store.pendingStructs.update, encodedTargetStateVector));
+    if (doc2.store.pendingStructs) {
+      updates.push(diffUpdateV2(doc2.store.pendingStructs.update, encodedTargetStateVector));
     }
     if (updates.length > 1) {
       if (encoder.constructor === UpdateEncoderV1) {
@@ -4987,7 +4987,7 @@ ${err.toString()}`);
     }
     return updates[0];
   };
-  var encodeStateAsUpdate = (doc3, encodedTargetStateVector) => encodeStateAsUpdateV2(doc3, encodedTargetStateVector, new UpdateEncoderV1());
+  var encodeStateAsUpdate = (doc2, encodedTargetStateVector) => encodeStateAsUpdateV2(doc2, encodedTargetStateVector, new UpdateEncoderV1());
   var readStateVector = (decoder) => {
     const ss = /* @__PURE__ */ new Map();
     const ssLength = readVarUint(decoder.restDecoder);
@@ -5007,16 +5007,16 @@ ${err.toString()}`);
     });
     return encoder;
   };
-  var writeDocumentStateVector = (encoder, doc3) => writeStateVector(encoder, getStateVector(doc3.store));
-  var encodeStateVectorV2 = (doc3, encoder = new DSEncoderV2()) => {
-    if (doc3 instanceof Map) {
-      writeStateVector(encoder, doc3);
+  var writeDocumentStateVector = (encoder, doc2) => writeStateVector(encoder, getStateVector(doc2.store));
+  var encodeStateVectorV2 = (doc2, encoder = new DSEncoderV2()) => {
+    if (doc2 instanceof Map) {
+      writeStateVector(encoder, doc2);
     } else {
-      writeDocumentStateVector(encoder, doc3);
+      writeDocumentStateVector(encoder, doc2);
     }
     return encoder.toUint8Array();
   };
-  var encodeStateVector = (doc3) => encodeStateVectorV2(doc3, new DSEncoderV1());
+  var encodeStateVector = (doc2) => encodeStateVectorV2(doc2, new DSEncoderV1());
   var EventHandler = class {
     constructor() {
       this.l = [];
@@ -5045,9 +5045,9 @@ ${err.toString()}`);
   };
   var compareIDs = (a, b) => a === b || a !== null && b !== null && a.client === b.client && a.clock === b.clock;
   var createID = (client, clock) => new ID(client, clock);
-  var writeID = (encoder, id3) => {
-    writeVarUint(encoder, id3.client);
-    writeVarUint(encoder, id3.clock);
+  var writeID = (encoder, id2) => {
+    writeVarUint(encoder, id2.client);
+    writeVarUint(encoder, id2.clock);
   };
   var readID = (decoder) => createID(readVarUint(decoder), readVarUint(decoder));
   var findRootTypeKey = (type) => {
@@ -5083,10 +5083,10 @@ ${err.toString()}`);
      * @param {Doc} doc
      * @param {YMap<any>} [storeType]
      */
-    constructor(doc3, storeType = doc3.getMap("users")) {
+    constructor(doc2, storeType = doc2.getMap("users")) {
       const dss = /* @__PURE__ */ new Map();
       this.yusers = storeType;
-      this.doc = doc3;
+      this.doc = doc2;
       this.clients = /* @__PURE__ */ new Map();
       this.dss = dss;
       const initUser = (user, userDescription) => {
@@ -5129,7 +5129,7 @@ ${err.toString()}`);
      * @param {Object} conf
      * @param {function(Transaction, DeleteSet):boolean} [conf.filter]
      */
-    setUserMapping(doc3, clientid, userDescription, { filter = () => true } = {}) {
+    setUserMapping(doc2, clientid, userDescription, { filter = () => true } = {}) {
       const users = this.yusers;
       let user = users.get(userDescription);
       if (!user) {
@@ -5158,7 +5158,7 @@ ${err.toString()}`);
           }
         }, 0);
       });
-      doc3.on(
+      doc2.on(
         "afterTransaction",
         /** @param {Transaction} transaction */
         (transaction) => {
@@ -5185,9 +5185,9 @@ ${err.toString()}`);
      * @param {ID} id
      * @return {string | null}
      */
-    getUserByDeletedId(id3) {
+    getUserByDeletedId(id2) {
       for (const [userDescription, ds] of this.dss.entries()) {
-        if (isDeleted(ds, id3)) {
+        if (isDeleted(ds, id2)) {
           return userDescription;
         }
       }
@@ -5311,16 +5311,16 @@ ${err.toString()}`);
     return new RelativePosition(type, tname, itemID, assoc);
   };
   var decodeRelativePosition = (uint8Array2) => readRelativePosition(createDecoder(uint8Array2));
-  var getItemWithOffset = (store, id3) => {
-    const item = getItem(store, id3);
-    const diff = id3.clock - item.id.clock;
+  var getItemWithOffset = (store, id2) => {
+    const item = getItem(store, id2);
+    const diff = id2.clock - item.id.clock;
     return {
       item,
       diff
     };
   };
-  var createAbsolutePositionFromRelativePosition = (rpos, doc3, followUndoneDeletions = true) => {
-    const store = doc3.store;
+  var createAbsolutePositionFromRelativePosition = (rpos, doc2, followUndoneDeletions = true) => {
+    const store = doc2.store;
     const rightID = rpos.item;
     const typeID = rpos.type;
     const tname = rpos.tname;
@@ -5350,7 +5350,7 @@ ${err.toString()}`);
       }
     } else {
       if (tname !== null) {
-        type = doc3.get(tname);
+        type = doc2.get(tname);
       } else if (typeID !== null) {
         if (getState(store, typeID.client) <= typeID.clock) {
           return null;
@@ -5423,7 +5423,7 @@ ${err.toString()}`);
   var decodeSnapshot = (buf) => decodeSnapshotV2(buf, new DSDecoderV1(createDecoder(buf)));
   var createSnapshot = (ds, sm) => new Snapshot(ds, sm);
   var emptySnapshot = createSnapshot(createDeleteSet(), /* @__PURE__ */ new Map());
-  var snapshot = (doc3) => createSnapshot(createDeleteSetFromStructStore(doc3.store), getStateVector(doc3.store));
+  var snapshot = (doc2) => createSnapshot(createDeleteSetFromStructStore(doc2.store), getStateVector(doc2.store));
   var isVisible = (item, snapshot2) => snapshot2 === void 0 ? !item.deleted : snapshot2.sv.has(item.id.client) && (snapshot2.sv.get(item.id.client) || 0) > item.id.clock && !isDeleted(snapshot2.ds, item.id);
   var splitSnapshotAffectedStructs = (transaction, snapshot2) => {
     const meta = setIfUndefined(transaction.meta, splitSnapshotAffectedStructs, create2);
@@ -5446,13 +5446,13 @@ ${err.toString()}`);
     const { sv, ds } = snapshot2;
     const encoder = new UpdateEncoderV2();
     originDoc.transact((transaction) => {
-      let size3 = 0;
+      let size2 = 0;
       sv.forEach((clock) => {
         if (clock > 0) {
-          size3++;
+          size2++;
         }
       });
-      writeVarUint(encoder.restEncoder, size3);
+      writeVarUint(encoder.restEncoder, size2);
       for (const [client, clock] of sv) {
         if (clock === 0) {
           continue;
@@ -5546,9 +5546,9 @@ ${err.toString()}`);
     }
     throw unexpectedCase();
   };
-  var find = (store, id3) => {
-    const structs = store.clients.get(id3.client);
-    return structs[findIndexSS(structs, id3.clock)];
+  var find = (store, id2) => {
+    const structs = store.clients.get(id2.client);
+    return structs[findIndexSS(structs, id2.clock)];
   };
   var getItem = (
     /** @type {function(StructStore,ID):Item} */
@@ -5563,19 +5563,19 @@ ${err.toString()}`);
     }
     return index;
   };
-  var getItemCleanStart = (transaction, id3) => {
+  var getItemCleanStart = (transaction, id2) => {
     const structs = (
       /** @type {Array<Item>} */
-      transaction.doc.store.clients.get(id3.client)
+      transaction.doc.store.clients.get(id2.client)
     );
-    return structs[findIndexCleanStart(transaction, structs, id3.clock)];
+    return structs[findIndexCleanStart(transaction, structs, id2.clock)];
   };
-  var getItemCleanEnd = (transaction, store, id3) => {
-    const structs = store.clients.get(id3.client);
-    const index = findIndexSS(structs, id3.clock);
+  var getItemCleanEnd = (transaction, store, id2) => {
+    const structs = store.clients.get(id2.client);
+    const index = findIndexSS(structs, id2.clock);
     const struct = structs[index];
-    if (id3.clock !== struct.id.clock + struct.length - 1 && struct.constructor !== GC) {
-      structs.splice(index + 1, 0, splitItem(transaction, struct, id3.clock - struct.id.clock + 1));
+    if (id2.clock !== struct.id.clock + struct.length - 1 && struct.constructor !== GC) {
+      structs.splice(index + 1, 0, splitItem(transaction, struct, id2.clock - struct.id.clock + 1));
     }
     return struct;
   };
@@ -5607,10 +5607,10 @@ ${err.toString()}`);
      * @param {any} origin
      * @param {boolean} local
      */
-    constructor(doc3, origin, local) {
-      this.doc = doc3;
+    constructor(doc2, origin, local) {
+      this.doc = doc2;
       this.deleteSet = new DeleteSet();
-      this.beforeState = getStateVector(doc3.store);
+      this.beforeState = getStateVector(doc2.store);
       this.afterState = /* @__PURE__ */ new Map();
       this.changed = /* @__PURE__ */ new Map();
       this.changedParentTypes = /* @__PURE__ */ new Map();
@@ -5708,14 +5708,14 @@ ${err.toString()}`);
   var cleanupTransactions = (transactionCleanups, i) => {
     if (i < transactionCleanups.length) {
       const transaction = transactionCleanups[i];
-      const doc3 = transaction.doc;
-      const store = doc3.store;
+      const doc2 = transaction.doc;
+      const store = doc2.store;
       const ds = transaction.deleteSet;
       const mergeStructs = transaction._mergeStructs;
       try {
         sortAndMergeDeleteSet(ds);
         transaction.afterState = getStateVector(transaction.doc.store);
-        doc3.emit("beforeObserverCalls", [transaction, doc3]);
+        doc2.emit("beforeObserverCalls", [transaction, doc2]);
         const fs = [];
         transaction.changed.forEach(
           (subs, itemtype) => fs.push(() => {
@@ -5740,7 +5740,7 @@ ${err.toString()}`);
               });
             }
           });
-          fs.push(() => doc3.emit("afterTransaction", [transaction, doc3]));
+          fs.push(() => doc2.emit("afterTransaction", [transaction, doc2]));
           fs.push(() => {
             if (transaction._needFormattingCleanup) {
               cleanupYTextAfterTransaction(transaction);
@@ -5749,8 +5749,8 @@ ${err.toString()}`);
         });
         callAll(fs, []);
       } finally {
-        if (doc3.gc) {
-          tryGcDeleteSet(ds, store, doc3.gcFilter);
+        if (doc2.gc) {
+          tryGcDeleteSet(ds, store, doc2.gcFilter);
         }
         tryMergeDeleteSet(ds, store);
         transaction.afterState.forEach((clock, client) => {
@@ -5782,66 +5782,66 @@ ${err.toString()}`);
             tryToMergeWithLefts(structs, replacedStructPos);
           }
         }
-        if (!transaction.local && transaction.afterState.get(doc3.clientID) !== transaction.beforeState.get(doc3.clientID)) {
+        if (!transaction.local && transaction.afterState.get(doc2.clientID) !== transaction.beforeState.get(doc2.clientID)) {
           print(ORANGE, BOLD, "[yjs] ", UNBOLD, RED, "Changed the client-id because another client seems to be using it.");
-          doc3.clientID = generateNewClientId();
+          doc2.clientID = generateNewClientId();
         }
-        doc3.emit("afterTransactionCleanup", [transaction, doc3]);
-        if (doc3._observers.has("update")) {
+        doc2.emit("afterTransactionCleanup", [transaction, doc2]);
+        if (doc2._observers.has("update")) {
           const encoder = new UpdateEncoderV1();
-          const hasContent4 = writeUpdateMessageFromTransaction(encoder, transaction);
-          if (hasContent4) {
-            doc3.emit("update", [encoder.toUint8Array(), transaction.origin, doc3, transaction]);
+          const hasContent3 = writeUpdateMessageFromTransaction(encoder, transaction);
+          if (hasContent3) {
+            doc2.emit("update", [encoder.toUint8Array(), transaction.origin, doc2, transaction]);
           }
         }
-        if (doc3._observers.has("updateV2")) {
+        if (doc2._observers.has("updateV2")) {
           const encoder = new UpdateEncoderV2();
-          const hasContent4 = writeUpdateMessageFromTransaction(encoder, transaction);
-          if (hasContent4) {
-            doc3.emit("updateV2", [encoder.toUint8Array(), transaction.origin, doc3, transaction]);
+          const hasContent3 = writeUpdateMessageFromTransaction(encoder, transaction);
+          if (hasContent3) {
+            doc2.emit("updateV2", [encoder.toUint8Array(), transaction.origin, doc2, transaction]);
           }
         }
         const { subdocsAdded, subdocsLoaded, subdocsRemoved } = transaction;
         if (subdocsAdded.size > 0 || subdocsRemoved.size > 0 || subdocsLoaded.size > 0) {
           subdocsAdded.forEach((subdoc) => {
-            subdoc.clientID = doc3.clientID;
+            subdoc.clientID = doc2.clientID;
             if (subdoc.collectionid == null) {
-              subdoc.collectionid = doc3.collectionid;
+              subdoc.collectionid = doc2.collectionid;
             }
-            doc3.subdocs.add(subdoc);
+            doc2.subdocs.add(subdoc);
           });
-          subdocsRemoved.forEach((subdoc) => doc3.subdocs.delete(subdoc));
-          doc3.emit("subdocs", [{ loaded: subdocsLoaded, added: subdocsAdded, removed: subdocsRemoved }, doc3, transaction]);
+          subdocsRemoved.forEach((subdoc) => doc2.subdocs.delete(subdoc));
+          doc2.emit("subdocs", [{ loaded: subdocsLoaded, added: subdocsAdded, removed: subdocsRemoved }, doc2, transaction]);
           subdocsRemoved.forEach((subdoc) => subdoc.destroy());
         }
         if (transactionCleanups.length <= i + 1) {
-          doc3._transactionCleanups = [];
-          doc3.emit("afterAllTransactions", [doc3, transactionCleanups]);
+          doc2._transactionCleanups = [];
+          doc2.emit("afterAllTransactions", [doc2, transactionCleanups]);
         } else {
           cleanupTransactions(transactionCleanups, i + 1);
         }
       }
     }
   };
-  var transact = (doc3, f, origin = null, local = true) => {
-    const transactionCleanups = doc3._transactionCleanups;
+  var transact = (doc2, f, origin = null, local = true) => {
+    const transactionCleanups = doc2._transactionCleanups;
     let initialCall = false;
     let result = null;
-    if (doc3._transaction === null) {
+    if (doc2._transaction === null) {
       initialCall = true;
-      doc3._transaction = new Transaction(doc3, origin, local);
-      transactionCleanups.push(doc3._transaction);
+      doc2._transaction = new Transaction(doc2, origin, local);
+      transactionCleanups.push(doc2._transaction);
       if (transactionCleanups.length === 1) {
-        doc3.emit("beforeAllTransactions", [doc3]);
+        doc2.emit("beforeAllTransactions", [doc2]);
       }
-      doc3.emit("beforeTransaction", [doc3._transaction, doc3]);
+      doc2.emit("beforeTransaction", [doc2._transaction, doc2]);
     }
     try {
-      result = f(doc3._transaction);
+      result = f(doc2._transaction);
     } finally {
       if (initialCall) {
-        const finishCleanup = doc3._transaction === transactionCleanups[0];
-        doc3._transaction = null;
+        const finishCleanup = doc2._transaction === transactionCleanups[0];
+        doc2._transaction = null;
         if (finishCleanup) {
           cleanupTransactions(transactionCleanups, 0);
         }
@@ -5873,11 +5873,11 @@ ${err.toString()}`);
   };
   var popStackItem = (undoManager, stack, eventType) => {
     let _tr = null;
-    const doc3 = undoManager.doc;
+    const doc2 = undoManager.doc;
     const scope = undoManager.scope;
-    transact(doc3, (transaction) => {
+    transact(doc2, (transaction) => {
       while (stack.length > 0 && undoManager.currStackItem === null) {
-        const store = doc3.store;
+        const store = doc2.store;
         const stackItem = (
           /** @type {StackItem} */
           stack.pop()
@@ -5952,14 +5952,14 @@ ${err.toString()}`);
       deleteFilter = () => true,
       trackedOrigins = /* @__PURE__ */ new Set([null]),
       ignoreRemoteMapChanges = false,
-      doc: doc3 = (
+      doc: doc2 = (
         /** @type {Doc} */
         isArray(typeScope) ? typeScope[0].doc : typeScope instanceof Doc ? typeScope : typeScope.doc
       )
     } = {}) {
       super();
       this.scope = [];
-      this.doc = doc3;
+      this.doc = doc2;
       this.addToScope(typeScope);
       this.deleteFilter = deleteFilter;
       trackedOrigins.add(this);
@@ -6260,14 +6260,14 @@ ${err.toString()}`);
     const updateDecoder = new LazyStructReader(new YDecoder(createDecoder(update)), false);
     let curr = updateDecoder.curr;
     if (curr !== null) {
-      let size3 = 0;
+      let size2 = 0;
       let currClient = curr.id.client;
       let stopCounting = curr.id.clock !== 0;
       let currClock = stopCounting ? 0 : curr.id.clock + curr.length;
       for (; curr !== null; curr = updateDecoder.next()) {
         if (currClient !== curr.id.client) {
           if (currClock !== 0) {
-            size3++;
+            size2++;
             writeVarUint(encoder.restEncoder, currClient);
             writeVarUint(encoder.restEncoder, currClock);
           }
@@ -6283,12 +6283,12 @@ ${err.toString()}`);
         }
       }
       if (currClock !== 0) {
-        size3++;
+        size2++;
         writeVarUint(encoder.restEncoder, currClient);
         writeVarUint(encoder.restEncoder, currClock);
       }
       const enc = createEncoder();
-      writeVarUint(enc, size3);
+      writeVarUint(enc, size2);
       writeBinaryEncoder(enc, encoder.restEncoder);
       encoder.restEncoder = enc;
       return encoder.toUint8Array();
@@ -6299,25 +6299,25 @@ ${err.toString()}`);
   };
   var encodeStateVectorFromUpdate = (update) => encodeStateVectorFromUpdateV2(update, DSEncoderV1, UpdateDecoderV1);
   var parseUpdateMetaV2 = (update, YDecoder = UpdateDecoderV2) => {
-    const from4 = /* @__PURE__ */ new Map();
+    const from3 = /* @__PURE__ */ new Map();
     const to = /* @__PURE__ */ new Map();
     const updateDecoder = new LazyStructReader(new YDecoder(createDecoder(update)), false);
     let curr = updateDecoder.curr;
     if (curr !== null) {
       let currClient = curr.id.client;
       let currClock = curr.id.clock;
-      from4.set(currClient, currClock);
+      from3.set(currClient, currClock);
       for (; curr !== null; curr = updateDecoder.next()) {
         if (currClient !== curr.id.client) {
           to.set(currClient, currClock);
-          from4.set(curr.id.client, curr.id.clock);
+          from3.set(curr.id.client, curr.id.clock);
           currClient = curr.id.client;
         }
         currClock = curr.id.clock + curr.length;
       }
       to.set(currClient, currClock);
     }
-    return { from: from4, to };
+    return { from: from3, to };
   };
   var parseUpdateMeta = (update) => parseUpdateMetaV2(update, UpdateDecoderV1);
   var sliceStruct = (left, diff) => {
@@ -6690,7 +6690,7 @@ ${err.toString()}`);
         if (this.transaction.doc._transactionCleanups.length === 0) {
           throw create4(errorComputeChanges);
         }
-        const keys3 = /* @__PURE__ */ new Map();
+        const keys2 = /* @__PURE__ */ new Map();
         const target = this.target;
         const changed = (
           /** @type Set<string|null> */
@@ -6736,10 +6736,10 @@ ${err.toString()}`);
                 return;
               }
             }
-            keys3.set(key, { action, oldValue });
+            keys2.set(key, { action, oldValue });
           }
         });
-        this._keys = keys3;
+        this._keys = keys2;
       }
       return this._keys;
     }
@@ -7236,9 +7236,9 @@ ${err.toString()}`);
   };
   var typeListInsertGenericsAfter = (transaction, parent, referenceItem, content) => {
     let left = referenceItem;
-    const doc3 = transaction.doc;
-    const ownClientId = doc3.clientID;
-    const store = doc3.store;
+    const doc2 = transaction.doc;
+    const ownClientId = doc2.clientID;
+    const store = doc2.store;
     const right = referenceItem === null ? parent._start : referenceItem.right;
     let jsonContent = [];
     const packJsonContent = () => {
@@ -7339,12 +7339,12 @@ ${err.toString()}`);
     }
     return typeListInsertGenericsAfter(transaction, parent, n, content);
   };
-  var typeListDelete = (transaction, parent, index, length4) => {
-    if (length4 === 0) {
+  var typeListDelete = (transaction, parent, index, length3) => {
+    if (length3 === 0) {
       return;
     }
     const startIndex = index;
-    const startLength = length4;
+    const startLength = length3;
     const marker = findMarker(parent, index);
     let n = parent._start;
     if (marker !== null) {
@@ -7359,24 +7359,24 @@ ${err.toString()}`);
         index -= n.length;
       }
     }
-    while (length4 > 0 && n !== null) {
+    while (length3 > 0 && n !== null) {
       if (!n.deleted) {
-        if (length4 < n.length) {
-          getItemCleanStart(transaction, createID(n.id.client, n.id.clock + length4));
+        if (length3 < n.length) {
+          getItemCleanStart(transaction, createID(n.id.client, n.id.clock + length3));
         }
         n.delete(transaction);
-        length4 -= n.length;
+        length3 -= n.length;
       }
       n = n.right;
     }
-    if (length4 > 0) {
+    if (length3 > 0) {
       throw lengthExceeded();
     }
     if (parent._searchMarker) {
       updateMarkerChanges(
         parent._searchMarker,
         startIndex,
-        -startLength + length4
+        -startLength + length3
         /* in case we remove the above exception */
       );
     }
@@ -7389,8 +7389,8 @@ ${err.toString()}`);
   };
   var typeMapSet = (transaction, parent, key, value) => {
     const left = parent._map.get(key) || null;
-    const doc3 = transaction.doc;
-    const ownClientId = doc3.clientID;
+    const doc2 = transaction.doc;
+    const ownClientId = doc2.clientID;
     let content;
     if (value == null) {
       content = new ContentAny([value]);
@@ -7425,7 +7425,7 @@ ${err.toString()}`);
           }
       }
     }
-    new Item(createID(ownClientId, getState(doc3.store, ownClientId)), left, left && left.lastId, null, null, parent, key, content).integrate(transaction, 0);
+    new Item(createID(ownClientId, getState(doc2.store, ownClientId)), left, left && left.lastId, null, null, parent, key, content).integrate(transaction, 0);
   };
   var typeMapGet = (parent, key) => {
     parent.doc ?? warnPrematureAccess();
@@ -7616,13 +7616,13 @@ ${err.toString()}`);
      * @param {number} index Index at which to start deleting elements
      * @param {number} length The number of elements to remove. Defaults to 1.
      */
-    delete(index, length4 = 1) {
+    delete(index, length3 = 1) {
       if (this.doc !== null) {
         transact(this.doc, (transaction) => {
-          typeListDelete(transaction, this, index, length4);
+          typeListDelete(transaction, this, index, length3);
         });
       } else {
-        this._prelimContent.splice(index, length4);
+        this._prelimContent.splice(index, length3);
       }
     }
     /**
@@ -7755,14 +7755,14 @@ ${err.toString()}`);
      * @return {YMap<MapType>}
      */
     clone() {
-      const map7 = new _YMap();
+      const map5 = new _YMap();
       this.forEach((value, key) => {
-        map7.set(key, value instanceof AbstractType ? (
+        map5.set(key, value instanceof AbstractType ? (
           /** @type {typeof value} */
           value.clone()
         ) : value);
       });
-      return map7;
+      return map5;
     }
     /**
      * Creates YMapEvent and calls observers.
@@ -7780,14 +7780,14 @@ ${err.toString()}`);
      */
     toJSON() {
       this.doc ?? warnPrematureAccess();
-      const map7 = {};
+      const map5 = {};
       this._map.forEach((item, key) => {
         if (!item.deleted) {
           const v = item.content.getContent()[item.length - 1];
-          map7[key] = v instanceof AbstractType ? v.toJSON() : v;
+          map5[key] = v instanceof AbstractType ? v.toJSON() : v;
         }
       });
-      return map7;
+      return map5;
     }
     /**
      * Returns the size of the YMap (count of key/value pairs)
@@ -7922,8 +7922,8 @@ ${err.toString()}`);
     clear() {
       if (this.doc !== null) {
         transact(this.doc, (transaction) => {
-          this.forEach(function(_value, key, map7) {
-            typeMapDelete(transaction, map7, key);
+          this.forEach(function(_value, key, map5) {
+            typeMapDelete(transaction, map5, key);
           });
         });
       } else {
@@ -8034,12 +8034,12 @@ ${err.toString()}`);
       }
       currPos.forward();
     }
-    const doc3 = transaction.doc;
-    const ownClientId = doc3.clientID;
+    const doc2 = transaction.doc;
+    const ownClientId = doc2.clientID;
     negatedAttributes.forEach((val, key) => {
       const left = currPos.left;
       const right = currPos.right;
-      const nextFormat = new Item(createID(ownClientId, getState(doc3.store, ownClientId)), left, left && left.lastId, right, right && right.id, parent, null, new ContentFormat(key, val));
+      const nextFormat = new Item(createID(ownClientId, getState(doc2.store, ownClientId)), left, left && left.lastId, right, right && right.id, parent, null, new ContentFormat(key, val));
       nextFormat.integrate(transaction, 0);
       currPos.right = nextFormat;
       currPos.forward();
@@ -8072,8 +8072,8 @@ ${err.toString()}`);
     }
   };
   var insertAttributes = (transaction, parent, currPos, attributes) => {
-    const doc3 = transaction.doc;
-    const ownClientId = doc3.clientID;
+    const doc2 = transaction.doc;
+    const ownClientId = doc2.clientID;
     const negatedAttributes = /* @__PURE__ */ new Map();
     for (const key in attributes) {
       const val = attributes[key];
@@ -8081,44 +8081,44 @@ ${err.toString()}`);
       if (!equalAttrs(currentVal, val)) {
         negatedAttributes.set(key, currentVal);
         const { left, right } = currPos;
-        currPos.right = new Item(createID(ownClientId, getState(doc3.store, ownClientId)), left, left && left.lastId, right, right && right.id, parent, null, new ContentFormat(key, val));
+        currPos.right = new Item(createID(ownClientId, getState(doc2.store, ownClientId)), left, left && left.lastId, right, right && right.id, parent, null, new ContentFormat(key, val));
         currPos.right.integrate(transaction, 0);
         currPos.forward();
       }
     }
     return negatedAttributes;
   };
-  var insertText = (transaction, parent, currPos, text3, attributes) => {
+  var insertText = (transaction, parent, currPos, text2, attributes) => {
     currPos.currentAttributes.forEach((_val, key) => {
       if (attributes[key] === void 0) {
         attributes[key] = null;
       }
     });
-    const doc3 = transaction.doc;
-    const ownClientId = doc3.clientID;
+    const doc2 = transaction.doc;
+    const ownClientId = doc2.clientID;
     minimizeAttributeChanges(currPos, attributes);
     const negatedAttributes = insertAttributes(transaction, parent, currPos, attributes);
-    const content = text3.constructor === String ? new ContentString(
+    const content = text2.constructor === String ? new ContentString(
       /** @type {string} */
-      text3
-    ) : text3 instanceof AbstractType ? new ContentType(text3) : new ContentEmbed(text3);
+      text2
+    ) : text2 instanceof AbstractType ? new ContentType(text2) : new ContentEmbed(text2);
     let { left, right, index } = currPos;
     if (parent._searchMarker) {
       updateMarkerChanges(parent._searchMarker, currPos.index, content.getLength());
     }
-    right = new Item(createID(ownClientId, getState(doc3.store, ownClientId)), left, left && left.lastId, right, right && right.id, parent, null, content);
+    right = new Item(createID(ownClientId, getState(doc2.store, ownClientId)), left, left && left.lastId, right, right && right.id, parent, null, content);
     right.integrate(transaction, 0);
     currPos.right = right;
     currPos.index = index;
     currPos.forward();
     insertNegatedAttributes(transaction, parent, currPos, negatedAttributes);
   };
-  var formatText = (transaction, parent, currPos, length4, attributes) => {
-    const doc3 = transaction.doc;
-    const ownClientId = doc3.clientID;
+  var formatText = (transaction, parent, currPos, length3, attributes) => {
+    const doc2 = transaction.doc;
+    const ownClientId = doc2.clientID;
     minimizeAttributeChanges(currPos, attributes);
     const negatedAttributes = insertAttributes(transaction, parent, currPos, attributes);
-    iterationLoop: while (currPos.right !== null && (length4 > 0 || negatedAttributes.size > 0 && (currPos.right.deleted || currPos.right.content.constructor === ContentFormat))) {
+    iterationLoop: while (currPos.right !== null && (length3 > 0 || negatedAttributes.size > 0 && (currPos.right.deleted || currPos.right.content.constructor === ContentFormat))) {
       if (!currPos.right.deleted) {
         switch (currPos.right.content.constructor) {
           case ContentFormat: {
@@ -8131,7 +8131,7 @@ ${err.toString()}`);
               if (equalAttrs(attr, value)) {
                 negatedAttributes.delete(key);
               } else {
-                if (length4 === 0) {
+                if (length3 === 0) {
                   break iterationLoop;
                 }
                 negatedAttributes.set(key, value);
@@ -8143,21 +8143,21 @@ ${err.toString()}`);
             break;
           }
           default:
-            if (length4 < currPos.right.length) {
-              getItemCleanStart(transaction, createID(currPos.right.id.client, currPos.right.id.clock + length4));
+            if (length3 < currPos.right.length) {
+              getItemCleanStart(transaction, createID(currPos.right.id.client, currPos.right.id.clock + length3));
             }
-            length4 -= currPos.right.length;
+            length3 -= currPos.right.length;
             break;
         }
       }
       currPos.forward();
     }
-    if (length4 > 0) {
+    if (length3 > 0) {
       let newlines = "";
-      for (; length4 > 0; length4--) {
+      for (; length3 > 0; length3--) {
         newlines += "\n";
       }
-      currPos.right = new Item(createID(ownClientId, getState(doc3.store, ownClientId)), currPos.left, currPos.left && currPos.left.lastId, currPos.right, currPos.right && currPos.right.id, parent, null, new ContentString(newlines));
+      currPos.right = new Item(createID(ownClientId, getState(doc2.store, ownClientId)), currPos.left, currPos.left && currPos.left.lastId, currPos.right, currPos.right && currPos.right.id, parent, null, new ContentString(newlines));
       currPos.right.integrate(transaction, 0);
       currPos.forward();
     }
@@ -8276,7 +8276,7 @@ ${err.toString()}`);
   };
   var cleanupYTextAfterTransaction = (transaction) => {
     const needFullCleanup = /* @__PURE__ */ new Set();
-    const doc3 = transaction.doc;
+    const doc2 = transaction.doc;
     for (const [client, afterClock] of transaction.afterState.entries()) {
       const clock = transaction.beforeState.get(client) || 0;
       if (afterClock === clock) {
@@ -8285,7 +8285,7 @@ ${err.toString()}`);
       iterateStructs(
         transaction,
         /** @type {Array<Item|GC>} */
-        doc3.store.clients.get(client),
+        doc2.store.clients.get(client),
         clock,
         afterClock,
         (item) => {
@@ -8299,7 +8299,7 @@ ${err.toString()}`);
         }
       );
     }
-    transact(doc3, (t) => {
+    transact(doc2, (t) => {
       iterateDeletedStructs(transaction, transaction.deleteSet, (item) => {
         if (item instanceof GC || !/** @type {YText} */
         item.parent._hasFormatting || needFullCleanup.has(
@@ -8323,20 +8323,20 @@ ${err.toString()}`);
       }
     });
   };
-  var deleteText = (transaction, currPos, length4) => {
-    const startLength = length4;
+  var deleteText = (transaction, currPos, length3) => {
+    const startLength = length3;
     const startAttrs = copy(currPos.currentAttributes);
     const start = currPos.right;
-    while (length4 > 0 && currPos.right !== null) {
+    while (length3 > 0 && currPos.right !== null) {
       if (currPos.right.deleted === false) {
         switch (currPos.right.content.constructor) {
           case ContentType:
           case ContentEmbed:
           case ContentString:
-            if (length4 < currPos.right.length) {
-              getItemCleanStart(transaction, createID(currPos.right.id.client, currPos.right.id.clock + length4));
+            if (length3 < currPos.right.length) {
+              getItemCleanStart(transaction, createID(currPos.right.id.client, currPos.right.id.clock + length3));
             }
-            length4 -= currPos.right.length;
+            length3 -= currPos.right.length;
             currPos.right.delete(transaction);
             break;
         }
@@ -8352,7 +8352,7 @@ ${err.toString()}`);
       (currPos.left || currPos.right).parent
     );
     if (parent._searchMarker) {
-      updateMarkerChanges(parent._searchMarker, currPos.index, -startLength + length4);
+      updateMarkerChanges(parent._searchMarker, currPos.index, -startLength + length3);
     }
     return currPos;
   };
@@ -8627,9 +8627,9 @@ ${err.toString()}`);
      * @return {YText}
      */
     clone() {
-      const text3 = new _YText();
-      text3.applyDelta(this.toDelta());
-      return text3;
+      const text2 = new _YText();
+      text2.applyDelta(this.toDelta());
+      return text2;
     }
     /**
      * Creates YTextEvent and calls observers.
@@ -8718,7 +8718,7 @@ ${err.toString()}`);
       this.doc ?? warnPrematureAccess();
       const ops = [];
       const currentAttributes = /* @__PURE__ */ new Map();
-      const doc3 = (
+      const doc2 = (
         /** @type {Doc} */
         this.doc
       );
@@ -8800,7 +8800,7 @@ ${err.toString()}`);
         packStr();
       };
       if (snapshot2 || prevSnapshot) {
-        transact(doc3, (transaction) => {
+        transact(doc2, (transaction) => {
           if (snapshot2) {
             splitSnapshotAffectedStructs(transaction, snapshot2);
           }
@@ -8824,8 +8824,8 @@ ${err.toString()}`);
      *                                    Text.
      * @public
      */
-    insert(index, text3, attributes) {
-      if (text3.length <= 0) {
+    insert(index, text2, attributes) {
+      if (text2.length <= 0) {
         return;
       }
       const y = this.doc;
@@ -8838,10 +8838,10 @@ ${err.toString()}`);
               attributes[k] = v;
             });
           }
-          insertText(transaction, this, pos, text3, attributes);
+          insertText(transaction, this, pos, text2, attributes);
         });
       } else {
-        this._pending.push(() => this.insert(index, text3, attributes));
+        this._pending.push(() => this.insert(index, text2, attributes));
       }
     }
     /**
@@ -8873,17 +8873,17 @@ ${err.toString()}`);
      *
      * @public
      */
-    delete(index, length4) {
-      if (length4 === 0) {
+    delete(index, length3) {
+      if (length3 === 0) {
         return;
       }
       const y = this.doc;
       if (y !== null) {
         transact(y, (transaction) => {
-          deleteText(transaction, findPosition(transaction, this, index, true), length4);
+          deleteText(transaction, findPosition(transaction, this, index, true), length3);
         });
       } else {
-        this._pending.push(() => this.delete(index, length4));
+        this._pending.push(() => this.delete(index, length3));
       }
     }
     /**
@@ -8896,8 +8896,8 @@ ${err.toString()}`);
      *
      * @public
      */
-    format(index, length4, attributes) {
-      if (length4 === 0) {
+    format(index, length3, attributes) {
+      if (length3 === 0) {
         return;
       }
       const y = this.doc;
@@ -8907,10 +8907,10 @@ ${err.toString()}`);
           if (pos.right === null) {
             return;
           }
-          formatText(transaction, this, pos, length4, attributes);
+          formatText(transaction, this, pos, length3, attributes);
         });
       } else {
-        this._pending.push(() => this.format(index, length4, attributes));
+        this._pending.push(() => this.format(index, length3, attributes));
       }
     }
     /**
@@ -9137,7 +9137,7 @@ ${err.toString()}`);
      */
     querySelector(query) {
       query = query.toUpperCase();
-      const iterator = new YXmlTreeWalker(this, (element3) => element3.nodeName && element3.nodeName.toUpperCase() === query);
+      const iterator = new YXmlTreeWalker(this, (element2) => element2.nodeName && element2.nodeName.toUpperCase() === query);
       const next = iterator.next();
       if (next.done) {
         return null;
@@ -9158,7 +9158,7 @@ ${err.toString()}`);
      */
     querySelectorAll(query) {
       query = query.toUpperCase();
-      return from2(new YXmlTreeWalker(this, (element3) => element3.nodeName && element3.nodeName.toUpperCase() === query));
+      return from2(new YXmlTreeWalker(this, (element2) => element2.nodeName && element2.nodeName.toUpperCase() === query));
     }
     /**
      * Creates YXmlEvent and calls observers.
@@ -9261,13 +9261,13 @@ ${err.toString()}`);
      * @param {number} index Index at which to start deleting elements
      * @param {number} [length=1] The number of elements to remove. Defaults to 1.
      */
-    delete(index, length4 = 1) {
+    delete(index, length3 = 1) {
       if (this.doc !== null) {
         transact(this.doc, (transaction) => {
-          typeListDelete(transaction, this, index, length4);
+          typeListDelete(transaction, this, index, length3);
         });
       } else {
-        this._prelimContent.splice(index, length4);
+        this._prelimContent.splice(index, length3);
       }
     }
     /**
@@ -9421,14 +9421,14 @@ ${err.toString()}`);
     toString() {
       const attrs = this.getAttributes();
       const stringBuilder = [];
-      const keys3 = [];
+      const keys2 = [];
       for (const key in attrs) {
-        keys3.push(key);
+        keys2.push(key);
       }
-      keys3.sort();
-      const keysLen = keys3.length;
+      keys2.sort();
+      const keysLen = keys2.length;
       for (let i = 0; i < keysLen; i++) {
-        const key = keys3[i];
+        const key = keys2[i];
         stringBuilder.push(key + '="' + attrs[key] + '"');
       }
       const nodeName = this.nodeName.toLocaleLowerCase();
@@ -9687,9 +9687,9 @@ ${err.toString()}`);
      * @return {YXmlText}
      */
     clone() {
-      const text3 = new _YXmlText();
-      text3.applyDelta(this.toDelta());
-      return text3;
+      const text2 = new _YXmlText();
+      text2.applyDelta(this.toDelta());
+      return text2;
     }
     /**
      * Creates a Dom Element that mirrors this YXmlText.
@@ -9761,9 +9761,9 @@ ${err.toString()}`);
      * @param {ID} id
      * @param {number} length
      */
-    constructor(id3, length4) {
-      this.id = id3;
-      this.length = length4;
+    constructor(id2, length3) {
+      this.id = id2;
+      this.length = length3;
     }
     /**
      * @type {boolean}
@@ -10005,21 +10005,21 @@ ${err.toString()}`);
     /**
      * @param {Doc} doc
      */
-    constructor(doc3) {
-      if (doc3._item) {
+    constructor(doc2) {
+      if (doc2._item) {
         console.error("This document was already integrated as a sub-document. You should create a second instance instead with the same guid.");
       }
-      this.doc = doc3;
+      this.doc = doc2;
       const opts = {};
       this.opts = opts;
-      if (!doc3.gc) {
+      if (!doc2.gc) {
         opts.gc = false;
       }
-      if (doc3.autoLoad) {
+      if (doc2.autoLoad) {
         opts.autoLoad = true;
       }
-      if (doc3.meta !== null) {
-        opts.meta = doc3.meta;
+      if (doc2.meta !== null) {
+        opts.meta = doc2.meta;
       }
     }
     /**
@@ -10662,8 +10662,8 @@ ${err.toString()}`);
     }
   };
   var readContentType = (decoder) => new ContentType(typeRefs[decoder.readTypeRef()](decoder));
-  var followRedone = (store, id3) => {
-    let nextID = id3;
+  var followRedone = (store, id2) => {
+    let nextID = id2;
     let diff = 0;
     let item;
     do {
@@ -10718,15 +10718,15 @@ ${err.toString()}`);
     leftItem.length = diff;
     return rightItem;
   };
-  var isDeletedByUndoStack = (stack, id3) => some(
+  var isDeletedByUndoStack = (stack, id2) => some(
     stack,
     /** @param {StackItem} s */
-    (s) => isDeleted(s.deletions, id3)
+    (s) => isDeleted(s.deletions, id2)
   );
   var redoItem = (transaction, item, redoitems, itemsToDelete, ignoreRemoteMapChanges, um) => {
-    const doc3 = transaction.doc;
-    const store = doc3.store;
-    const ownClientID = doc3.clientID;
+    const doc2 = transaction.doc;
+    const store = doc2.store;
+    const ownClientID = doc2.clientID;
     const redone = item.redone;
     if (redone !== null) {
       return getItemCleanStart(transaction, redone);
@@ -10828,8 +10828,8 @@ ${err.toString()}`);
      * @param {string | null} parentSub
      * @param {AbstractContent} content
      */
-    constructor(id3, left, origin, right, rightOrigin, parent, parentSub, content) {
-      super(id3, content.getLength());
+    constructor(id2, left, origin, right, rightOrigin, parent, parentSub, content) {
+      super(id2, content.getLength());
       this.origin = origin;
       this.left = left;
       this.right = right;
@@ -11389,9 +11389,9 @@ ${err.toString()}`);
      * @param {string} name
      * @param {Y.Doc} doc
      */
-    constructor(name, doc3) {
+    constructor(name, doc2) {
       super();
-      this.doc = doc3;
+      this.doc = doc2;
       this.name = name;
       this._dbref = 0;
       this._dbsize = 0;
@@ -11408,7 +11408,7 @@ ${err.toString()}`);
       this.whenSynced = create5((resolve2) => this.on("synced", () => resolve2(this)));
       this._db.then((db) => {
         this.db = db;
-        const beforeApplyUpdatesCallback = (updatesStore) => addAutoKey(updatesStore, encodeStateAsUpdate(doc3));
+        const beforeApplyUpdatesCallback = (updatesStore) => addAutoKey(updatesStore, encodeStateAsUpdate(doc2));
         const afterApplyUpdatesCallback = () => {
           if (this._destroyed) return this;
           this.synced = true;
@@ -11437,9 +11437,9 @@ ${err.toString()}`);
           }
         }
       };
-      doc3.on("update", this._storeUpdate);
+      doc2.on("update", this._storeUpdate);
       this.destroy = this.destroy.bind(this);
-      doc3.on("destroy", this.destroy);
+      doc2.on("destroy", this.destroy);
     }
     destroy() {
       if (this._storeTimeoutId) {
@@ -11495,8503 +11495,13 @@ ${err.toString()}`);
     }
   };
 
-  // ../../node_modules/lib0/map.js
-  var create10 = () => /* @__PURE__ */ new Map();
-  var copy3 = (m) => {
-    const r = create10();
-    m.forEach((v, k) => {
-      r.set(k, v);
-    });
-    return r;
-  };
-  var setIfUndefined3 = (map7, key, createT) => {
-    let set2 = map7.get(key);
-    if (set2 === void 0) {
-      map7.set(key, set2 = createT());
-    }
-    return set2;
-  };
-  var map5 = (m, f) => {
-    const res = [];
-    for (const [key, value] of m) {
-      res.push(f(value, key));
-    }
-    return res;
-  };
-  var any2 = (m, f) => {
-    for (const [key, value] of m) {
-      if (f(value, key)) {
-        return true;
-      }
-    }
-    return false;
-  };
-
-  // ../../node_modules/lib0/set.js
-  var create11 = () => /* @__PURE__ */ new Set();
-
-  // ../../node_modules/lib0/array.js
-  var last2 = (arr) => arr[arr.length - 1];
-  var appendTo2 = (dest, src) => {
-    for (let i = 0; i < src.length; i++) {
-      dest.push(src[i]);
-    }
-  };
-  var from3 = Array.from;
-  var every3 = (arr, f) => {
-    for (let i = 0; i < arr.length; i++) {
-      if (!f(arr[i], i, arr)) {
-        return false;
-      }
-    }
-    return true;
-  };
-  var some3 = (arr, f) => {
-    for (let i = 0; i < arr.length; i++) {
-      if (f(arr[i], i, arr)) {
-        return true;
-      }
-    }
-    return false;
-  };
-  var unfold2 = (len, f) => {
-    const array = new Array(len);
-    for (let i = 0; i < len; i++) {
-      array[i] = f(i, array);
-    }
-    return array;
-  };
-  var isArray3 = Array.isArray;
-
-  // ../../node_modules/lib0/observable.js
-  var ObservableV22 = class {
-    constructor() {
-      this._observers = create10();
-    }
-    /**
-     * @template {keyof EVENTS & string} NAME
-     * @param {NAME} name
-     * @param {EVENTS[NAME]} f
-     */
-    on(name, f) {
-      setIfUndefined3(
-        this._observers,
-        /** @type {string} */
-        name,
-        create11
-      ).add(f);
-      return f;
-    }
-    /**
-     * @template {keyof EVENTS & string} NAME
-     * @param {NAME} name
-     * @param {EVENTS[NAME]} f
-     */
-    once(name, f) {
-      const _f = (...args3) => {
-        this.off(
-          name,
-          /** @type {any} */
-          _f
-        );
-        f(...args3);
-      };
-      this.on(
-        name,
-        /** @type {any} */
-        _f
-      );
-    }
-    /**
-     * @template {keyof EVENTS & string} NAME
-     * @param {NAME} name
-     * @param {EVENTS[NAME]} f
-     */
-    off(name, f) {
-      const observers = this._observers.get(name);
-      if (observers !== void 0) {
-        observers.delete(f);
-        if (observers.size === 0) {
-          this._observers.delete(name);
-        }
-      }
-    }
-    /**
-     * Emit a named event. All registered event listeners that listen to the
-     * specified name will receive the event.
-     *
-     * @todo This should catch exceptions
-     *
-     * @template {keyof EVENTS & string} NAME
-     * @param {NAME} name The event name.
-     * @param {Parameters<EVENTS[NAME]>} args The arguments that are applied to the event listener.
-     */
-    emit(name, args3) {
-      return from3((this._observers.get(name) || create10()).values()).forEach((f) => f(...args3));
-    }
-    destroy() {
-      this._observers = create10();
-    }
-  };
-  var Observable2 = class {
-    constructor() {
-      this._observers = create10();
-    }
-    /**
-     * @param {N} name
-     * @param {function} f
-     */
-    on(name, f) {
-      setIfUndefined3(this._observers, name, create11).add(f);
-    }
-    /**
-     * @param {N} name
-     * @param {function} f
-     */
-    once(name, f) {
-      const _f = (...args3) => {
-        this.off(name, _f);
-        f(...args3);
-      };
-      this.on(name, _f);
-    }
-    /**
-     * @param {N} name
-     * @param {function} f
-     */
-    off(name, f) {
-      const observers = this._observers.get(name);
-      if (observers !== void 0) {
-        observers.delete(f);
-        if (observers.size === 0) {
-          this._observers.delete(name);
-        }
-      }
-    }
-    /**
-     * Emit a named event. All registered event listeners that listen to the
-     * specified name will receive the event.
-     *
-     * @todo This should catch exceptions
-     *
-     * @param {N} name The event name.
-     * @param {Array<any>} args The arguments that are applied to the event listener.
-     */
-    emit(name, args3) {
-      return from3((this._observers.get(name) || create10()).values()).forEach((f) => f(...args3));
-    }
-    destroy() {
-      this._observers = create10();
-    }
-  };
-
-  // ../../node_modules/lib0/math.js
-  var floor2 = Math.floor;
-  var abs2 = Math.abs;
-  var min2 = (a, b) => a < b ? a : b;
-  var max2 = (a, b) => a > b ? a : b;
-  var isNaN3 = Number.isNaN;
-  var pow2 = Math.pow;
-  var isNegativeZero2 = (n) => n !== 0 ? n < 0 : 1 / n < 0;
-
-  // ../../node_modules/lib0/binary.js
-  var BIT110 = 1;
-  var BIT210 = 2;
-  var BIT33 = 4;
-  var BIT42 = 8;
-  var BIT62 = 32;
-  var BIT72 = 64;
-  var BIT82 = 128;
-  var BIT182 = 1 << 17;
-  var BIT192 = 1 << 18;
-  var BIT202 = 1 << 19;
-  var BIT212 = 1 << 20;
-  var BIT222 = 1 << 21;
-  var BIT232 = 1 << 22;
-  var BIT242 = 1 << 23;
-  var BIT252 = 1 << 24;
-  var BIT262 = 1 << 25;
-  var BIT272 = 1 << 26;
-  var BIT282 = 1 << 27;
-  var BIT292 = 1 << 28;
-  var BIT302 = 1 << 29;
-  var BIT312 = 1 << 30;
-  var BIT322 = 1 << 31;
-  var BITS52 = 31;
-  var BITS62 = 63;
-  var BITS72 = 127;
-  var BITS172 = BIT182 - 1;
-  var BITS182 = BIT192 - 1;
-  var BITS192 = BIT202 - 1;
-  var BITS202 = BIT212 - 1;
-  var BITS212 = BIT222 - 1;
-  var BITS222 = BIT232 - 1;
-  var BITS232 = BIT242 - 1;
-  var BITS242 = BIT252 - 1;
-  var BITS252 = BIT262 - 1;
-  var BITS262 = BIT272 - 1;
-  var BITS272 = BIT282 - 1;
-  var BITS282 = BIT292 - 1;
-  var BITS292 = BIT302 - 1;
-  var BITS302 = BIT312 - 1;
-  var BITS312 = 2147483647;
-
-  // ../../node_modules/lib0/number.js
-  var MAX_SAFE_INTEGER2 = Number.MAX_SAFE_INTEGER;
-  var MIN_SAFE_INTEGER2 = Number.MIN_SAFE_INTEGER;
-  var LOWEST_INT322 = 1 << 31;
-  var isInteger2 = Number.isInteger || ((num) => typeof num === "number" && isFinite(num) && floor2(num) === num);
-  var isNaN4 = Number.isNaN;
-  var parseInt2 = Number.parseInt;
-
-  // ../../node_modules/lib0/string.js
-  var fromCharCode2 = String.fromCharCode;
-  var fromCodePoint2 = String.fromCodePoint;
-  var MAX_UTF16_CHARACTER2 = fromCharCode2(65535);
-  var toLowerCase2 = (s) => s.toLowerCase();
-  var trimLeftRegex2 = /^\s*/g;
-  var trimLeft2 = (s) => s.replace(trimLeftRegex2, "");
-  var fromCamelCaseRegex2 = /([A-Z])/g;
-  var fromCamelCase2 = (s, separator) => trimLeft2(s.replace(fromCamelCaseRegex2, (match3) => `${separator}${toLowerCase2(match3)}`));
-  var _encodeUtf8Polyfill2 = (str) => {
-    const encodedString = unescape(encodeURIComponent(str));
-    const len = encodedString.length;
-    const buf = new Uint8Array(len);
-    for (let i = 0; i < len; i++) {
-      buf[i] = /** @type {number} */
-      encodedString.codePointAt(i);
-    }
-    return buf;
-  };
-  var utf8TextEncoder2 = (
-    /** @type {TextEncoder} */
-    typeof TextEncoder !== "undefined" ? new TextEncoder() : null
-  );
-  var _encodeUtf8Native2 = (str) => utf8TextEncoder2.encode(str);
-  var encodeUtf82 = utf8TextEncoder2 ? _encodeUtf8Native2 : _encodeUtf8Polyfill2;
-  var utf8TextDecoder2 = typeof TextDecoder === "undefined" ? null : new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
-  if (utf8TextDecoder2 && utf8TextDecoder2.decode(new Uint8Array()).length === 1) {
-    utf8TextDecoder2 = null;
-  }
-  var repeat2 = (source, n) => unfold2(n, () => source).join("");
-
-  // ../../node_modules/lib0/encoding.js
-  var Encoder2 = class {
-    constructor() {
-      this.cpos = 0;
-      this.cbuf = new Uint8Array(100);
-      this.bufs = [];
-    }
-  };
-  var createEncoder2 = () => new Encoder2();
-  var length3 = (encoder) => {
-    let len = encoder.cpos;
-    for (let i = 0; i < encoder.bufs.length; i++) {
-      len += encoder.bufs[i].length;
-    }
-    return len;
-  };
-  var toUint8Array2 = (encoder) => {
-    const uint8arr = new Uint8Array(length3(encoder));
-    let curPos = 0;
-    for (let i = 0; i < encoder.bufs.length; i++) {
-      const d = encoder.bufs[i];
-      uint8arr.set(d, curPos);
-      curPos += d.length;
-    }
-    uint8arr.set(new Uint8Array(encoder.cbuf.buffer, 0, encoder.cpos), curPos);
-    return uint8arr;
-  };
-  var verifyLen2 = (encoder, len) => {
-    const bufferLen = encoder.cbuf.length;
-    if (bufferLen - encoder.cpos < len) {
-      encoder.bufs.push(new Uint8Array(encoder.cbuf.buffer, 0, encoder.cpos));
-      encoder.cbuf = new Uint8Array(max2(bufferLen, len) * 2);
-      encoder.cpos = 0;
-    }
-  };
-  var write2 = (encoder, num) => {
-    const bufferLen = encoder.cbuf.length;
-    if (encoder.cpos === bufferLen) {
-      encoder.bufs.push(encoder.cbuf);
-      encoder.cbuf = new Uint8Array(bufferLen * 2);
-      encoder.cpos = 0;
-    }
-    encoder.cbuf[encoder.cpos++] = num;
-  };
-  var writeUint82 = write2;
-  var writeVarUint2 = (encoder, num) => {
-    while (num > BITS72) {
-      write2(encoder, BIT82 | BITS72 & num);
-      num = floor2(num / 128);
-    }
-    write2(encoder, BITS72 & num);
-  };
-  var writeVarInt2 = (encoder, num) => {
-    const isNegative = isNegativeZero2(num);
-    if (isNegative) {
-      num = -num;
-    }
-    write2(encoder, (num > BITS62 ? BIT82 : 0) | (isNegative ? BIT72 : 0) | BITS62 & num);
-    num = floor2(num / 64);
-    while (num > 0) {
-      write2(encoder, (num > BITS72 ? BIT82 : 0) | BITS72 & num);
-      num = floor2(num / 128);
-    }
-  };
-  var _strBuffer2 = new Uint8Array(3e4);
-  var _maxStrBSize2 = _strBuffer2.length / 3;
-  var _writeVarStringNative2 = (encoder, str) => {
-    if (str.length < _maxStrBSize2) {
-      const written = utf8TextEncoder2.encodeInto(str, _strBuffer2).written || 0;
-      writeVarUint2(encoder, written);
-      for (let i = 0; i < written; i++) {
-        write2(encoder, _strBuffer2[i]);
-      }
-    } else {
-      writeVarUint8Array2(encoder, encodeUtf82(str));
-    }
-  };
-  var _writeVarStringPolyfill2 = (encoder, str) => {
-    const encodedString = unescape(encodeURIComponent(str));
-    const len = encodedString.length;
-    writeVarUint2(encoder, len);
-    for (let i = 0; i < len; i++) {
-      write2(
-        encoder,
-        /** @type {number} */
-        encodedString.codePointAt(i)
-      );
-    }
-  };
-  var writeVarString2 = utf8TextEncoder2 && /** @type {any} */
-  utf8TextEncoder2.encodeInto ? _writeVarStringNative2 : _writeVarStringPolyfill2;
-  var writeUint8Array2 = (encoder, uint8Array2) => {
-    const bufferLen = encoder.cbuf.length;
-    const cpos = encoder.cpos;
-    const leftCopyLen = min2(bufferLen - cpos, uint8Array2.length);
-    const rightCopyLen = uint8Array2.length - leftCopyLen;
-    encoder.cbuf.set(uint8Array2.subarray(0, leftCopyLen), cpos);
-    encoder.cpos += leftCopyLen;
-    if (rightCopyLen > 0) {
-      encoder.bufs.push(encoder.cbuf);
-      encoder.cbuf = new Uint8Array(max2(bufferLen * 2, rightCopyLen));
-      encoder.cbuf.set(uint8Array2.subarray(leftCopyLen));
-      encoder.cpos = rightCopyLen;
-    }
-  };
-  var writeVarUint8Array2 = (encoder, uint8Array2) => {
-    writeVarUint2(encoder, uint8Array2.byteLength);
-    writeUint8Array2(encoder, uint8Array2);
-  };
-  var writeOnDataView2 = (encoder, len) => {
-    verifyLen2(encoder, len);
-    const dview = new DataView(encoder.cbuf.buffer, encoder.cpos, len);
-    encoder.cpos += len;
-    return dview;
-  };
-  var writeFloat322 = (encoder, num) => writeOnDataView2(encoder, 4).setFloat32(0, num, false);
-  var writeFloat642 = (encoder, num) => writeOnDataView2(encoder, 8).setFloat64(0, num, false);
-  var writeBigInt642 = (encoder, num) => (
-    /** @type {any} */
-    writeOnDataView2(encoder, 8).setBigInt64(0, num, false)
-  );
-  var floatTestBed2 = new DataView(new ArrayBuffer(4));
-  var isFloat322 = (num) => {
-    floatTestBed2.setFloat32(0, num);
-    return floatTestBed2.getFloat32(0) === num;
-  };
-  var writeAny2 = (encoder, data) => {
-    switch (typeof data) {
-      case "string":
-        write2(encoder, 119);
-        writeVarString2(encoder, data);
-        break;
-      case "number":
-        if (isInteger2(data) && abs2(data) <= BITS312) {
-          write2(encoder, 125);
-          writeVarInt2(encoder, data);
-        } else if (isFloat322(data)) {
-          write2(encoder, 124);
-          writeFloat322(encoder, data);
-        } else {
-          write2(encoder, 123);
-          writeFloat642(encoder, data);
-        }
-        break;
-      case "bigint":
-        write2(encoder, 122);
-        writeBigInt642(encoder, data);
-        break;
-      case "object":
-        if (data === null) {
-          write2(encoder, 126);
-        } else if (isArray3(data)) {
-          write2(encoder, 117);
-          writeVarUint2(encoder, data.length);
-          for (let i = 0; i < data.length; i++) {
-            writeAny2(encoder, data[i]);
-          }
-        } else if (data instanceof Uint8Array) {
-          write2(encoder, 116);
-          writeVarUint8Array2(encoder, data);
-        } else {
-          write2(encoder, 118);
-          const keys3 = Object.keys(data);
-          writeVarUint2(encoder, keys3.length);
-          for (let i = 0; i < keys3.length; i++) {
-            const key = keys3[i];
-            writeVarString2(encoder, key);
-            writeAny2(encoder, data[key]);
-          }
-        }
-        break;
-      case "boolean":
-        write2(encoder, data ? 120 : 121);
-        break;
-      default:
-        write2(encoder, 127);
-    }
-  };
-  var RleEncoder2 = class extends Encoder2 {
-    /**
-     * @param {function(Encoder, T):void} writer
-     */
-    constructor(writer) {
-      super();
-      this.w = writer;
-      this.s = null;
-      this.count = 0;
-    }
-    /**
-     * @param {T} v
-     */
-    write(v) {
-      if (this.s === v) {
-        this.count++;
-      } else {
-        if (this.count > 0) {
-          writeVarUint2(this, this.count - 1);
-        }
-        this.count = 1;
-        this.w(this, v);
-        this.s = v;
-      }
-    }
-  };
-  var flushUintOptRleEncoder2 = (encoder) => {
-    if (encoder.count > 0) {
-      writeVarInt2(encoder.encoder, encoder.count === 1 ? encoder.s : -encoder.s);
-      if (encoder.count > 1) {
-        writeVarUint2(encoder.encoder, encoder.count - 2);
-      }
-    }
-  };
-  var UintOptRleEncoder2 = class {
-    constructor() {
-      this.encoder = new Encoder2();
-      this.s = 0;
-      this.count = 0;
-    }
-    /**
-     * @param {number} v
-     */
-    write(v) {
-      if (this.s === v) {
-        this.count++;
-      } else {
-        flushUintOptRleEncoder2(this);
-        this.count = 1;
-        this.s = v;
-      }
-    }
-    /**
-     * Flush the encoded state and transform this to a Uint8Array.
-     *
-     * Note that this should only be called once.
-     */
-    toUint8Array() {
-      flushUintOptRleEncoder2(this);
-      return toUint8Array2(this.encoder);
-    }
-  };
-  var flushIntDiffOptRleEncoder2 = (encoder) => {
-    if (encoder.count > 0) {
-      const encodedDiff = encoder.diff * 2 + (encoder.count === 1 ? 0 : 1);
-      writeVarInt2(encoder.encoder, encodedDiff);
-      if (encoder.count > 1) {
-        writeVarUint2(encoder.encoder, encoder.count - 2);
-      }
-    }
-  };
-  var IntDiffOptRleEncoder2 = class {
-    constructor() {
-      this.encoder = new Encoder2();
-      this.s = 0;
-      this.count = 0;
-      this.diff = 0;
-    }
-    /**
-     * @param {number} v
-     */
-    write(v) {
-      if (this.diff === v - this.s) {
-        this.s = v;
-        this.count++;
-      } else {
-        flushIntDiffOptRleEncoder2(this);
-        this.count = 1;
-        this.diff = v - this.s;
-        this.s = v;
-      }
-    }
-    /**
-     * Flush the encoded state and transform this to a Uint8Array.
-     *
-     * Note that this should only be called once.
-     */
-    toUint8Array() {
-      flushIntDiffOptRleEncoder2(this);
-      return toUint8Array2(this.encoder);
-    }
-  };
-  var StringEncoder2 = class {
-    constructor() {
-      this.sarr = [];
-      this.s = "";
-      this.lensE = new UintOptRleEncoder2();
-    }
-    /**
-     * @param {string} string
-     */
-    write(string) {
-      this.s += string;
-      if (this.s.length > 19) {
-        this.sarr.push(this.s);
-        this.s = "";
-      }
-      this.lensE.write(string.length);
-    }
-    toUint8Array() {
-      const encoder = new Encoder2();
-      this.sarr.push(this.s);
-      this.s = "";
-      writeVarString2(encoder, this.sarr.join(""));
-      writeUint8Array2(encoder, this.lensE.toUint8Array());
-      return toUint8Array2(encoder);
-    }
-  };
-
-  // ../../node_modules/lib0/error.js
-  var create12 = (s) => new Error(s);
-  var methodUnimplemented2 = () => {
-    throw create12("Method unimplemented");
-  };
-  var unexpectedCase2 = () => {
-    throw create12("Unexpected case");
-  };
-
-  // ../../node_modules/lib0/decoding.js
-  var errorUnexpectedEndOfArray2 = create12("Unexpected end of array");
-  var errorIntegerOutOfRange2 = create12("Integer out of Range");
-  var subarray2 = (arr, begin, len) => {
-    if (begin < 0 || len < 0 || begin + len > arr.length) {
-      throw errorUnexpectedEndOfArray2;
-    }
-    return new Uint8Array(arr.buffer, arr.byteOffset + begin, len);
-  };
-  var subdataview2 = (arr, begin, len) => {
-    if (begin < 0 || len < 0 || begin + len > arr.length) {
-      throw errorUnexpectedEndOfArray2;
-    }
-    return new DataView(arr.buffer, arr.byteOffset + begin, len);
-  };
-  var Decoder2 = class {
-    /**
-     * @param {Uint8Array<Buf>} uint8Array Binary data to decode
-     */
-    constructor(uint8Array2) {
-      this.arr = uint8Array2;
-      this.pos = 0;
-    }
-  };
-  var createDecoder2 = (uint8Array2) => new Decoder2(uint8Array2);
-  var hasContent3 = (decoder) => decoder.pos !== decoder.arr.length;
-  var readUint8Array2 = (decoder, len) => {
-    const view = subarray2(decoder.arr, decoder.pos, len);
-    decoder.pos += len;
-    return view;
-  };
-  var readVarUint8Array2 = (decoder) => readUint8Array2(decoder, readVarUint2(decoder));
-  var readUint82 = (decoder) => decoder.arr[decoder.pos++];
-  var readVarUint2 = (decoder) => {
-    let num = 0;
-    let mult = 1;
-    const len = decoder.arr.length;
-    while (decoder.pos < len) {
-      const r = decoder.arr[decoder.pos++];
-      num = num + (r & BITS72) * mult;
-      mult *= 128;
-      if (r < BIT82) {
-        return num;
-      }
-      if (num > MAX_SAFE_INTEGER2) {
-        throw errorIntegerOutOfRange2;
-      }
-    }
-    throw errorUnexpectedEndOfArray2;
-  };
-  var readVarInt2 = (decoder) => {
-    let r = decoder.arr[decoder.pos++];
-    let num = r & BITS62;
-    let mult = 64;
-    const sign2 = (r & BIT72) > 0 ? -1 : 1;
-    if ((r & BIT82) === 0) {
-      return sign2 * num;
-    }
-    const len = decoder.arr.length;
-    while (decoder.pos < len) {
-      r = decoder.arr[decoder.pos++];
-      num = num + (r & BITS72) * mult;
-      mult *= 128;
-      if (r < BIT82) {
-        return sign2 * num;
-      }
-      if (num > MAX_SAFE_INTEGER2) {
-        throw errorIntegerOutOfRange2;
-      }
-    }
-    throw errorUnexpectedEndOfArray2;
-  };
-  var _readVarStringPolyfill2 = (decoder) => {
-    let remainingLen = readVarUint2(decoder);
-    if (remainingLen === 0) {
-      return "";
-    } else {
-      let encodedString = String.fromCodePoint(readUint82(decoder));
-      if (--remainingLen < 100) {
-        while (remainingLen--) {
-          encodedString += String.fromCodePoint(readUint82(decoder));
-        }
-      } else {
-        while (remainingLen > 0) {
-          const nextLen = remainingLen < 1e4 ? remainingLen : 1e4;
-          const bytes = decoder.arr.subarray(decoder.pos, decoder.pos + nextLen);
-          decoder.pos += nextLen;
-          encodedString += String.fromCodePoint.apply(
-            null,
-            /** @type {any} */
-            bytes
-          );
-          remainingLen -= nextLen;
-        }
-      }
-      return decodeURIComponent(escape(encodedString));
-    }
-  };
-  var _readVarStringNative2 = (decoder) => (
-    /** @type any */
-    utf8TextDecoder2.decode(readVarUint8Array2(decoder))
-  );
-  var readVarString2 = utf8TextDecoder2 ? _readVarStringNative2 : _readVarStringPolyfill2;
-  var readFromDataView2 = (decoder, len) => {
-    const dv = subdataview2(decoder.arr, decoder.pos, len);
-    decoder.pos += len;
-    return dv;
-  };
-  var readFloat322 = (decoder) => readFromDataView2(decoder, 4).getFloat32(0, false);
-  var readFloat642 = (decoder) => readFromDataView2(decoder, 8).getFloat64(0, false);
-  var readBigInt642 = (decoder) => (
-    /** @type {any} */
-    readFromDataView2(decoder, 8).getBigInt64(0, false)
-  );
-  var readAnyLookupTable2 = [
-    (decoder) => void 0,
-    // CASE 127: undefined
-    (decoder) => null,
-    // CASE 126: null
-    readVarInt2,
-    // CASE 125: integer
-    readFloat322,
-    // CASE 124: float32
-    readFloat642,
-    // CASE 123: float64
-    readBigInt642,
-    // CASE 122: bigint
-    (decoder) => false,
-    // CASE 121: boolean (false)
-    (decoder) => true,
-    // CASE 120: boolean (true)
-    readVarString2,
-    // CASE 119: string
-    (decoder) => {
-      const len = readVarUint2(decoder);
-      const obj = {};
-      for (let i = 0; i < len; i++) {
-        const key = readVarString2(decoder);
-        obj[key] = readAny2(decoder);
-      }
-      return obj;
-    },
-    (decoder) => {
-      const len = readVarUint2(decoder);
-      const arr = [];
-      for (let i = 0; i < len; i++) {
-        arr.push(readAny2(decoder));
-      }
-      return arr;
-    },
-    readVarUint8Array2
-    // CASE 116: Uint8Array
-  ];
-  var readAny2 = (decoder) => readAnyLookupTable2[127 - readUint82(decoder)](decoder);
-  var RleDecoder2 = class extends Decoder2 {
-    /**
-     * @param {Uint8Array} uint8Array
-     * @param {function(Decoder):T} reader
-     */
-    constructor(uint8Array2, reader) {
-      super(uint8Array2);
-      this.reader = reader;
-      this.s = null;
-      this.count = 0;
-    }
-    read() {
-      if (this.count === 0) {
-        this.s = this.reader(this);
-        if (hasContent3(this)) {
-          this.count = readVarUint2(this) + 1;
-        } else {
-          this.count = -1;
-        }
-      }
-      this.count--;
-      return (
-        /** @type {T} */
-        this.s
-      );
-    }
-  };
-  var UintOptRleDecoder2 = class extends Decoder2 {
-    /**
-     * @param {Uint8Array} uint8Array
-     */
-    constructor(uint8Array2) {
-      super(uint8Array2);
-      this.s = 0;
-      this.count = 0;
-    }
-    read() {
-      if (this.count === 0) {
-        this.s = readVarInt2(this);
-        const isNegative = isNegativeZero2(this.s);
-        this.count = 1;
-        if (isNegative) {
-          this.s = -this.s;
-          this.count = readVarUint2(this) + 2;
-        }
-      }
-      this.count--;
-      return (
-        /** @type {number} */
-        this.s
-      );
-    }
-  };
-  var IntDiffOptRleDecoder2 = class extends Decoder2 {
-    /**
-     * @param {Uint8Array} uint8Array
-     */
-    constructor(uint8Array2) {
-      super(uint8Array2);
-      this.s = 0;
-      this.count = 0;
-      this.diff = 0;
-    }
-    /**
-     * @return {number}
-     */
-    read() {
-      if (this.count === 0) {
-        const diff = readVarInt2(this);
-        const hasCount = diff & 1;
-        this.diff = floor2(diff / 2);
-        this.count = 1;
-        if (hasCount) {
-          this.count = readVarUint2(this) + 2;
-        }
-      }
-      this.s += this.diff;
-      this.count--;
-      return this.s;
-    }
-  };
-  var StringDecoder2 = class {
-    /**
-     * @param {Uint8Array} uint8Array
-     */
-    constructor(uint8Array2) {
-      this.decoder = new UintOptRleDecoder2(uint8Array2);
-      this.str = readVarString2(this.decoder);
-      this.spos = 0;
-    }
-    /**
-     * @return {string}
-     */
-    read() {
-      const end = this.spos + this.decoder.read();
-      const res = this.str.slice(this.spos, end);
-      this.spos = end;
-      return res;
-    }
-  };
-
-  // ../../node_modules/lib0/webcrypto.js
-  var subtle2 = crypto.subtle;
-  var getRandomValues2 = crypto.getRandomValues.bind(crypto);
-
-  // ../../node_modules/lib0/random.js
-  var uint323 = () => getRandomValues2(new Uint32Array(1))[0];
-  var uuidv4Template2 = "10000000-1000-4000-8000" + -1e11;
-  var uuidv42 = () => uuidv4Template2.replace(
-    /[018]/g,
-    /** @param {number} c */
-    (c) => (c ^ uint323() & 15 >> c / 4).toString(16)
-  );
-
-  // ../../node_modules/lib0/time.js
-  var getUnixTime2 = Date.now;
-
-  // ../../node_modules/lib0/promise.js
-  var create13 = (f) => (
-    /** @type {Promise<T>} */
-    new Promise(f)
-  );
-  var all3 = Promise.all.bind(Promise);
-
-  // ../../node_modules/lib0/conditions.js
-  var undefinedToNull2 = (v) => v === void 0 ? null : v;
-
-  // ../../node_modules/lib0/storage.js
-  var VarStoragePolyfill2 = class {
-    constructor() {
-      this.map = /* @__PURE__ */ new Map();
-    }
-    /**
-     * @param {string} key
-     * @param {any} newValue
-     */
-    setItem(key, newValue) {
-      this.map.set(key, newValue);
-    }
-    /**
-     * @param {string} key
-     */
-    getItem(key) {
-      return this.map.get(key);
-    }
-  };
-  var _localStorage2 = new VarStoragePolyfill2();
-  var usePolyfill2 = true;
-  try {
-    if (typeof window !== "undefined" && typeof localStorage !== "undefined" && localStorage) {
-      _localStorage2 = localStorage;
-      usePolyfill2 = false;
-    }
-  } catch (e) {
-  }
-  var varStorage2 = _localStorage2;
-  var onChange2 = (eventHandler) => usePolyfill2 || addEventListener(
-    "storage",
-    /** @type {any} */
-    eventHandler
-  );
-  var offChange2 = (eventHandler) => usePolyfill2 || removeEventListener(
-    "storage",
-    /** @type {any} */
-    eventHandler
-  );
-
-  // ../../node_modules/lib0/trait/equality.js
-  var EqualityTraitSymbol2 = /* @__PURE__ */ Symbol("Equality");
-  var equals2 = (a, b) => a === b || !!a?.[EqualityTraitSymbol2]?.(b) || false;
-
-  // ../../node_modules/lib0/object.js
-  var isObject2 = (o) => typeof o === "object";
-  var assign2 = Object.assign;
-  var keys2 = Object.keys;
-  var forEach3 = (obj, f) => {
-    for (const key in obj) {
-      f(obj[key], key);
-    }
-  };
-  var map6 = (obj, f) => {
-    const results = [];
-    for (const key in obj) {
-      results.push(f(obj[key], key));
-    }
-    return results;
-  };
-  var size2 = (obj) => keys2(obj).length;
-  var isEmpty2 = (obj) => {
-    for (const _k in obj) {
-      return false;
-    }
-    return true;
-  };
-  var every4 = (obj, f) => {
-    for (const key in obj) {
-      if (!f(obj[key], key)) {
-        return false;
-      }
-    }
-    return true;
-  };
-  var hasProperty2 = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
-  var equalFlat3 = (a, b) => a === b || size2(a) === size2(b) && every4(a, (val, key) => (val !== void 0 || hasProperty2(b, key)) && equals2(b[key], val));
-  var freeze2 = Object.freeze;
-  var deepFreeze2 = (o) => {
-    for (const key in o) {
-      const c = o[key];
-      if (typeof c === "object" || typeof c === "function") {
-        deepFreeze2(o[key]);
-      }
-    }
-    return freeze2(o);
-  };
-
-  // ../../node_modules/lib0/function.js
-  var callAll2 = (fs, args3, i = 0) => {
-    try {
-      for (; i < fs.length; i++) {
-        fs[i](...args3);
-      }
-    } finally {
-      if (i < fs.length) {
-        callAll2(fs, args3, i + 1);
-      }
-    }
-  };
-  var id2 = (a) => a;
-  var equalityDeep2 = (a, b) => {
-    if (a === b) {
-      return true;
-    }
-    if (a == null || b == null || a.constructor !== b.constructor && (a.constructor || Object) !== (b.constructor || Object)) {
-      return false;
-    }
-    if (a[EqualityTraitSymbol2] != null) {
-      return a[EqualityTraitSymbol2](b);
-    }
-    switch (a.constructor) {
-      case ArrayBuffer:
-        a = new Uint8Array(a);
-        b = new Uint8Array(b);
-      // eslint-disable-next-line no-fallthrough
-      case Uint8Array: {
-        if (a.byteLength !== b.byteLength) {
-          return false;
-        }
-        for (let i = 0; i < a.length; i++) {
-          if (a[i] !== b[i]) {
-            return false;
-          }
-        }
-        break;
-      }
-      case Set: {
-        if (a.size !== b.size) {
-          return false;
-        }
-        for (const value of a) {
-          if (!b.has(value)) {
-            return false;
-          }
-        }
-        break;
-      }
-      case Map: {
-        if (a.size !== b.size) {
-          return false;
-        }
-        for (const key of a.keys()) {
-          if (!b.has(key) || !equalityDeep2(a.get(key), b.get(key))) {
-            return false;
-          }
-        }
-        break;
-      }
-      case void 0:
-      case Object:
-        if (size2(a) !== size2(b)) {
-          return false;
-        }
-        for (const key in a) {
-          if (!hasProperty2(a, key) || !equalityDeep2(a[key], b[key])) {
-            return false;
-          }
-        }
-        break;
-      case Array:
-        if (a.length !== b.length) {
-          return false;
-        }
-        for (let i = 0; i < a.length; i++) {
-          if (!equalityDeep2(a[i], b[i])) {
-            return false;
-          }
-        }
-        break;
-      default:
-        return false;
-    }
-    return true;
-  };
-  var isOneOf2 = (value, options) => options.includes(value);
-
-  // ../../node_modules/lib0/environment.js
-  var isNode2 = typeof process !== "undefined" && process.release && /node|io\.js/.test(process.release.name) && Object.prototype.toString.call(typeof process !== "undefined" ? process : 0) === "[object process]";
-  var isBrowser2 = typeof window !== "undefined" && typeof document !== "undefined" && !isNode2;
-  var isMac2 = typeof navigator !== "undefined" ? /Mac/.test(navigator.platform) : false;
-  var params2;
-  var args2 = [];
-  var computeParams2 = () => {
-    if (params2 === void 0) {
-      if (isNode2) {
-        params2 = create10();
-        const pargs = process.argv;
-        let currParamName = null;
-        for (let i = 0; i < pargs.length; i++) {
-          const parg = pargs[i];
-          if (parg[0] === "-") {
-            if (currParamName !== null) {
-              params2.set(currParamName, "");
-            }
-            currParamName = parg;
-          } else {
-            if (currParamName !== null) {
-              params2.set(currParamName, parg);
-              currParamName = null;
-            } else {
-              args2.push(parg);
-            }
-          }
-        }
-        if (currParamName !== null) {
-          params2.set(currParamName, "");
-        }
-      } else if (typeof location === "object") {
-        params2 = create10();
-        (location.search || "?").slice(1).split("&").forEach((kv) => {
-          if (kv.length !== 0) {
-            const [key, value] = kv.split("=");
-            params2.set(`--${fromCamelCase2(key, "-")}`, value);
-            params2.set(`-${fromCamelCase2(key, "-")}`, value);
-          }
-        });
-      } else {
-        params2 = create10();
-      }
-    }
-    return params2;
-  };
-  var hasParam2 = (name) => computeParams2().has(name);
-  var getVariable2 = (name) => isNode2 ? undefinedToNull2(process.env[name.toUpperCase().replaceAll("-", "_")]) : undefinedToNull2(varStorage2.getItem(name));
-  var hasConf2 = (name) => hasParam2("--" + name) || getVariable2(name) !== null;
-  var production2 = hasConf2("production");
-  var forceColor2 = isNode2 && isOneOf2(process.env.FORCE_COLOR, ["true", "1", "2"]);
-  var supportsColor2 = forceColor2 || !hasParam2("--no-colors") && // @todo deprecate --no-colors
-  !hasConf2("no-color") && (!isNode2 || process.stdout.isTTY) && (!isNode2 || hasParam2("--color") || getVariable2("COLORTERM") !== null || (getVariable2("TERM") || "").includes("color"));
-
-  // ../../node_modules/lib0/buffer.js
-  var createUint8ArrayFromLen2 = (len) => new Uint8Array(len);
-  var createUint8ArrayFromArrayBuffer2 = (buffer) => new Uint8Array(buffer);
-  var toBase64Browser2 = (bytes) => {
-    let s = "";
-    for (let i = 0; i < bytes.byteLength; i++) {
-      s += fromCharCode2(bytes[i]);
-    }
-    return btoa(s);
-  };
-  var toBase64Node2 = (bytes) => Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString("base64");
-  var fromBase64Browser2 = (s) => {
-    const a = atob(s);
-    const bytes = createUint8ArrayFromLen2(a.length);
-    for (let i = 0; i < a.length; i++) {
-      bytes[i] = a.charCodeAt(i);
-    }
-    return bytes;
-  };
-  var fromBase64Node2 = (s) => new Uint8Array(Buffer.from(s, "base64"));
-  var toBase642 = isBrowser2 ? toBase64Browser2 : toBase64Node2;
-  var fromBase642 = isBrowser2 ? fromBase64Browser2 : fromBase64Node2;
-  var copyUint8Array2 = (uint8Array2) => {
-    const newBuf = createUint8ArrayFromLen2(uint8Array2.byteLength);
-    newBuf.set(uint8Array2);
-    return newBuf;
-  };
-
-  // ../../node_modules/lib0/pair.js
-  var Pair2 = class {
-    /**
-     * @param {L} left
-     * @param {R} right
-     */
-    constructor(left, right) {
-      this.left = left;
-      this.right = right;
-    }
-  };
-  var create14 = (left, right) => new Pair2(left, right);
-
-  // ../../node_modules/lib0/prng.js
-  var bool2 = (gen) => gen.next() >= 0.5;
-  var int532 = (gen, min3, max3) => floor2(gen.next() * (max3 + 1 - min3) + min3);
-  var int322 = (gen, min3, max3) => floor2(gen.next() * (max3 + 1 - min3) + min3);
-  var int312 = (gen, min3, max3) => int322(gen, min3, max3);
-  var letter2 = (gen) => fromCharCode2(int312(gen, 97, 122));
-  var word2 = (gen, minLen = 0, maxLen = 20) => {
-    const len = int312(gen, minLen, maxLen);
-    let str = "";
-    for (let i = 0; i < len; i++) {
-      str += letter2(gen);
-    }
-    return str;
-  };
-  var oneOf2 = (gen, array) => array[int312(gen, 0, array.length - 1)];
-
-  // ../../node_modules/lib0/schema.js
-  var schemaSymbol2 = /* @__PURE__ */ Symbol("0schema");
-  var ValidationError2 = class {
-    constructor() {
-      this._rerrs = [];
-    }
-    /**
-     * @param {string?} path
-     * @param {string} expected
-     * @param {string} has
-     * @param {string?} message
-     */
-    extend(path, expected, has, message = null) {
-      this._rerrs.push({ path, expected, has, message });
-    }
-    toString() {
-      const s = [];
-      for (let i = this._rerrs.length - 1; i > 0; i--) {
-        const r = this._rerrs[i];
-        s.push(repeat2(" ", (this._rerrs.length - i) * 2) + `${r.path != null ? `[${r.path}] ` : ""}${r.has} doesn't match ${r.expected}. ${r.message}`);
-      }
-      return s.join("\n");
-    }
-  };
-  var shapeExtends2 = (a, b) => {
-    if (a === b) return true;
-    if (a == null || b == null || a.constructor !== b.constructor) return false;
-    if (a[EqualityTraitSymbol2]) return equals2(a, b);
-    if (isArray3(a)) {
-      return every3(
-        a,
-        (aitem) => some3(b, (bitem) => shapeExtends2(aitem, bitem))
-      );
-    } else if (isObject2(a)) {
-      return every4(
-        a,
-        (aitem, akey) => shapeExtends2(aitem, b[akey])
-      );
-    }
-    return false;
-  };
-  var Schema2 = class {
-    // this.shape must not be defined on Schema. Otherwise typecheck on metatypes (e.g. $$object) won't work as expected anymore
-    /**
-     * If true, the more things are added to the shape the more objects this schema will accept (e.g.
-     * union). By default, the more objects are added, the the fewer objects this schema will accept.
-     * @protected
-     */
-    static _dilutes = false;
-    /**
-     * @param {Schema<any>} other
-     */
-    extends(other) {
-      let [a, b] = [
-        /** @type {any} */
-        this.shape,
-        /** @type {any} */
-        other.shape
-      ];
-      if (
-        /** @type {typeof Schema<any>} */
-        this.constructor._dilutes
-      ) [b, a] = [a, b];
-      return shapeExtends2(a, b);
-    }
-    /**
-     * Overwrite this when necessary. By default, we only check the `shape` property which every shape
-     * should have.
-     * @param {Schema<any>} other
-     */
-    equals(other) {
-      return this.constructor === other.constructor && equalityDeep2(this.shape, other.shape);
-    }
-    [schemaSymbol2]() {
-      return true;
-    }
-    /**
-     * @param {object} other
-     */
-    [EqualityTraitSymbol2](other) {
-      return this.equals(
-        /** @type {any} */
-        other
-      );
-    }
-    /**
-     * Use `schema.validate(obj)` with a typed parameter that is already of typed to be an instance of
-     * Schema. Validate will check the structure of the parameter and return true iff the instance
-     * really is an instance of Schema.
-     *
-     * @param {T} o
-     * @return {boolean}
-     */
-    validate(o) {
-      return this.check(o);
-    }
-    /* c8 ignore start */
-    /**
-     * Similar to validate, but this method accepts untyped parameters.
-     *
-     * @param {any} _o
-     * @param {ValidationError} [_err]
-     * @return {_o is T}
-     */
-    check(_o, _err) {
-      methodUnimplemented2();
-    }
-    /* c8 ignore stop */
-    /**
-     * @type {Schema<T?>}
-     */
-    get nullable() {
-      return $union2(this, $null2);
-    }
-    /**
-     * @type {$Optional<Schema<T>>}
-     */
-    get optional() {
-      return new $Optional2(
-        /** @type {Schema<T>} */
-        this
-      );
-    }
-    /**
-     * Cast a variable to a specific type. Returns the casted value, or throws an exception otherwise.
-     * Use this if you know that the type is of a specific type and you just want to convince the type
-     * system.
-     *
-     * **Do not rely on these error messages!**
-     * Performs an assertion check only if not in a production environment.
-     *
-     * @template OO
-     * @param {OO} o
-     * @return {Extract<OO, T> extends never ? T : (OO extends Array<never> ? T : Extract<OO,T>)}
-     */
-    cast(o) {
-      assert3(o, this);
-      return (
-        /** @type {any} */
-        o
-      );
-    }
-    /**
-     * EXPECTO PATRONUM!! 🪄
-     * This function protects against type errors. Though it may not work in the real world.
-     *
-     * "After all this time?"
-     * "Always." - Snape, talking about type safety
-     *
-     * Ensures that a variable is a a specific type. Returns the value, or throws an exception if the assertion check failed.
-     * Use this if you know that the type is of a specific type and you just want to convince the type
-     * system.
-     *
-     * Can be useful when defining lambdas: `s.lambda(s.$number, s.$void).expect((n) => n + 1)`
-     *
-     * **Do not rely on these error messages!**
-     * Performs an assertion check if not in a production environment.
-     *
-     * @param {T} o
-     * @return {o extends T ? T : never}
-     */
-    expect(o) {
-      assert3(o, this);
-      return o;
-    }
-  };
-  var $ConstructedBy2 = class extends Schema2 {
-    /**
-     * @param {C} c
-     * @param {((o:Instance<C>)=>boolean)|null} check
-     */
-    constructor(c, check) {
-      super();
-      this.shape = c;
-      this._c = check;
-    }
-    /**
-     * @param {any} o
-     * @param {ValidationError} [err]
-     * @return {o is C extends ((...args:any[]) => infer T) ? T : (C extends (new (...args:any[]) => any) ? InstanceType<C> : never)} o
-     */
-    check(o, err = void 0) {
-      const c = o?.constructor === this.shape && (this._c == null || this._c(o));
-      !c && err?.extend(null, this.shape.name, o?.constructor.name, o?.constructor !== this.shape ? "Constructor match failed" : "Check failed");
-      return c;
-    }
-  };
-  var $constructedBy2 = (c, check = null) => new $ConstructedBy2(c, check);
-  var $$constructedBy2 = $constructedBy2($ConstructedBy2);
-  var $Custom2 = class extends Schema2 {
-    /**
-     * @param {(o:any) => boolean} check
-     */
-    constructor(check) {
-      super();
-      this.shape = check;
-    }
-    /**
-     * @param {any} o
-     * @param {ValidationError} err
-     * @return {o is any}
-     */
-    check(o, err) {
-      const c = this.shape(o);
-      !c && err?.extend(null, "custom prop", o?.constructor.name, "failed to check custom prop");
-      return c;
-    }
-  };
-  var $custom2 = (check) => new $Custom2(check);
-  var $$custom2 = $constructedBy2($Custom2);
-  var $Literal2 = class extends Schema2 {
-    /**
-     * @param {Array<T>} literals
-     */
-    constructor(literals) {
-      super();
-      this.shape = literals;
-    }
-    /**
-     *
-     * @param {any} o
-     * @param {ValidationError} [err]
-     * @return {o is T}
-     */
-    check(o, err) {
-      const c = this.shape.some((a) => a === o);
-      !c && err?.extend(null, this.shape.join(" | "), o.toString());
-      return c;
-    }
-  };
-  var $literal2 = (...literals) => new $Literal2(literals);
-  var $$literal2 = $constructedBy2($Literal2);
-  var _regexEscape2 = (
-    /** @type {any} */
-    RegExp.escape || /** @type {(str:string) => string} */
-    ((str) => str.replace(/[().|&,$^[\]]/g, (s) => "\\" + s))
-  );
-  var _schemaStringTemplateToRegex2 = (s) => {
-    if ($string2.check(s)) {
-      return [_regexEscape2(s)];
-    }
-    if ($$literal2.check(s)) {
-      return (
-        /** @type {Array<string|number>} */
-        s.shape.map((v) => v + "")
-      );
-    }
-    if ($$number2.check(s)) {
-      return ["[+-]?\\d+.?\\d*"];
-    }
-    if ($$string2.check(s)) {
-      return [".*"];
-    }
-    if ($$union2.check(s)) {
-      return s.shape.map(_schemaStringTemplateToRegex2).flat(1);
-    }
-    unexpectedCase2();
-  };
-  var $StringTemplate2 = class extends Schema2 {
-    /**
-     * @param {T} shape
-     */
-    constructor(shape) {
-      super();
-      this.shape = shape;
-      this._r = new RegExp("^" + shape.map(_schemaStringTemplateToRegex2).map((opts) => `(${opts.join("|")})`).join("") + "$");
-    }
-    /**
-     * @param {any} o
-     * @param {ValidationError} [err]
-     * @return {o is CastStringTemplateArgsToTemplate<T>}
-     */
-    check(o, err) {
-      const c = this._r.exec(o) != null;
-      !c && err?.extend(null, this._r.toString(), o.toString(), "String doesn't match string template.");
-      return c;
-    }
-  };
-  var $$stringTemplate2 = $constructedBy2($StringTemplate2);
-  var isOptionalSymbol2 = /* @__PURE__ */ Symbol("optional");
-  var $Optional2 = class extends Schema2 {
-    /**
-     * @param {S} shape
-     */
-    constructor(shape) {
-      super();
-      this.shape = shape;
-    }
-    /**
-     * @param {any} o
-     * @param {ValidationError} [err]
-     * @return {o is (Unwrap<S>|undefined)}
-     */
-    check(o, err) {
-      const c = o === void 0 || this.shape.check(o);
-      !c && err?.extend(null, "undefined (optional)", "()");
-      return c;
-    }
-    get [isOptionalSymbol2]() {
-      return true;
-    }
-  };
-  var $$optional2 = $constructedBy2($Optional2);
-  var $Never2 = class extends Schema2 {
-    /**
-     * @param {any} _o
-     * @param {ValidationError} [err]
-     * @return {_o is never}
-     */
-    check(_o, err) {
-      err?.extend(null, "never", typeof _o);
-      return false;
-    }
-  };
-  var $never2 = new $Never2();
-  var $$never2 = $constructedBy2($Never2);
-  var $Object2 = class _$Object extends Schema2 {
-    /**
-     * @param {S} shape
-     * @param {boolean} partial
-     */
-    constructor(shape, partial = false) {
-      super();
-      this.shape = shape;
-      this._isPartial = partial;
-    }
-    static _dilutes = true;
-    /**
-     * @type {Schema<Partial<$ObjectToType<S>>>}
-     */
-    get partial() {
-      return new _$Object(this.shape, true);
-    }
-    /**
-     * @param {any} o
-     * @param {ValidationError} err
-     * @return {o is $ObjectToType<S>}
-     */
-    check(o, err) {
-      if (o == null) {
-        err?.extend(null, "object", "null");
-        return false;
-      }
-      return every4(this.shape, (vv, vk) => {
-        const c = this._isPartial && !hasProperty2(o, vk) || vv.check(o[vk], err);
-        !c && err?.extend(vk.toString(), vv.toString(), typeof o[vk], "Object property does not match");
-        return c;
-      });
-    }
-  };
-  var $object2 = (def) => (
-    /** @type {any} */
-    new $Object2(def)
-  );
-  var $$object2 = $constructedBy2($Object2);
-  var $objectAny2 = $custom2((o) => o != null && (o.constructor === Object || o.constructor == null));
-  var $Record2 = class extends Schema2 {
-    /**
-     * @param {Keys} keys
-     * @param {Values} values
-     */
-    constructor(keys3, values2) {
-      super();
-      this.shape = {
-        keys: keys3,
-        values: values2
-      };
-    }
-    /**
-     * @param {any} o
-     * @param {ValidationError} err
-     * @return {o is { [key in Unwrap<Keys>]: Unwrap<Values> }}
-     */
-    check(o, err) {
-      return o != null && every4(o, (vv, vk) => {
-        const ck = this.shape.keys.check(vk, err);
-        !ck && err?.extend(vk + "", "Record", typeof o, ck ? "Key doesn't match schema" : "Value doesn't match value");
-        return ck && this.shape.values.check(vv, err);
-      });
-    }
-  };
-  var $record2 = (keys3, values2) => new $Record2(keys3, values2);
-  var $$record2 = $constructedBy2($Record2);
-  var $Tuple2 = class extends Schema2 {
-    /**
-     * @param {S} shape
-     */
-    constructor(shape) {
-      super();
-      this.shape = shape;
-    }
-    /**
-     * @param {any} o
-     * @param {ValidationError} err
-     * @return {o is { [K in keyof S]: S[K] extends Schema<infer Type> ? Type : never }}
-     */
-    check(o, err) {
-      return o != null && every4(this.shape, (vv, vk) => {
-        const c = (
-          /** @type {Schema<any>} */
-          vv.check(o[vk], err)
-        );
-        !c && err?.extend(vk.toString(), "Tuple", typeof vv);
-        return c;
-      });
-    }
-  };
-  var $tuple2 = (...def) => new $Tuple2(def);
-  var $$tuple2 = $constructedBy2($Tuple2);
-  var $Array2 = class extends Schema2 {
-    /**
-     * @param {Array<S>} v
-     */
-    constructor(v) {
-      super();
-      this.shape = v.length === 1 ? v[0] : new $Union2(v);
-    }
-    /**
-     * @param {any} o
-     * @param {ValidationError} [err]
-     * @return {o is Array<S extends Schema<infer T> ? T : never>} o
-     */
-    check(o, err) {
-      const c = isArray3(o) && every3(o, (oi) => this.shape.check(oi));
-      !c && err?.extend(null, "Array", "");
-      return c;
-    }
-  };
-  var $array2 = (...def) => new $Array2(def);
-  var $$array2 = $constructedBy2($Array2);
-  var $arrayAny2 = $custom2((o) => isArray3(o));
-  var $InstanceOf2 = class extends Schema2 {
-    /**
-     * @param {new (...args:any) => T} constructor
-     * @param {((o:T) => boolean)|null} check
-     */
-    constructor(constructor, check) {
-      super();
-      this.shape = constructor;
-      this._c = check;
-    }
-    /**
-     * @param {any} o
-     * @param {ValidationError} err
-     * @return {o is T}
-     */
-    check(o, err) {
-      const c = o instanceof this.shape && (this._c == null || this._c(o));
-      !c && err?.extend(null, this.shape.name, o?.constructor.name);
-      return c;
-    }
-  };
-  var $instanceOf2 = (c, check = null) => new $InstanceOf2(c, check);
-  var $$instanceOf2 = $constructedBy2($InstanceOf2);
-  var $$schema2 = $instanceOf2(Schema2);
-  var $Lambda2 = class extends Schema2 {
-    /**
-     * @param {Args} args
-     */
-    constructor(args3) {
-      super();
-      this.len = args3.length - 1;
-      this.args = $tuple2(...args3.slice(-1));
-      this.res = args3[this.len];
-    }
-    /**
-     * @param {any} f
-     * @param {ValidationError} err
-     * @return {f is _LArgsToLambdaDef<Args>}
-     */
-    check(f, err) {
-      const c = f.constructor === Function && f.length <= this.len;
-      !c && err?.extend(null, "function", typeof f);
-      return c;
-    }
-  };
-  var $$lambda2 = $constructedBy2($Lambda2);
-  var $function2 = $custom2((o) => typeof o === "function");
-  var $Intersection2 = class extends Schema2 {
-    /**
-     * @param {T} v
-     */
-    constructor(v) {
-      super();
-      this.shape = v;
-    }
-    /**
-     * @param {any} o
-     * @param {ValidationError} [err]
-     * @return {o is Intersect<UnwrapArray<T>>}
-     */
-    check(o, err) {
-      const c = every3(this.shape, (check) => check.check(o, err));
-      !c && err?.extend(null, "Intersectinon", typeof o);
-      return c;
-    }
-  };
-  var $$intersect2 = $constructedBy2($Intersection2, (o) => o.shape.length > 0);
-  var $Union2 = class extends Schema2 {
-    static _dilutes = true;
-    /**
-     * @param {Array<Schema<S>>} v
-     */
-    constructor(v) {
-      super();
-      this.shape = v;
-    }
-    /**
-     * @param {any} o
-     * @param {ValidationError} [err]
-     * @return {o is S}
-     */
-    check(o, err) {
-      const c = some3(this.shape, (vv) => vv.check(o, err));
-      err?.extend(null, "Union", typeof o);
-      return c;
-    }
-  };
-  var $union2 = (...schemas) => schemas.findIndex(($s) => $$union2.check($s)) >= 0 ? $union2(...schemas.map(($s) => $2($s)).map(($s) => $$union2.check($s) ? $s.shape : [$s]).flat(1)) : schemas.length === 1 ? schemas[0] : new $Union2(schemas);
-  var $$union2 = (
-    /** @type {Schema<$Union<any>>} */
-    $constructedBy2($Union2)
-  );
-  var _t2 = () => true;
-  var $any2 = $custom2(_t2);
-  var $$any2 = (
-    /** @type {Schema<Schema<any>>} */
-    $constructedBy2($Custom2, (o) => o.shape === _t2)
-  );
-  var $bigint2 = $custom2((o) => typeof o === "bigint");
-  var $$bigint2 = (
-    /** @type {Schema<Schema<BigInt>>} */
-    $custom2((o) => o === $bigint2)
-  );
-  var $symbol2 = $custom2((o) => typeof o === "symbol");
-  var $$symbol2 = (
-    /** @type {Schema<Schema<Symbol>>} */
-    $custom2((o) => o === $symbol2)
-  );
-  var $number2 = $custom2((o) => typeof o === "number");
-  var $$number2 = (
-    /** @type {Schema<Schema<number>>} */
-    $custom2((o) => o === $number2)
-  );
-  var $string2 = $custom2((o) => typeof o === "string");
-  var $$string2 = (
-    /** @type {Schema<Schema<string>>} */
-    $custom2((o) => o === $string2)
-  );
-  var $boolean2 = $custom2((o) => typeof o === "boolean");
-  var $$boolean2 = (
-    /** @type {Schema<Schema<Boolean>>} */
-    $custom2((o) => o === $boolean2)
-  );
-  var $undefined2 = $literal2(void 0);
-  var $$undefined2 = (
-    /** @type {Schema<Schema<undefined>>} */
-    $constructedBy2($Literal2, (o) => o.shape.length === 1 && o.shape[0] === void 0)
-  );
-  var $void2 = $literal2(void 0);
-  var $null2 = $literal2(null);
-  var $$null2 = (
-    /** @type {Schema<Schema<null>>} */
-    $constructedBy2($Literal2, (o) => o.shape.length === 1 && o.shape[0] === null)
-  );
-  var $uint8Array2 = $constructedBy2(Uint8Array);
-  var $$uint8Array2 = (
-    /** @type {Schema<Schema<Uint8Array>>} */
-    $constructedBy2($ConstructedBy2, (o) => o.shape === Uint8Array)
-  );
-  var $primitive2 = $union2($number2, $string2, $null2, $undefined2, $bigint2, $boolean2, $symbol2);
-  var $json2 = (() => {
-    const $jsonArr = (
-      /** @type {$Array<$any>} */
-      $array2($any2)
-    );
-    const $jsonRecord = (
-      /** @type {$Record<$string,$any>} */
-      $record2($string2, $any2)
-    );
-    const $json3 = $union2($number2, $string2, $null2, $boolean2, $jsonArr, $jsonRecord);
-    $jsonArr.shape = $json3;
-    $jsonRecord.shape.values = $json3;
-    return $json3;
-  })();
-  var $2 = (o) => {
-    if ($$schema2.check(o)) {
-      return (
-        /** @type {any} */
-        o
-      );
-    } else if ($objectAny2.check(o)) {
-      const o2 = {};
-      for (const k in o) {
-        o2[k] = $2(o[k]);
-      }
-      return (
-        /** @type {any} */
-        $object2(o2)
-      );
-    } else if ($arrayAny2.check(o)) {
-      return (
-        /** @type {any} */
-        $union2(...o.map($2))
-      );
-    } else if ($primitive2.check(o)) {
-      return (
-        /** @type {any} */
-        $literal2(o)
-      );
-    } else if ($function2.check(o)) {
-      return (
-        /** @type {any} */
-        $constructedBy2(
-          /** @type {any} */
-          o
-        )
-      );
-    }
-    unexpectedCase2();
-  };
-  var assert3 = production2 ? () => {
-  } : (o, schema) => {
-    const err = new ValidationError2();
-    if (!schema.check(o, err)) {
-      throw create12(`Expected value to be of type ${schema.constructor.name}.
-${err.toString()}`);
-    }
-  };
-  var PatternMatcher2 = class {
-    /**
-     * @param {Schema<State>} [$state]
-     */
-    constructor($state) {
-      this.patterns = [];
-      this.$state = $state;
-    }
-    /**
-     * @template P
-     * @template R
-     * @param {P} pattern
-     * @param {(o:NoInfer<Unwrap<ReadSchema<P>>>,s:State)=>R} handler
-     * @return {PatternMatcher<State,Patterns|Pattern<Unwrap<ReadSchema<P>>,R>>}
-     */
-    if(pattern, handler) {
-      this.patterns.push({ if: $2(pattern), h: handler });
-      return this;
-    }
-    /**
-     * @template R
-     * @param {(o:any,s:State)=>R} h
-     */
-    else(h) {
-      return this.if($any2, h);
-    }
-    /**
-     * @return {State extends undefined
-     *   ? <In extends Unwrap<Patterns['if']>>(o:In,state?:undefined)=>PatternMatchResult<Patterns,In>
-     *   : <In extends Unwrap<Patterns['if']>>(o:In,state:State)=>PatternMatchResult<Patterns,In>}
-     */
-    done() {
-      return (
-        /** @type {any} */
-        (o, s) => {
-          for (let i = 0; i < this.patterns.length; i++) {
-            const p = this.patterns[i];
-            if (p.if.check(o)) {
-              return p.h(o, s);
-            }
-          }
-          throw create12("Unhandled pattern");
-        }
-      );
-    }
-  };
-  var match2 = (state) => new PatternMatcher2(
-    /** @type {any} */
-    state
-  );
-  var _random2 = (
-    /** @type {any} */
-    match2(
-      /** @type {Schema<prng.PRNG>} */
-      $any2
-    ).if($$number2, (_o, gen) => int532(gen, MIN_SAFE_INTEGER2, MAX_SAFE_INTEGER2)).if($$string2, (_o, gen) => word2(gen)).if($$boolean2, (_o, gen) => bool2(gen)).if($$bigint2, (_o, gen) => BigInt(int532(gen, MIN_SAFE_INTEGER2, MAX_SAFE_INTEGER2))).if($$union2, (o, gen) => random2(gen, oneOf2(gen, o.shape))).if($$object2, (o, gen) => {
-      const res = {};
-      for (const k in o.shape) {
-        let prop = o.shape[k];
-        if ($$optional2.check(prop)) {
-          if (bool2(gen)) {
-            continue;
-          }
-          prop = prop.shape;
-        }
-        res[k] = _random2(prop, gen);
-      }
-      return res;
-    }).if($$array2, (o, gen) => {
-      const arr = [];
-      const n = int322(gen, 0, 42);
-      for (let i = 0; i < n; i++) {
-        arr.push(random2(gen, o.shape));
-      }
-      return arr;
-    }).if($$literal2, (o, gen) => {
-      return oneOf2(gen, o.shape);
-    }).if($$null2, (o, gen) => {
-      return null;
-    }).if($$lambda2, (o, gen) => {
-      const res = random2(gen, o.res);
-      return () => res;
-    }).if($$any2, (o, gen) => random2(gen, oneOf2(gen, [
-      $number2,
-      $string2,
-      $null2,
-      $undefined2,
-      $bigint2,
-      $boolean2,
-      $array2($number2),
-      $record2($union2("a", "b", "c"), $number2)
-    ]))).if($$record2, (o, gen) => {
-      const res = {};
-      const keysN = int532(gen, 0, 3);
-      for (let i = 0; i < keysN; i++) {
-        const key = random2(gen, o.shape.keys);
-        const val = random2(gen, o.shape.values);
-        res[key] = val;
-      }
-      return res;
-    }).done()
-  );
-  var random2 = (gen, schema) => (
-    /** @type {any} */
-    _random2($2(schema), gen)
-  );
-
-  // ../../node_modules/lib0/dom.js
-  var doc2 = (
-    /** @type {Document} */
-    typeof document !== "undefined" ? document : {}
-  );
-  var $fragment2 = $custom2((el) => el.nodeType === DOCUMENT_FRAGMENT_NODE2);
-  var domParser2 = (
-    /** @type {DOMParser} */
-    typeof DOMParser !== "undefined" ? new DOMParser() : null
-  );
-  var $element2 = $custom2((el) => el.nodeType === ELEMENT_NODE2);
-  var $text2 = $custom2((el) => el.nodeType === TEXT_NODE2);
-  var mapToStyleString2 = (m) => map5(m, (value, key) => `${key}:${value};`).join("");
-  var ELEMENT_NODE2 = doc2.ELEMENT_NODE;
-  var TEXT_NODE2 = doc2.TEXT_NODE;
-  var CDATA_SECTION_NODE2 = doc2.CDATA_SECTION_NODE;
-  var COMMENT_NODE2 = doc2.COMMENT_NODE;
-  var DOCUMENT_NODE2 = doc2.DOCUMENT_NODE;
-  var DOCUMENT_TYPE_NODE2 = doc2.DOCUMENT_TYPE_NODE;
-  var DOCUMENT_FRAGMENT_NODE2 = doc2.DOCUMENT_FRAGMENT_NODE;
-  var $node2 = $custom2((el) => el.nodeType === DOCUMENT_NODE2);
-
-  // ../../node_modules/lib0/symbol.js
-  var create15 = Symbol;
-
-  // ../../node_modules/lib0/logging.common.js
-  var BOLD2 = create15();
-  var UNBOLD2 = create15();
-  var BLUE2 = create15();
-  var GREY2 = create15();
-  var GREEN2 = create15();
-  var RED2 = create15();
-  var PURPLE2 = create15();
-  var ORANGE2 = create15();
-  var UNCOLOR2 = create15();
-  var computeNoColorLoggingArgs2 = (args3) => {
-    if (args3.length === 1 && args3[0]?.constructor === Function) {
-      args3 = /** @type {Array<string|Symbol|Object|number>} */
-      /** @type {[function]} */
-      args3[0]();
-    }
-    const strBuilder = [];
-    const logArgs = [];
-    let i = 0;
-    for (; i < args3.length; i++) {
-      const arg = args3[i];
-      if (arg === void 0) {
-        break;
-      } else if (arg.constructor === String || arg.constructor === Number) {
-        strBuilder.push(arg);
-      } else if (arg.constructor === Object) {
-        break;
-      }
-    }
-    if (i > 0) {
-      logArgs.push(strBuilder.join(""));
-    }
-    for (; i < args3.length; i++) {
-      const arg = args3[i];
-      if (!(arg instanceof Symbol)) {
-        logArgs.push(arg);
-      }
-    }
-    return logArgs;
-  };
-  var lastLoggingTime2 = getUnixTime2();
-
-  // ../../node_modules/lib0/logging.js
-  var _browserStyleMap2 = {
-    [BOLD2]: create14("font-weight", "bold"),
-    [UNBOLD2]: create14("font-weight", "normal"),
-    [BLUE2]: create14("color", "blue"),
-    [GREEN2]: create14("color", "green"),
-    [GREY2]: create14("color", "grey"),
-    [RED2]: create14("color", "red"),
-    [PURPLE2]: create14("color", "purple"),
-    [ORANGE2]: create14("color", "orange"),
-    // not well supported in chrome when debugging node with inspector - TODO: deprecate
-    [UNCOLOR2]: create14("color", "black")
-  };
-  var computeBrowserLoggingArgs2 = (args3) => {
-    if (args3.length === 1 && args3[0]?.constructor === Function) {
-      args3 = /** @type {Array<string|Symbol|Object|number>} */
-      /** @type {[function]} */
-      args3[0]();
-    }
-    const strBuilder = [];
-    const styles = [];
-    const currentStyle = create10();
-    let logArgs = [];
-    let i = 0;
-    for (; i < args3.length; i++) {
-      const arg = args3[i];
-      const style = _browserStyleMap2[arg];
-      if (style !== void 0) {
-        currentStyle.set(style.left, style.right);
-      } else {
-        if (arg === void 0) {
-          break;
-        }
-        if (arg.constructor === String || arg.constructor === Number) {
-          const style2 = mapToStyleString2(currentStyle);
-          if (i > 0 || style2.length > 0) {
-            strBuilder.push("%c" + arg);
-            styles.push(style2);
-          } else {
-            strBuilder.push(arg);
-          }
-        } else {
-          break;
-        }
-      }
-    }
-    if (i > 0) {
-      logArgs = styles;
-      logArgs.unshift(strBuilder.join(""));
-    }
-    for (; i < args3.length; i++) {
-      const arg = args3[i];
-      if (!(arg instanceof Symbol)) {
-        logArgs.push(arg);
-      }
-    }
-    return logArgs;
-  };
-  var computeLoggingArgs2 = supportsColor2 ? computeBrowserLoggingArgs2 : computeNoColorLoggingArgs2;
-  var print2 = (...args3) => {
-    console.log(...computeLoggingArgs2(args3));
-    vconsoles2.forEach((vc) => vc.print(args3));
-  };
-  var warn2 = (...args3) => {
-    console.warn(...computeLoggingArgs2(args3));
-    args3.unshift(ORANGE2);
-    vconsoles2.forEach((vc) => vc.print(args3));
-  };
-  var vconsoles2 = create11();
-
-  // ../../node_modules/lib0/iterator.js
-  var createIterator2 = (next) => ({
-    /**
-     * @return {IterableIterator<T>}
-     */
-    [Symbol.iterator]() {
-      return this;
-    },
-    // @ts-ignore
-    next
+  // node_modules/lib0/broadcastchannel.js
+  var broadcastchannel_exports = {};
+  __export(broadcastchannel_exports, {
+    publish: () => publish,
+    subscribe: () => subscribe,
+    unsubscribe: () => unsubscribe
   });
-  var iteratorFilter2 = (iterator, filter) => createIterator2(() => {
-    let res;
-    do {
-      res = iterator.next();
-    } while (!res.done && !filter(res.value));
-    return res;
-  });
-  var iteratorMap2 = (iterator, fmap) => createIterator2(() => {
-    const { done, value } = iterator.next();
-    return { done, value: done ? void 0 : fmap(value) };
-  });
-
-  // ../../node_modules/yjs/dist/yjs.mjs
-  var DeleteItem2 = class {
-    /**
-     * @param {number} clock
-     * @param {number} len
-     */
-    constructor(clock, len) {
-      this.clock = clock;
-      this.len = len;
-    }
-  };
-  var DeleteSet2 = class {
-    constructor() {
-      this.clients = /* @__PURE__ */ new Map();
-    }
-  };
-  var iterateDeletedStructs2 = (transaction, ds, f) => ds.clients.forEach((deletes, clientid) => {
-    const structs = (
-      /** @type {Array<GC|Item>} */
-      transaction.doc.store.clients.get(clientid)
-    );
-    if (structs != null) {
-      const lastStruct = structs[structs.length - 1];
-      const clockState = lastStruct.id.clock + lastStruct.length;
-      for (let i = 0, del2 = deletes[i]; i < deletes.length && del2.clock < clockState; del2 = deletes[++i]) {
-        iterateStructs2(transaction, structs, del2.clock, del2.len, f);
-      }
-    }
-  });
-  var findIndexDS2 = (dis, clock) => {
-    let left = 0;
-    let right = dis.length - 1;
-    while (left <= right) {
-      const midindex = floor2((left + right) / 2);
-      const mid = dis[midindex];
-      const midclock = mid.clock;
-      if (midclock <= clock) {
-        if (clock < midclock + mid.len) {
-          return midindex;
-        }
-        left = midindex + 1;
-      } else {
-        right = midindex - 1;
-      }
-    }
-    return null;
-  };
-  var isDeleted2 = (ds, id3) => {
-    const dis = ds.clients.get(id3.client);
-    return dis !== void 0 && findIndexDS2(dis, id3.clock) !== null;
-  };
-  var sortAndMergeDeleteSet2 = (ds) => {
-    ds.clients.forEach((dels) => {
-      dels.sort((a, b) => a.clock - b.clock);
-      let i, j;
-      for (i = 1, j = 1; i < dels.length; i++) {
-        const left = dels[j - 1];
-        const right = dels[i];
-        if (left.clock + left.len >= right.clock) {
-          dels[j - 1] = new DeleteItem2(left.clock, max2(left.len, right.clock + right.len - left.clock));
-        } else {
-          if (j < i) {
-            dels[j] = right;
-          }
-          j++;
-        }
-      }
-      dels.length = j;
-    });
-  };
-  var mergeDeleteSets2 = (dss) => {
-    const merged = new DeleteSet2();
-    for (let dssI = 0; dssI < dss.length; dssI++) {
-      dss[dssI].clients.forEach((delsLeft, client) => {
-        if (!merged.clients.has(client)) {
-          const dels = delsLeft.slice();
-          for (let i = dssI + 1; i < dss.length; i++) {
-            appendTo2(dels, dss[i].clients.get(client) || []);
-          }
-          merged.clients.set(client, dels);
-        }
-      });
-    }
-    sortAndMergeDeleteSet2(merged);
-    return merged;
-  };
-  var addToDeleteSet2 = (ds, client, clock, length4) => {
-    setIfUndefined3(ds.clients, client, () => (
-      /** @type {Array<DeleteItem>} */
-      []
-    )).push(new DeleteItem2(clock, length4));
-  };
-  var createDeleteSet2 = () => new DeleteSet2();
-  var createDeleteSetFromStructStore2 = (ss) => {
-    const ds = createDeleteSet2();
-    ss.clients.forEach((structs, client) => {
-      const dsitems = [];
-      for (let i = 0; i < structs.length; i++) {
-        const struct = structs[i];
-        if (struct.deleted) {
-          const clock = struct.id.clock;
-          let len = struct.length;
-          if (i + 1 < structs.length) {
-            for (let next = structs[i + 1]; i + 1 < structs.length && next.deleted; next = structs[++i + 1]) {
-              len += next.length;
-            }
-          }
-          dsitems.push(new DeleteItem2(clock, len));
-        }
-      }
-      if (dsitems.length > 0) {
-        ds.clients.set(client, dsitems);
-      }
-    });
-    return ds;
-  };
-  var writeDeleteSet2 = (encoder, ds) => {
-    writeVarUint2(encoder.restEncoder, ds.clients.size);
-    from3(ds.clients.entries()).sort((a, b) => b[0] - a[0]).forEach(([client, dsitems]) => {
-      encoder.resetDsCurVal();
-      writeVarUint2(encoder.restEncoder, client);
-      const len = dsitems.length;
-      writeVarUint2(encoder.restEncoder, len);
-      for (let i = 0; i < len; i++) {
-        const item = dsitems[i];
-        encoder.writeDsClock(item.clock);
-        encoder.writeDsLen(item.len);
-      }
-    });
-  };
-  var readDeleteSet2 = (decoder) => {
-    const ds = new DeleteSet2();
-    const numClients = readVarUint2(decoder.restDecoder);
-    for (let i = 0; i < numClients; i++) {
-      decoder.resetDsCurVal();
-      const client = readVarUint2(decoder.restDecoder);
-      const numberOfDeletes = readVarUint2(decoder.restDecoder);
-      if (numberOfDeletes > 0) {
-        const dsField = setIfUndefined3(ds.clients, client, () => (
-          /** @type {Array<DeleteItem>} */
-          []
-        ));
-        for (let i2 = 0; i2 < numberOfDeletes; i2++) {
-          dsField.push(new DeleteItem2(decoder.readDsClock(), decoder.readDsLen()));
-        }
-      }
-    }
-    return ds;
-  };
-  var readAndApplyDeleteSet2 = (decoder, transaction, store) => {
-    const unappliedDS = new DeleteSet2();
-    const numClients = readVarUint2(decoder.restDecoder);
-    for (let i = 0; i < numClients; i++) {
-      decoder.resetDsCurVal();
-      const client = readVarUint2(decoder.restDecoder);
-      const numberOfDeletes = readVarUint2(decoder.restDecoder);
-      const structs = store.clients.get(client) || [];
-      const state = getState2(store, client);
-      for (let i2 = 0; i2 < numberOfDeletes; i2++) {
-        const clock = decoder.readDsClock();
-        const clockEnd = clock + decoder.readDsLen();
-        if (clock < state) {
-          if (state < clockEnd) {
-            addToDeleteSet2(unappliedDS, client, state, clockEnd - state);
-          }
-          let index = findIndexSS2(structs, clock);
-          let struct = structs[index];
-          if (!struct.deleted && struct.id.clock < clock) {
-            structs.splice(index + 1, 0, splitItem2(transaction, struct, clock - struct.id.clock));
-            index++;
-          }
-          while (index < structs.length) {
-            struct = structs[index++];
-            if (struct.id.clock < clockEnd) {
-              if (!struct.deleted) {
-                if (clockEnd < struct.id.clock + struct.length) {
-                  structs.splice(index, 0, splitItem2(transaction, struct, clockEnd - struct.id.clock));
-                }
-                struct.delete(transaction);
-              }
-            } else {
-              break;
-            }
-          }
-        } else {
-          addToDeleteSet2(unappliedDS, client, clock, clockEnd - clock);
-        }
-      }
-    }
-    if (unappliedDS.clients.size > 0) {
-      const ds = new UpdateEncoderV22();
-      writeVarUint2(ds.restEncoder, 0);
-      writeDeleteSet2(ds, unappliedDS);
-      return ds.toUint8Array();
-    }
-    return null;
-  };
-  var generateNewClientId2 = uint323;
-  var Doc2 = class _Doc extends ObservableV22 {
-    /**
-     * @param {DocOpts} opts configuration
-     */
-    constructor({ guid = uuidv42(), collectionid = null, gc = true, gcFilter = () => true, meta = null, autoLoad = false, shouldLoad = true } = {}) {
-      super();
-      this.gc = gc;
-      this.gcFilter = gcFilter;
-      this.clientID = generateNewClientId2();
-      this.guid = guid;
-      this.collectionid = collectionid;
-      this.share = /* @__PURE__ */ new Map();
-      this.store = new StructStore2();
-      this._transaction = null;
-      this._transactionCleanups = [];
-      this.subdocs = /* @__PURE__ */ new Set();
-      this._item = null;
-      this.shouldLoad = shouldLoad;
-      this.autoLoad = autoLoad;
-      this.meta = meta;
-      this.isLoaded = false;
-      this.isSynced = false;
-      this.isDestroyed = false;
-      this.whenLoaded = create13((resolve2) => {
-        this.on("load", () => {
-          this.isLoaded = true;
-          resolve2(this);
-        });
-      });
-      const provideSyncedPromise = () => create13((resolve2) => {
-        const eventHandler = (isSynced) => {
-          if (isSynced === void 0 || isSynced === true) {
-            this.off("sync", eventHandler);
-            resolve2();
-          }
-        };
-        this.on("sync", eventHandler);
-      });
-      this.on("sync", (isSynced) => {
-        if (isSynced === false && this.isSynced) {
-          this.whenSynced = provideSyncedPromise();
-        }
-        this.isSynced = isSynced === void 0 || isSynced === true;
-        if (this.isSynced && !this.isLoaded) {
-          this.emit("load", [this]);
-        }
-      });
-      this.whenSynced = provideSyncedPromise();
-    }
-    /**
-     * Notify the parent document that you request to load data into this subdocument (if it is a subdocument).
-     *
-     * `load()` might be used in the future to request any provider to load the most current data.
-     *
-     * It is safe to call `load()` multiple times.
-     */
-    load() {
-      const item = this._item;
-      if (item !== null && !this.shouldLoad) {
-        transact3(
-          /** @type {any} */
-          item.parent.doc,
-          (transaction) => {
-            transaction.subdocsLoaded.add(this);
-          },
-          null,
-          true
-        );
-      }
-      this.shouldLoad = true;
-    }
-    getSubdocs() {
-      return this.subdocs;
-    }
-    getSubdocGuids() {
-      return new Set(from3(this.subdocs).map((doc3) => doc3.guid));
-    }
-    /**
-     * Changes that happen inside of a transaction are bundled. This means that
-     * the observer fires _after_ the transaction is finished and that all changes
-     * that happened inside of the transaction are sent as one message to the
-     * other peers.
-     *
-     * @template T
-     * @param {function(Transaction):T} f The function that should be executed as a transaction
-     * @param {any} [origin] Origin of who started the transaction. Will be stored on transaction.origin
-     * @return T
-     *
-     * @public
-     */
-    transact(f, origin = null) {
-      return transact3(this, f, origin);
-    }
-    /**
-     * Define a shared data type.
-     *
-     * Multiple calls of `ydoc.get(name, TypeConstructor)` yield the same result
-     * and do not overwrite each other. I.e.
-     * `ydoc.get(name, Y.Array) === ydoc.get(name, Y.Array)`
-     *
-     * After this method is called, the type is also available on `ydoc.share.get(name)`.
-     *
-     * *Best Practices:*
-     * Define all types right after the Y.Doc instance is created and store them in a separate object.
-     * Also use the typed methods `getText(name)`, `getArray(name)`, ..
-     *
-     * @template {typeof AbstractType<any>} Type
-     * @example
-     *   const ydoc = new Y.Doc(..)
-     *   const appState = {
-     *     document: ydoc.getText('document')
-     *     comments: ydoc.getArray('comments')
-     *   }
-     *
-     * @param {string} name
-     * @param {Type} TypeConstructor The constructor of the type definition. E.g. Y.Text, Y.Array, Y.Map, ...
-     * @return {InstanceType<Type>} The created type. Constructed with TypeConstructor
-     *
-     * @public
-     */
-    get(name, TypeConstructor = (
-      /** @type {any} */
-      AbstractType2
-    )) {
-      const type = setIfUndefined3(this.share, name, () => {
-        const t = new TypeConstructor();
-        t._integrate(this, null);
-        return t;
-      });
-      const Constr = type.constructor;
-      if (TypeConstructor !== AbstractType2 && Constr !== TypeConstructor) {
-        if (Constr === AbstractType2) {
-          const t = new TypeConstructor();
-          t._map = type._map;
-          type._map.forEach(
-            /** @param {Item?} n */
-            (n) => {
-              for (; n !== null; n = n.left) {
-                n.parent = t;
-              }
-            }
-          );
-          t._start = type._start;
-          for (let n = t._start; n !== null; n = n.right) {
-            n.parent = t;
-          }
-          t._length = type._length;
-          this.share.set(name, t);
-          t._integrate(this, null);
-          return (
-            /** @type {InstanceType<Type>} */
-            t
-          );
-        } else {
-          throw new Error(`Type with the name ${name} has already been defined with a different constructor`);
-        }
-      }
-      return (
-        /** @type {InstanceType<Type>} */
-        type
-      );
-    }
-    /**
-     * @template T
-     * @param {string} [name]
-     * @return {YArray<T>}
-     *
-     * @public
-     */
-    getArray(name = "") {
-      return (
-        /** @type {YArray<T>} */
-        this.get(name, YArray2)
-      );
-    }
-    /**
-     * @param {string} [name]
-     * @return {YText}
-     *
-     * @public
-     */
-    getText(name = "") {
-      return this.get(name, YText2);
-    }
-    /**
-     * @template T
-     * @param {string} [name]
-     * @return {YMap<T>}
-     *
-     * @public
-     */
-    getMap(name = "") {
-      return (
-        /** @type {YMap<T>} */
-        this.get(name, YMap2)
-      );
-    }
-    /**
-     * @param {string} [name]
-     * @return {YXmlElement}
-     *
-     * @public
-     */
-    getXmlElement(name = "") {
-      return (
-        /** @type {YXmlElement<{[key:string]:string}>} */
-        this.get(name, YXmlElement2)
-      );
-    }
-    /**
-     * @param {string} [name]
-     * @return {YXmlFragment}
-     *
-     * @public
-     */
-    getXmlFragment(name = "") {
-      return this.get(name, YXmlFragment2);
-    }
-    /**
-     * Converts the entire document into a js object, recursively traversing each yjs type
-     * Doesn't log types that have not been defined (using ydoc.getType(..)).
-     *
-     * @deprecated Do not use this method and rather call toJSON directly on the shared types.
-     *
-     * @return {Object<string, any>}
-     */
-    toJSON() {
-      const doc3 = {};
-      this.share.forEach((value, key) => {
-        doc3[key] = value.toJSON();
-      });
-      return doc3;
-    }
-    /**
-     * Emit `destroy` event and unregister all event handlers.
-     */
-    destroy() {
-      this.isDestroyed = true;
-      from3(this.subdocs).forEach((subdoc) => subdoc.destroy());
-      const item = this._item;
-      if (item !== null) {
-        this._item = null;
-        const content = (
-          /** @type {ContentDoc} */
-          item.content
-        );
-        content.doc = new _Doc({ guid: this.guid, ...content.opts, shouldLoad: false });
-        content.doc._item = item;
-        transact3(
-          /** @type {any} */
-          item.parent.doc,
-          (transaction) => {
-            const doc3 = content.doc;
-            if (!item.deleted) {
-              transaction.subdocsAdded.add(doc3);
-            }
-            transaction.subdocsRemoved.add(this);
-          },
-          null,
-          true
-        );
-      }
-      this.emit("destroyed", [true]);
-      this.emit("destroy", [this]);
-      super.destroy();
-    }
-  };
-  var DSDecoderV12 = class {
-    /**
-     * @param {decoding.Decoder} decoder
-     */
-    constructor(decoder) {
-      this.restDecoder = decoder;
-    }
-    resetDsCurVal() {
-    }
-    /**
-     * @return {number}
-     */
-    readDsClock() {
-      return readVarUint2(this.restDecoder);
-    }
-    /**
-     * @return {number}
-     */
-    readDsLen() {
-      return readVarUint2(this.restDecoder);
-    }
-  };
-  var UpdateDecoderV12 = class extends DSDecoderV12 {
-    /**
-     * @return {ID}
-     */
-    readLeftID() {
-      return createID2(readVarUint2(this.restDecoder), readVarUint2(this.restDecoder));
-    }
-    /**
-     * @return {ID}
-     */
-    readRightID() {
-      return createID2(readVarUint2(this.restDecoder), readVarUint2(this.restDecoder));
-    }
-    /**
-     * Read the next client id.
-     * Use this in favor of readID whenever possible to reduce the number of objects created.
-     */
-    readClient() {
-      return readVarUint2(this.restDecoder);
-    }
-    /**
-     * @return {number} info An unsigned 8-bit integer
-     */
-    readInfo() {
-      return readUint82(this.restDecoder);
-    }
-    /**
-     * @return {string}
-     */
-    readString() {
-      return readVarString2(this.restDecoder);
-    }
-    /**
-     * @return {boolean} isKey
-     */
-    readParentInfo() {
-      return readVarUint2(this.restDecoder) === 1;
-    }
-    /**
-     * @return {number} info An unsigned 8-bit integer
-     */
-    readTypeRef() {
-      return readVarUint2(this.restDecoder);
-    }
-    /**
-     * Write len of a struct - well suited for Opt RLE encoder.
-     *
-     * @return {number} len
-     */
-    readLen() {
-      return readVarUint2(this.restDecoder);
-    }
-    /**
-     * @return {any}
-     */
-    readAny() {
-      return readAny2(this.restDecoder);
-    }
-    /**
-     * @return {Uint8Array}
-     */
-    readBuf() {
-      return copyUint8Array2(readVarUint8Array2(this.restDecoder));
-    }
-    /**
-     * Legacy implementation uses JSON parse. We use any-decoding in v2.
-     *
-     * @return {any}
-     */
-    readJSON() {
-      return JSON.parse(readVarString2(this.restDecoder));
-    }
-    /**
-     * @return {string}
-     */
-    readKey() {
-      return readVarString2(this.restDecoder);
-    }
-  };
-  var DSDecoderV22 = class {
-    /**
-     * @param {decoding.Decoder} decoder
-     */
-    constructor(decoder) {
-      this.dsCurrVal = 0;
-      this.restDecoder = decoder;
-    }
-    resetDsCurVal() {
-      this.dsCurrVal = 0;
-    }
-    /**
-     * @return {number}
-     */
-    readDsClock() {
-      this.dsCurrVal += readVarUint2(this.restDecoder);
-      return this.dsCurrVal;
-    }
-    /**
-     * @return {number}
-     */
-    readDsLen() {
-      const diff = readVarUint2(this.restDecoder) + 1;
-      this.dsCurrVal += diff;
-      return diff;
-    }
-  };
-  var UpdateDecoderV22 = class extends DSDecoderV22 {
-    /**
-     * @param {decoding.Decoder} decoder
-     */
-    constructor(decoder) {
-      super(decoder);
-      this.keys = [];
-      readVarUint2(decoder);
-      this.keyClockDecoder = new IntDiffOptRleDecoder2(readVarUint8Array2(decoder));
-      this.clientDecoder = new UintOptRleDecoder2(readVarUint8Array2(decoder));
-      this.leftClockDecoder = new IntDiffOptRleDecoder2(readVarUint8Array2(decoder));
-      this.rightClockDecoder = new IntDiffOptRleDecoder2(readVarUint8Array2(decoder));
-      this.infoDecoder = new RleDecoder2(readVarUint8Array2(decoder), readUint82);
-      this.stringDecoder = new StringDecoder2(readVarUint8Array2(decoder));
-      this.parentInfoDecoder = new RleDecoder2(readVarUint8Array2(decoder), readUint82);
-      this.typeRefDecoder = new UintOptRleDecoder2(readVarUint8Array2(decoder));
-      this.lenDecoder = new UintOptRleDecoder2(readVarUint8Array2(decoder));
-    }
-    /**
-     * @return {ID}
-     */
-    readLeftID() {
-      return new ID2(this.clientDecoder.read(), this.leftClockDecoder.read());
-    }
-    /**
-     * @return {ID}
-     */
-    readRightID() {
-      return new ID2(this.clientDecoder.read(), this.rightClockDecoder.read());
-    }
-    /**
-     * Read the next client id.
-     * Use this in favor of readID whenever possible to reduce the number of objects created.
-     */
-    readClient() {
-      return this.clientDecoder.read();
-    }
-    /**
-     * @return {number} info An unsigned 8-bit integer
-     */
-    readInfo() {
-      return (
-        /** @type {number} */
-        this.infoDecoder.read()
-      );
-    }
-    /**
-     * @return {string}
-     */
-    readString() {
-      return this.stringDecoder.read();
-    }
-    /**
-     * @return {boolean}
-     */
-    readParentInfo() {
-      return this.parentInfoDecoder.read() === 1;
-    }
-    /**
-     * @return {number} An unsigned 8-bit integer
-     */
-    readTypeRef() {
-      return this.typeRefDecoder.read();
-    }
-    /**
-     * Write len of a struct - well suited for Opt RLE encoder.
-     *
-     * @return {number}
-     */
-    readLen() {
-      return this.lenDecoder.read();
-    }
-    /**
-     * @return {any}
-     */
-    readAny() {
-      return readAny2(this.restDecoder);
-    }
-    /**
-     * @return {Uint8Array}
-     */
-    readBuf() {
-      return readVarUint8Array2(this.restDecoder);
-    }
-    /**
-     * This is mainly here for legacy purposes.
-     *
-     * Initial we incoded objects using JSON. Now we use the much faster lib0/any-encoder. This method mainly exists for legacy purposes for the v1 encoder.
-     *
-     * @return {any}
-     */
-    readJSON() {
-      return readAny2(this.restDecoder);
-    }
-    /**
-     * @return {string}
-     */
-    readKey() {
-      const keyClock = this.keyClockDecoder.read();
-      if (keyClock < this.keys.length) {
-        return this.keys[keyClock];
-      } else {
-        const key = this.stringDecoder.read();
-        this.keys.push(key);
-        return key;
-      }
-    }
-  };
-  var DSEncoderV12 = class {
-    constructor() {
-      this.restEncoder = createEncoder2();
-    }
-    toUint8Array() {
-      return toUint8Array2(this.restEncoder);
-    }
-    resetDsCurVal() {
-    }
-    /**
-     * @param {number} clock
-     */
-    writeDsClock(clock) {
-      writeVarUint2(this.restEncoder, clock);
-    }
-    /**
-     * @param {number} len
-     */
-    writeDsLen(len) {
-      writeVarUint2(this.restEncoder, len);
-    }
-  };
-  var UpdateEncoderV12 = class extends DSEncoderV12 {
-    /**
-     * @param {ID} id
-     */
-    writeLeftID(id3) {
-      writeVarUint2(this.restEncoder, id3.client);
-      writeVarUint2(this.restEncoder, id3.clock);
-    }
-    /**
-     * @param {ID} id
-     */
-    writeRightID(id3) {
-      writeVarUint2(this.restEncoder, id3.client);
-      writeVarUint2(this.restEncoder, id3.clock);
-    }
-    /**
-     * Use writeClient and writeClock instead of writeID if possible.
-     * @param {number} client
-     */
-    writeClient(client) {
-      writeVarUint2(this.restEncoder, client);
-    }
-    /**
-     * @param {number} info An unsigned 8-bit integer
-     */
-    writeInfo(info) {
-      writeUint82(this.restEncoder, info);
-    }
-    /**
-     * @param {string} s
-     */
-    writeString(s) {
-      writeVarString2(this.restEncoder, s);
-    }
-    /**
-     * @param {boolean} isYKey
-     */
-    writeParentInfo(isYKey) {
-      writeVarUint2(this.restEncoder, isYKey ? 1 : 0);
-    }
-    /**
-     * @param {number} info An unsigned 8-bit integer
-     */
-    writeTypeRef(info) {
-      writeVarUint2(this.restEncoder, info);
-    }
-    /**
-     * Write len of a struct - well suited for Opt RLE encoder.
-     *
-     * @param {number} len
-     */
-    writeLen(len) {
-      writeVarUint2(this.restEncoder, len);
-    }
-    /**
-     * @param {any} any
-     */
-    writeAny(any3) {
-      writeAny2(this.restEncoder, any3);
-    }
-    /**
-     * @param {Uint8Array} buf
-     */
-    writeBuf(buf) {
-      writeVarUint8Array2(this.restEncoder, buf);
-    }
-    /**
-     * @param {any} embed
-     */
-    writeJSON(embed) {
-      writeVarString2(this.restEncoder, JSON.stringify(embed));
-    }
-    /**
-     * @param {string} key
-     */
-    writeKey(key) {
-      writeVarString2(this.restEncoder, key);
-    }
-  };
-  var DSEncoderV22 = class {
-    constructor() {
-      this.restEncoder = createEncoder2();
-      this.dsCurrVal = 0;
-    }
-    toUint8Array() {
-      return toUint8Array2(this.restEncoder);
-    }
-    resetDsCurVal() {
-      this.dsCurrVal = 0;
-    }
-    /**
-     * @param {number} clock
-     */
-    writeDsClock(clock) {
-      const diff = clock - this.dsCurrVal;
-      this.dsCurrVal = clock;
-      writeVarUint2(this.restEncoder, diff);
-    }
-    /**
-     * @param {number} len
-     */
-    writeDsLen(len) {
-      if (len === 0) {
-        unexpectedCase2();
-      }
-      writeVarUint2(this.restEncoder, len - 1);
-      this.dsCurrVal += len;
-    }
-  };
-  var UpdateEncoderV22 = class extends DSEncoderV22 {
-    constructor() {
-      super();
-      this.keyMap = /* @__PURE__ */ new Map();
-      this.keyClock = 0;
-      this.keyClockEncoder = new IntDiffOptRleEncoder2();
-      this.clientEncoder = new UintOptRleEncoder2();
-      this.leftClockEncoder = new IntDiffOptRleEncoder2();
-      this.rightClockEncoder = new IntDiffOptRleEncoder2();
-      this.infoEncoder = new RleEncoder2(writeUint82);
-      this.stringEncoder = new StringEncoder2();
-      this.parentInfoEncoder = new RleEncoder2(writeUint82);
-      this.typeRefEncoder = new UintOptRleEncoder2();
-      this.lenEncoder = new UintOptRleEncoder2();
-    }
-    toUint8Array() {
-      const encoder = createEncoder2();
-      writeVarUint2(encoder, 0);
-      writeVarUint8Array2(encoder, this.keyClockEncoder.toUint8Array());
-      writeVarUint8Array2(encoder, this.clientEncoder.toUint8Array());
-      writeVarUint8Array2(encoder, this.leftClockEncoder.toUint8Array());
-      writeVarUint8Array2(encoder, this.rightClockEncoder.toUint8Array());
-      writeVarUint8Array2(encoder, toUint8Array2(this.infoEncoder));
-      writeVarUint8Array2(encoder, this.stringEncoder.toUint8Array());
-      writeVarUint8Array2(encoder, toUint8Array2(this.parentInfoEncoder));
-      writeVarUint8Array2(encoder, this.typeRefEncoder.toUint8Array());
-      writeVarUint8Array2(encoder, this.lenEncoder.toUint8Array());
-      writeUint8Array2(encoder, toUint8Array2(this.restEncoder));
-      return toUint8Array2(encoder);
-    }
-    /**
-     * @param {ID} id
-     */
-    writeLeftID(id3) {
-      this.clientEncoder.write(id3.client);
-      this.leftClockEncoder.write(id3.clock);
-    }
-    /**
-     * @param {ID} id
-     */
-    writeRightID(id3) {
-      this.clientEncoder.write(id3.client);
-      this.rightClockEncoder.write(id3.clock);
-    }
-    /**
-     * @param {number} client
-     */
-    writeClient(client) {
-      this.clientEncoder.write(client);
-    }
-    /**
-     * @param {number} info An unsigned 8-bit integer
-     */
-    writeInfo(info) {
-      this.infoEncoder.write(info);
-    }
-    /**
-     * @param {string} s
-     */
-    writeString(s) {
-      this.stringEncoder.write(s);
-    }
-    /**
-     * @param {boolean} isYKey
-     */
-    writeParentInfo(isYKey) {
-      this.parentInfoEncoder.write(isYKey ? 1 : 0);
-    }
-    /**
-     * @param {number} info An unsigned 8-bit integer
-     */
-    writeTypeRef(info) {
-      this.typeRefEncoder.write(info);
-    }
-    /**
-     * Write len of a struct - well suited for Opt RLE encoder.
-     *
-     * @param {number} len
-     */
-    writeLen(len) {
-      this.lenEncoder.write(len);
-    }
-    /**
-     * @param {any} any
-     */
-    writeAny(any3) {
-      writeAny2(this.restEncoder, any3);
-    }
-    /**
-     * @param {Uint8Array} buf
-     */
-    writeBuf(buf) {
-      writeVarUint8Array2(this.restEncoder, buf);
-    }
-    /**
-     * This is mainly here for legacy purposes.
-     *
-     * Initial we incoded objects using JSON. Now we use the much faster lib0/any-encoder. This method mainly exists for legacy purposes for the v1 encoder.
-     *
-     * @param {any} embed
-     */
-    writeJSON(embed) {
-      writeAny2(this.restEncoder, embed);
-    }
-    /**
-     * Property keys are often reused. For example, in y-prosemirror the key `bold` might
-     * occur very often. For a 3d application, the key `position` might occur very often.
-     *
-     * We cache these keys in a Map and refer to them via a unique number.
-     *
-     * @param {string} key
-     */
-    writeKey(key) {
-      const clock = this.keyMap.get(key);
-      if (clock === void 0) {
-        this.keyClockEncoder.write(this.keyClock++);
-        this.stringEncoder.write(key);
-      } else {
-        this.keyClockEncoder.write(clock);
-      }
-    }
-  };
-  var writeStructs2 = (encoder, structs, client, clock) => {
-    clock = max2(clock, structs[0].id.clock);
-    const startNewStructs = findIndexSS2(structs, clock);
-    writeVarUint2(encoder.restEncoder, structs.length - startNewStructs);
-    encoder.writeClient(client);
-    writeVarUint2(encoder.restEncoder, clock);
-    const firstStruct = structs[startNewStructs];
-    firstStruct.write(encoder, clock - firstStruct.id.clock);
-    for (let i = startNewStructs + 1; i < structs.length; i++) {
-      structs[i].write(encoder, 0);
-    }
-  };
-  var writeClientsStructs2 = (encoder, store, _sm) => {
-    const sm = /* @__PURE__ */ new Map();
-    _sm.forEach((clock, client) => {
-      if (getState2(store, client) > clock) {
-        sm.set(client, clock);
-      }
-    });
-    getStateVector2(store).forEach((_clock, client) => {
-      if (!_sm.has(client)) {
-        sm.set(client, 0);
-      }
-    });
-    writeVarUint2(encoder.restEncoder, sm.size);
-    from3(sm.entries()).sort((a, b) => b[0] - a[0]).forEach(([client, clock]) => {
-      writeStructs2(
-        encoder,
-        /** @type {Array<GC|Item>} */
-        store.clients.get(client),
-        client,
-        clock
-      );
-    });
-  };
-  var readClientsStructRefs2 = (decoder, doc3) => {
-    const clientRefs = create10();
-    const numOfStateUpdates = readVarUint2(decoder.restDecoder);
-    for (let i = 0; i < numOfStateUpdates; i++) {
-      const numberOfStructs = readVarUint2(decoder.restDecoder);
-      const refs = new Array(numberOfStructs);
-      const client = decoder.readClient();
-      let clock = readVarUint2(decoder.restDecoder);
-      clientRefs.set(client, { i: 0, refs });
-      for (let i2 = 0; i2 < numberOfStructs; i2++) {
-        const info = decoder.readInfo();
-        switch (BITS52 & info) {
-          case 0: {
-            const len = decoder.readLen();
-            refs[i2] = new GC2(createID2(client, clock), len);
-            clock += len;
-            break;
-          }
-          case 10: {
-            const len = readVarUint2(decoder.restDecoder);
-            refs[i2] = new Skip2(createID2(client, clock), len);
-            clock += len;
-            break;
-          }
-          default: {
-            const cantCopyParentInfo = (info & (BIT72 | BIT82)) === 0;
-            const struct = new Item2(
-              createID2(client, clock),
-              null,
-              // left
-              (info & BIT82) === BIT82 ? decoder.readLeftID() : null,
-              // origin
-              null,
-              // right
-              (info & BIT72) === BIT72 ? decoder.readRightID() : null,
-              // right origin
-              cantCopyParentInfo ? decoder.readParentInfo() ? doc3.get(decoder.readString()) : decoder.readLeftID() : null,
-              // parent
-              cantCopyParentInfo && (info & BIT62) === BIT62 ? decoder.readString() : null,
-              // parentSub
-              readItemContent2(decoder, info)
-              // item content
-            );
-            refs[i2] = struct;
-            clock += struct.length;
-          }
-        }
-      }
-    }
-    return clientRefs;
-  };
-  var integrateStructs2 = (transaction, store, clientsStructRefs) => {
-    const stack = [];
-    let clientsStructRefsIds = from3(clientsStructRefs.keys()).sort((a, b) => a - b);
-    if (clientsStructRefsIds.length === 0) {
-      return null;
-    }
-    const getNextStructTarget = () => {
-      if (clientsStructRefsIds.length === 0) {
-        return null;
-      }
-      let nextStructsTarget = (
-        /** @type {{i:number,refs:Array<GC|Item>}} */
-        clientsStructRefs.get(clientsStructRefsIds[clientsStructRefsIds.length - 1])
-      );
-      while (nextStructsTarget.refs.length === nextStructsTarget.i) {
-        clientsStructRefsIds.pop();
-        if (clientsStructRefsIds.length > 0) {
-          nextStructsTarget = /** @type {{i:number,refs:Array<GC|Item>}} */
-          clientsStructRefs.get(clientsStructRefsIds[clientsStructRefsIds.length - 1]);
-        } else {
-          return null;
-        }
-      }
-      return nextStructsTarget;
-    };
-    let curStructsTarget = getNextStructTarget();
-    if (curStructsTarget === null) {
-      return null;
-    }
-    const restStructs = new StructStore2();
-    const missingSV = /* @__PURE__ */ new Map();
-    const updateMissingSv = (client, clock) => {
-      const mclock = missingSV.get(client);
-      if (mclock == null || mclock > clock) {
-        missingSV.set(client, clock);
-      }
-    };
-    let stackHead = (
-      /** @type {any} */
-      curStructsTarget.refs[
-        /** @type {any} */
-        curStructsTarget.i++
-      ]
-    );
-    const state = /* @__PURE__ */ new Map();
-    const addStackToRestSS = () => {
-      for (const item of stack) {
-        const client = item.id.client;
-        const inapplicableItems = clientsStructRefs.get(client);
-        if (inapplicableItems) {
-          inapplicableItems.i--;
-          restStructs.clients.set(client, inapplicableItems.refs.slice(inapplicableItems.i));
-          clientsStructRefs.delete(client);
-          inapplicableItems.i = 0;
-          inapplicableItems.refs = [];
-        } else {
-          restStructs.clients.set(client, [item]);
-        }
-        clientsStructRefsIds = clientsStructRefsIds.filter((c) => c !== client);
-      }
-      stack.length = 0;
-    };
-    while (true) {
-      if (stackHead.constructor !== Skip2) {
-        const localClock = setIfUndefined3(state, stackHead.id.client, () => getState2(store, stackHead.id.client));
-        const offset = localClock - stackHead.id.clock;
-        if (offset < 0) {
-          stack.push(stackHead);
-          updateMissingSv(stackHead.id.client, stackHead.id.clock - 1);
-          addStackToRestSS();
-        } else {
-          const missing = stackHead.getMissing(transaction, store);
-          if (missing !== null) {
-            stack.push(stackHead);
-            const structRefs = clientsStructRefs.get(
-              /** @type {number} */
-              missing
-            ) || { refs: [], i: 0 };
-            if (structRefs.refs.length === structRefs.i) {
-              updateMissingSv(
-                /** @type {number} */
-                missing,
-                getState2(store, missing)
-              );
-              addStackToRestSS();
-            } else {
-              stackHead = structRefs.refs[structRefs.i++];
-              continue;
-            }
-          } else if (offset === 0 || offset < stackHead.length) {
-            stackHead.integrate(transaction, offset);
-            state.set(stackHead.id.client, stackHead.id.clock + stackHead.length);
-          }
-        }
-      }
-      if (stack.length > 0) {
-        stackHead = /** @type {GC|Item} */
-        stack.pop();
-      } else if (curStructsTarget !== null && curStructsTarget.i < curStructsTarget.refs.length) {
-        stackHead = /** @type {GC|Item} */
-        curStructsTarget.refs[curStructsTarget.i++];
-      } else {
-        curStructsTarget = getNextStructTarget();
-        if (curStructsTarget === null) {
-          break;
-        } else {
-          stackHead = /** @type {GC|Item} */
-          curStructsTarget.refs[curStructsTarget.i++];
-        }
-      }
-    }
-    if (restStructs.clients.size > 0) {
-      const encoder = new UpdateEncoderV22();
-      writeClientsStructs2(encoder, restStructs, /* @__PURE__ */ new Map());
-      writeVarUint2(encoder.restEncoder, 0);
-      return { missing: missingSV, update: encoder.toUint8Array() };
-    }
-    return null;
-  };
-  var writeStructsFromTransaction2 = (encoder, transaction) => writeClientsStructs2(encoder, transaction.doc.store, transaction.beforeState);
-  var readUpdateV22 = (decoder, ydoc, transactionOrigin, structDecoder = new UpdateDecoderV22(decoder)) => transact3(ydoc, (transaction) => {
-    transaction.local = false;
-    let retry = false;
-    const doc3 = transaction.doc;
-    const store = doc3.store;
-    const ss = readClientsStructRefs2(structDecoder, doc3);
-    const restStructs = integrateStructs2(transaction, store, ss);
-    const pending = store.pendingStructs;
-    if (pending) {
-      for (const [client, clock] of pending.missing) {
-        if (clock < getState2(store, client)) {
-          retry = true;
-          break;
-        }
-      }
-      if (restStructs) {
-        for (const [client, clock] of restStructs.missing) {
-          const mclock = pending.missing.get(client);
-          if (mclock == null || mclock > clock) {
-            pending.missing.set(client, clock);
-          }
-        }
-        pending.update = mergeUpdatesV22([pending.update, restStructs.update]);
-      }
-    } else {
-      store.pendingStructs = restStructs;
-    }
-    const dsRest = readAndApplyDeleteSet2(structDecoder, transaction, store);
-    if (store.pendingDs) {
-      const pendingDSUpdate = new UpdateDecoderV22(createDecoder2(store.pendingDs));
-      readVarUint2(pendingDSUpdate.restDecoder);
-      const dsRest2 = readAndApplyDeleteSet2(pendingDSUpdate, transaction, store);
-      if (dsRest && dsRest2) {
-        store.pendingDs = mergeUpdatesV22([dsRest, dsRest2]);
-      } else {
-        store.pendingDs = dsRest || dsRest2;
-      }
-    } else {
-      store.pendingDs = dsRest;
-    }
-    if (retry) {
-      const update = (
-        /** @type {{update: Uint8Array}} */
-        store.pendingStructs.update
-      );
-      store.pendingStructs = null;
-      applyUpdateV22(transaction.doc, update);
-    }
-  }, transactionOrigin, false);
-  var applyUpdateV22 = (ydoc, update, transactionOrigin, YDecoder = UpdateDecoderV22) => {
-    const decoder = createDecoder2(update);
-    readUpdateV22(decoder, ydoc, transactionOrigin, new YDecoder(decoder));
-  };
-  var applyUpdate2 = (ydoc, update, transactionOrigin) => applyUpdateV22(ydoc, update, transactionOrigin, UpdateDecoderV12);
-  var writeStateAsUpdate2 = (encoder, doc3, targetStateVector = /* @__PURE__ */ new Map()) => {
-    writeClientsStructs2(encoder, doc3.store, targetStateVector);
-    writeDeleteSet2(encoder, createDeleteSetFromStructStore2(doc3.store));
-  };
-  var encodeStateAsUpdateV22 = (doc3, encodedTargetStateVector = new Uint8Array([0]), encoder = new UpdateEncoderV22()) => {
-    const targetStateVector = decodeStateVector2(encodedTargetStateVector);
-    writeStateAsUpdate2(encoder, doc3, targetStateVector);
-    const updates = [encoder.toUint8Array()];
-    if (doc3.store.pendingDs) {
-      updates.push(doc3.store.pendingDs);
-    }
-    if (doc3.store.pendingStructs) {
-      updates.push(diffUpdateV22(doc3.store.pendingStructs.update, encodedTargetStateVector));
-    }
-    if (updates.length > 1) {
-      if (encoder.constructor === UpdateEncoderV12) {
-        return mergeUpdates2(updates.map((update, i) => i === 0 ? update : convertUpdateFormatV2ToV12(update)));
-      } else if (encoder.constructor === UpdateEncoderV22) {
-        return mergeUpdatesV22(updates);
-      }
-    }
-    return updates[0];
-  };
-  var encodeStateAsUpdate2 = (doc3, encodedTargetStateVector) => encodeStateAsUpdateV22(doc3, encodedTargetStateVector, new UpdateEncoderV12());
-  var readStateVector2 = (decoder) => {
-    const ss = /* @__PURE__ */ new Map();
-    const ssLength = readVarUint2(decoder.restDecoder);
-    for (let i = 0; i < ssLength; i++) {
-      const client = readVarUint2(decoder.restDecoder);
-      const clock = readVarUint2(decoder.restDecoder);
-      ss.set(client, clock);
-    }
-    return ss;
-  };
-  var decodeStateVector2 = (decodedState) => readStateVector2(new DSDecoderV12(createDecoder2(decodedState)));
-  var writeStateVector2 = (encoder, sv) => {
-    writeVarUint2(encoder.restEncoder, sv.size);
-    from3(sv.entries()).sort((a, b) => b[0] - a[0]).forEach(([client, clock]) => {
-      writeVarUint2(encoder.restEncoder, client);
-      writeVarUint2(encoder.restEncoder, clock);
-    });
-    return encoder;
-  };
-  var writeDocumentStateVector2 = (encoder, doc3) => writeStateVector2(encoder, getStateVector2(doc3.store));
-  var encodeStateVectorV22 = (doc3, encoder = new DSEncoderV22()) => {
-    if (doc3 instanceof Map) {
-      writeStateVector2(encoder, doc3);
-    } else {
-      writeDocumentStateVector2(encoder, doc3);
-    }
-    return encoder.toUint8Array();
-  };
-  var encodeStateVector2 = (doc3) => encodeStateVectorV22(doc3, new DSEncoderV12());
-  var EventHandler2 = class {
-    constructor() {
-      this.l = [];
-    }
-  };
-  var createEventHandler2 = () => new EventHandler2();
-  var addEventHandlerListener2 = (eventHandler, f) => eventHandler.l.push(f);
-  var removeEventHandlerListener2 = (eventHandler, f) => {
-    const l = eventHandler.l;
-    const len = l.length;
-    eventHandler.l = l.filter((g) => f !== g);
-    if (len === eventHandler.l.length) {
-      console.error("[yjs] Tried to remove event handler that doesn't exist.");
-    }
-  };
-  var callEventHandlerListeners2 = (eventHandler, arg0, arg1) => callAll2(eventHandler.l, [arg0, arg1]);
-  var ID2 = class {
-    /**
-     * @param {number} client client id
-     * @param {number} clock unique per client id, continuous number
-     */
-    constructor(client, clock) {
-      this.client = client;
-      this.clock = clock;
-    }
-  };
-  var compareIDs2 = (a, b) => a === b || a !== null && b !== null && a.client === b.client && a.clock === b.clock;
-  var createID2 = (client, clock) => new ID2(client, clock);
-  var findRootTypeKey2 = (type) => {
-    for (const [key, value] of type.doc.share.entries()) {
-      if (value === type) {
-        return key;
-      }
-    }
-    throw unexpectedCase2();
-  };
-  var Snapshot2 = class {
-    /**
-     * @param {DeleteSet} ds
-     * @param {Map<number,number>} sv state map
-     */
-    constructor(ds, sv) {
-      this.ds = ds;
-      this.sv = sv;
-    }
-  };
-  var createSnapshot2 = (ds, sm) => new Snapshot2(ds, sm);
-  var emptySnapshot2 = createSnapshot2(createDeleteSet2(), /* @__PURE__ */ new Map());
-  var isVisible2 = (item, snapshot2) => snapshot2 === void 0 ? !item.deleted : snapshot2.sv.has(item.id.client) && (snapshot2.sv.get(item.id.client) || 0) > item.id.clock && !isDeleted2(snapshot2.ds, item.id);
-  var splitSnapshotAffectedStructs2 = (transaction, snapshot2) => {
-    const meta = setIfUndefined3(transaction.meta, splitSnapshotAffectedStructs2, create11);
-    const store = transaction.doc.store;
-    if (!meta.has(snapshot2)) {
-      snapshot2.sv.forEach((clock, client) => {
-        if (clock < getState2(store, client)) {
-          getItemCleanStart2(transaction, createID2(client, clock));
-        }
-      });
-      iterateDeletedStructs2(transaction, snapshot2.ds, (_item) => {
-      });
-      meta.add(snapshot2);
-    }
-  };
-  var StructStore2 = class {
-    constructor() {
-      this.clients = /* @__PURE__ */ new Map();
-      this.pendingStructs = null;
-      this.pendingDs = null;
-    }
-  };
-  var getStateVector2 = (store) => {
-    const sm = /* @__PURE__ */ new Map();
-    store.clients.forEach((structs, client) => {
-      const struct = structs[structs.length - 1];
-      sm.set(client, struct.id.clock + struct.length);
-    });
-    return sm;
-  };
-  var getState2 = (store, client) => {
-    const structs = store.clients.get(client);
-    if (structs === void 0) {
-      return 0;
-    }
-    const lastStruct = structs[structs.length - 1];
-    return lastStruct.id.clock + lastStruct.length;
-  };
-  var addStruct2 = (store, struct) => {
-    let structs = store.clients.get(struct.id.client);
-    if (structs === void 0) {
-      structs = [];
-      store.clients.set(struct.id.client, structs);
-    } else {
-      const lastStruct = structs[structs.length - 1];
-      if (lastStruct.id.clock + lastStruct.length !== struct.id.clock) {
-        throw unexpectedCase2();
-      }
-    }
-    structs.push(struct);
-  };
-  var findIndexSS2 = (structs, clock) => {
-    let left = 0;
-    let right = structs.length - 1;
-    let mid = structs[right];
-    let midclock = mid.id.clock;
-    if (midclock === clock) {
-      return right;
-    }
-    let midindex = floor2(clock / (midclock + mid.length - 1) * right);
-    while (left <= right) {
-      mid = structs[midindex];
-      midclock = mid.id.clock;
-      if (midclock <= clock) {
-        if (clock < midclock + mid.length) {
-          return midindex;
-        }
-        left = midindex + 1;
-      } else {
-        right = midindex - 1;
-      }
-      midindex = floor2((left + right) / 2);
-    }
-    throw unexpectedCase2();
-  };
-  var find2 = (store, id3) => {
-    const structs = store.clients.get(id3.client);
-    return structs[findIndexSS2(structs, id3.clock)];
-  };
-  var getItem2 = (
-    /** @type {function(StructStore,ID):Item} */
-    find2
-  );
-  var findIndexCleanStart2 = (transaction, structs, clock) => {
-    const index = findIndexSS2(structs, clock);
-    const struct = structs[index];
-    if (struct.id.clock < clock && struct instanceof Item2) {
-      structs.splice(index + 1, 0, splitItem2(transaction, struct, clock - struct.id.clock));
-      return index + 1;
-    }
-    return index;
-  };
-  var getItemCleanStart2 = (transaction, id3) => {
-    const structs = (
-      /** @type {Array<Item>} */
-      transaction.doc.store.clients.get(id3.client)
-    );
-    return structs[findIndexCleanStart2(transaction, structs, id3.clock)];
-  };
-  var getItemCleanEnd2 = (transaction, store, id3) => {
-    const structs = store.clients.get(id3.client);
-    const index = findIndexSS2(structs, id3.clock);
-    const struct = structs[index];
-    if (id3.clock !== struct.id.clock + struct.length - 1 && struct.constructor !== GC2) {
-      structs.splice(index + 1, 0, splitItem2(transaction, struct, id3.clock - struct.id.clock + 1));
-    }
-    return struct;
-  };
-  var replaceStruct2 = (store, struct, newStruct) => {
-    const structs = (
-      /** @type {Array<GC|Item>} */
-      store.clients.get(struct.id.client)
-    );
-    structs[findIndexSS2(structs, struct.id.clock)] = newStruct;
-  };
-  var iterateStructs2 = (transaction, structs, clockStart, len, f) => {
-    if (len === 0) {
-      return;
-    }
-    const clockEnd = clockStart + len;
-    let index = findIndexCleanStart2(transaction, structs, clockStart);
-    let struct;
-    do {
-      struct = structs[index++];
-      if (clockEnd < struct.id.clock + struct.length) {
-        findIndexCleanStart2(transaction, structs, clockEnd);
-      }
-      f(struct);
-    } while (index < structs.length && structs[index].id.clock < clockEnd);
-  };
-  var Transaction2 = class {
-    /**
-     * @param {Doc} doc
-     * @param {any} origin
-     * @param {boolean} local
-     */
-    constructor(doc3, origin, local) {
-      this.doc = doc3;
-      this.deleteSet = new DeleteSet2();
-      this.beforeState = getStateVector2(doc3.store);
-      this.afterState = /* @__PURE__ */ new Map();
-      this.changed = /* @__PURE__ */ new Map();
-      this.changedParentTypes = /* @__PURE__ */ new Map();
-      this._mergeStructs = [];
-      this.origin = origin;
-      this.meta = /* @__PURE__ */ new Map();
-      this.local = local;
-      this.subdocsAdded = /* @__PURE__ */ new Set();
-      this.subdocsRemoved = /* @__PURE__ */ new Set();
-      this.subdocsLoaded = /* @__PURE__ */ new Set();
-      this._needFormattingCleanup = false;
-    }
-  };
-  var writeUpdateMessageFromTransaction2 = (encoder, transaction) => {
-    if (transaction.deleteSet.clients.size === 0 && !any2(transaction.afterState, (clock, client) => transaction.beforeState.get(client) !== clock)) {
-      return false;
-    }
-    sortAndMergeDeleteSet2(transaction.deleteSet);
-    writeStructsFromTransaction2(encoder, transaction);
-    writeDeleteSet2(encoder, transaction.deleteSet);
-    return true;
-  };
-  var addChangedTypeToTransaction2 = (transaction, type, parentSub) => {
-    const item = type._item;
-    if (item === null || item.id.clock < (transaction.beforeState.get(item.id.client) || 0) && !item.deleted) {
-      setIfUndefined3(transaction.changed, type, create11).add(parentSub);
-    }
-  };
-  var tryToMergeWithLefts2 = (structs, pos) => {
-    let right = structs[pos];
-    let left = structs[pos - 1];
-    let i = pos;
-    for (; i > 0; right = left, left = structs[--i - 1]) {
-      if (left.deleted === right.deleted && left.constructor === right.constructor) {
-        if (left.mergeWith(right)) {
-          if (right instanceof Item2 && right.parentSub !== null && /** @type {AbstractType<any>} */
-          right.parent._map.get(right.parentSub) === right) {
-            right.parent._map.set(
-              right.parentSub,
-              /** @type {Item} */
-              left
-            );
-          }
-          continue;
-        }
-      }
-      break;
-    }
-    const merged = pos - i;
-    if (merged) {
-      structs.splice(pos + 1 - merged, merged);
-    }
-    return merged;
-  };
-  var tryGcDeleteSet2 = (ds, store, gcFilter) => {
-    for (const [client, deleteItems] of ds.clients.entries()) {
-      const structs = (
-        /** @type {Array<GC|Item>} */
-        store.clients.get(client)
-      );
-      for (let di = deleteItems.length - 1; di >= 0; di--) {
-        const deleteItem = deleteItems[di];
-        const endDeleteItemClock = deleteItem.clock + deleteItem.len;
-        for (let si = findIndexSS2(structs, deleteItem.clock), struct = structs[si]; si < structs.length && struct.id.clock < endDeleteItemClock; struct = structs[++si]) {
-          const struct2 = structs[si];
-          if (deleteItem.clock + deleteItem.len <= struct2.id.clock) {
-            break;
-          }
-          if (struct2 instanceof Item2 && struct2.deleted && !struct2.keep && gcFilter(struct2)) {
-            struct2.gc(store, false);
-          }
-        }
-      }
-    }
-  };
-  var tryMergeDeleteSet2 = (ds, store) => {
-    ds.clients.forEach((deleteItems, client) => {
-      const structs = (
-        /** @type {Array<GC|Item>} */
-        store.clients.get(client)
-      );
-      for (let di = deleteItems.length - 1; di >= 0; di--) {
-        const deleteItem = deleteItems[di];
-        const mostRightIndexToCheck = min2(structs.length - 1, 1 + findIndexSS2(structs, deleteItem.clock + deleteItem.len - 1));
-        for (let si = mostRightIndexToCheck, struct = structs[si]; si > 0 && struct.id.clock >= deleteItem.clock; struct = structs[si]) {
-          si -= 1 + tryToMergeWithLefts2(structs, si);
-        }
-      }
-    });
-  };
-  var cleanupTransactions2 = (transactionCleanups, i) => {
-    if (i < transactionCleanups.length) {
-      const transaction = transactionCleanups[i];
-      const doc3 = transaction.doc;
-      const store = doc3.store;
-      const ds = transaction.deleteSet;
-      const mergeStructs = transaction._mergeStructs;
-      try {
-        sortAndMergeDeleteSet2(ds);
-        transaction.afterState = getStateVector2(transaction.doc.store);
-        doc3.emit("beforeObserverCalls", [transaction, doc3]);
-        const fs = [];
-        transaction.changed.forEach(
-          (subs, itemtype) => fs.push(() => {
-            if (itemtype._item === null || !itemtype._item.deleted) {
-              itemtype._callObserver(transaction, subs);
-            }
-          })
-        );
-        fs.push(() => {
-          transaction.changedParentTypes.forEach((events, type) => {
-            if (type._dEH.l.length > 0 && (type._item === null || !type._item.deleted)) {
-              fs.push(() => {
-                events = events.filter(
-                  (event) => event.target._item === null || !event.target._item.deleted
-                );
-                events.forEach((event) => {
-                  event.currentTarget = type;
-                  event._path = null;
-                });
-                events.sort((event1, event2) => event1.path.length - event2.path.length);
-                callEventHandlerListeners2(type._dEH, events, transaction);
-              });
-            }
-          });
-          fs.push(() => doc3.emit("afterTransaction", [transaction, doc3]));
-          fs.push(() => {
-            if (transaction._needFormattingCleanup) {
-              cleanupYTextAfterTransaction2(transaction);
-            }
-          });
-        });
-        callAll2(fs, []);
-      } finally {
-        if (doc3.gc) {
-          tryGcDeleteSet2(ds, store, doc3.gcFilter);
-        }
-        tryMergeDeleteSet2(ds, store);
-        transaction.afterState.forEach((clock, client) => {
-          const beforeClock = transaction.beforeState.get(client) || 0;
-          if (beforeClock !== clock) {
-            const structs = (
-              /** @type {Array<GC|Item>} */
-              store.clients.get(client)
-            );
-            const firstChangePos = max2(findIndexSS2(structs, beforeClock), 1);
-            for (let i2 = structs.length - 1; i2 >= firstChangePos; ) {
-              i2 -= 1 + tryToMergeWithLefts2(structs, i2);
-            }
-          }
-        });
-        for (let i2 = mergeStructs.length - 1; i2 >= 0; i2--) {
-          const { client, clock } = mergeStructs[i2].id;
-          const structs = (
-            /** @type {Array<GC|Item>} */
-            store.clients.get(client)
-          );
-          const replacedStructPos = findIndexSS2(structs, clock);
-          if (replacedStructPos + 1 < structs.length) {
-            if (tryToMergeWithLefts2(structs, replacedStructPos + 1) > 1) {
-              continue;
-            }
-          }
-          if (replacedStructPos > 0) {
-            tryToMergeWithLefts2(structs, replacedStructPos);
-          }
-        }
-        if (!transaction.local && transaction.afterState.get(doc3.clientID) !== transaction.beforeState.get(doc3.clientID)) {
-          print2(ORANGE2, BOLD2, "[yjs] ", UNBOLD2, RED2, "Changed the client-id because another client seems to be using it.");
-          doc3.clientID = generateNewClientId2();
-        }
-        doc3.emit("afterTransactionCleanup", [transaction, doc3]);
-        if (doc3._observers.has("update")) {
-          const encoder = new UpdateEncoderV12();
-          const hasContent4 = writeUpdateMessageFromTransaction2(encoder, transaction);
-          if (hasContent4) {
-            doc3.emit("update", [encoder.toUint8Array(), transaction.origin, doc3, transaction]);
-          }
-        }
-        if (doc3._observers.has("updateV2")) {
-          const encoder = new UpdateEncoderV22();
-          const hasContent4 = writeUpdateMessageFromTransaction2(encoder, transaction);
-          if (hasContent4) {
-            doc3.emit("updateV2", [encoder.toUint8Array(), transaction.origin, doc3, transaction]);
-          }
-        }
-        const { subdocsAdded, subdocsLoaded, subdocsRemoved } = transaction;
-        if (subdocsAdded.size > 0 || subdocsRemoved.size > 0 || subdocsLoaded.size > 0) {
-          subdocsAdded.forEach((subdoc) => {
-            subdoc.clientID = doc3.clientID;
-            if (subdoc.collectionid == null) {
-              subdoc.collectionid = doc3.collectionid;
-            }
-            doc3.subdocs.add(subdoc);
-          });
-          subdocsRemoved.forEach((subdoc) => doc3.subdocs.delete(subdoc));
-          doc3.emit("subdocs", [{ loaded: subdocsLoaded, added: subdocsAdded, removed: subdocsRemoved }, doc3, transaction]);
-          subdocsRemoved.forEach((subdoc) => subdoc.destroy());
-        }
-        if (transactionCleanups.length <= i + 1) {
-          doc3._transactionCleanups = [];
-          doc3.emit("afterAllTransactions", [doc3, transactionCleanups]);
-        } else {
-          cleanupTransactions2(transactionCleanups, i + 1);
-        }
-      }
-    }
-  };
-  var transact3 = (doc3, f, origin = null, local = true) => {
-    const transactionCleanups = doc3._transactionCleanups;
-    let initialCall = false;
-    let result = null;
-    if (doc3._transaction === null) {
-      initialCall = true;
-      doc3._transaction = new Transaction2(doc3, origin, local);
-      transactionCleanups.push(doc3._transaction);
-      if (transactionCleanups.length === 1) {
-        doc3.emit("beforeAllTransactions", [doc3]);
-      }
-      doc3.emit("beforeTransaction", [doc3._transaction, doc3]);
-    }
-    try {
-      result = f(doc3._transaction);
-    } finally {
-      if (initialCall) {
-        const finishCleanup = doc3._transaction === transactionCleanups[0];
-        doc3._transaction = null;
-        if (finishCleanup) {
-          cleanupTransactions2(transactionCleanups, 0);
-        }
-      }
-    }
-    return result;
-  };
-  function* lazyStructReaderGenerator2(decoder) {
-    const numOfStateUpdates = readVarUint2(decoder.restDecoder);
-    for (let i = 0; i < numOfStateUpdates; i++) {
-      const numberOfStructs = readVarUint2(decoder.restDecoder);
-      const client = decoder.readClient();
-      let clock = readVarUint2(decoder.restDecoder);
-      for (let i2 = 0; i2 < numberOfStructs; i2++) {
-        const info = decoder.readInfo();
-        if (info === 10) {
-          const len = readVarUint2(decoder.restDecoder);
-          yield new Skip2(createID2(client, clock), len);
-          clock += len;
-        } else if ((BITS52 & info) !== 0) {
-          const cantCopyParentInfo = (info & (BIT72 | BIT82)) === 0;
-          const struct = new Item2(
-            createID2(client, clock),
-            null,
-            // left
-            (info & BIT82) === BIT82 ? decoder.readLeftID() : null,
-            // origin
-            null,
-            // right
-            (info & BIT72) === BIT72 ? decoder.readRightID() : null,
-            // right origin
-            // @ts-ignore Force writing a string here.
-            cantCopyParentInfo ? decoder.readParentInfo() ? decoder.readString() : decoder.readLeftID() : null,
-            // parent
-            cantCopyParentInfo && (info & BIT62) === BIT62 ? decoder.readString() : null,
-            // parentSub
-            readItemContent2(decoder, info)
-            // item content
-          );
-          yield struct;
-          clock += struct.length;
-        } else {
-          const len = decoder.readLen();
-          yield new GC2(createID2(client, clock), len);
-          clock += len;
-        }
-      }
-    }
-  }
-  var LazyStructReader2 = class {
-    /**
-     * @param {UpdateDecoderV1 | UpdateDecoderV2} decoder
-     * @param {boolean} filterSkips
-     */
-    constructor(decoder, filterSkips) {
-      this.gen = lazyStructReaderGenerator2(decoder);
-      this.curr = null;
-      this.done = false;
-      this.filterSkips = filterSkips;
-      this.next();
-    }
-    /**
-     * @return {Item | GC | Skip |null}
-     */
-    next() {
-      do {
-        this.curr = this.gen.next().value || null;
-      } while (this.filterSkips && this.curr !== null && this.curr.constructor === Skip2);
-      return this.curr;
-    }
-  };
-  var LazyStructWriter2 = class {
-    /**
-     * @param {UpdateEncoderV1 | UpdateEncoderV2} encoder
-     */
-    constructor(encoder) {
-      this.currClient = 0;
-      this.startClock = 0;
-      this.written = 0;
-      this.encoder = encoder;
-      this.clientStructs = [];
-    }
-  };
-  var mergeUpdates2 = (updates) => mergeUpdatesV22(updates, UpdateDecoderV12, UpdateEncoderV12);
-  var sliceStruct2 = (left, diff) => {
-    if (left.constructor === GC2) {
-      const { client, clock } = left.id;
-      return new GC2(createID2(client, clock + diff), left.length - diff);
-    } else if (left.constructor === Skip2) {
-      const { client, clock } = left.id;
-      return new Skip2(createID2(client, clock + diff), left.length - diff);
-    } else {
-      const leftItem = (
-        /** @type {Item} */
-        left
-      );
-      const { client, clock } = leftItem.id;
-      return new Item2(
-        createID2(client, clock + diff),
-        null,
-        createID2(client, clock + diff - 1),
-        null,
-        leftItem.rightOrigin,
-        leftItem.parent,
-        leftItem.parentSub,
-        leftItem.content.splice(diff)
-      );
-    }
-  };
-  var mergeUpdatesV22 = (updates, YDecoder = UpdateDecoderV22, YEncoder = UpdateEncoderV22) => {
-    if (updates.length === 1) {
-      return updates[0];
-    }
-    const updateDecoders = updates.map((update) => new YDecoder(createDecoder2(update)));
-    let lazyStructDecoders = updateDecoders.map((decoder) => new LazyStructReader2(decoder, true));
-    let currWrite = null;
-    const updateEncoder = new YEncoder();
-    const lazyStructEncoder = new LazyStructWriter2(updateEncoder);
-    while (true) {
-      lazyStructDecoders = lazyStructDecoders.filter((dec) => dec.curr !== null);
-      lazyStructDecoders.sort(
-        /** @type {function(any,any):number} */
-        (dec1, dec2) => {
-          if (dec1.curr.id.client === dec2.curr.id.client) {
-            const clockDiff = dec1.curr.id.clock - dec2.curr.id.clock;
-            if (clockDiff === 0) {
-              return dec1.curr.constructor === dec2.curr.constructor ? 0 : dec1.curr.constructor === Skip2 ? 1 : -1;
-            } else {
-              return clockDiff;
-            }
-          } else {
-            return dec2.curr.id.client - dec1.curr.id.client;
-          }
-        }
-      );
-      if (lazyStructDecoders.length === 0) {
-        break;
-      }
-      const currDecoder = lazyStructDecoders[0];
-      const firstClient = (
-        /** @type {Item | GC} */
-        currDecoder.curr.id.client
-      );
-      if (currWrite !== null) {
-        let curr = (
-          /** @type {Item | GC | null} */
-          currDecoder.curr
-        );
-        let iterated = false;
-        while (curr !== null && curr.id.clock + curr.length <= currWrite.struct.id.clock + currWrite.struct.length && curr.id.client >= currWrite.struct.id.client) {
-          curr = currDecoder.next();
-          iterated = true;
-        }
-        if (curr === null || // current decoder is empty
-        curr.id.client !== firstClient || // check whether there is another decoder that has has updates from `firstClient`
-        iterated && curr.id.clock > currWrite.struct.id.clock + currWrite.struct.length) {
-          continue;
-        }
-        if (firstClient !== currWrite.struct.id.client) {
-          writeStructToLazyStructWriter2(lazyStructEncoder, currWrite.struct, currWrite.offset);
-          currWrite = { struct: curr, offset: 0 };
-          currDecoder.next();
-        } else {
-          if (currWrite.struct.id.clock + currWrite.struct.length < curr.id.clock) {
-            if (currWrite.struct.constructor === Skip2) {
-              currWrite.struct.length = curr.id.clock + curr.length - currWrite.struct.id.clock;
-            } else {
-              writeStructToLazyStructWriter2(lazyStructEncoder, currWrite.struct, currWrite.offset);
-              const diff = curr.id.clock - currWrite.struct.id.clock - currWrite.struct.length;
-              const struct = new Skip2(createID2(firstClient, currWrite.struct.id.clock + currWrite.struct.length), diff);
-              currWrite = { struct, offset: 0 };
-            }
-          } else {
-            const diff = currWrite.struct.id.clock + currWrite.struct.length - curr.id.clock;
-            if (diff > 0) {
-              if (currWrite.struct.constructor === Skip2) {
-                currWrite.struct.length -= diff;
-              } else {
-                curr = sliceStruct2(curr, diff);
-              }
-            }
-            if (!currWrite.struct.mergeWith(
-              /** @type {any} */
-              curr
-            )) {
-              writeStructToLazyStructWriter2(lazyStructEncoder, currWrite.struct, currWrite.offset);
-              currWrite = { struct: curr, offset: 0 };
-              currDecoder.next();
-            }
-          }
-        }
-      } else {
-        currWrite = { struct: (
-          /** @type {Item | GC} */
-          currDecoder.curr
-        ), offset: 0 };
-        currDecoder.next();
-      }
-      for (let next = currDecoder.curr; next !== null && next.id.client === firstClient && next.id.clock === currWrite.struct.id.clock + currWrite.struct.length && next.constructor !== Skip2; next = currDecoder.next()) {
-        writeStructToLazyStructWriter2(lazyStructEncoder, currWrite.struct, currWrite.offset);
-        currWrite = { struct: next, offset: 0 };
-      }
-    }
-    if (currWrite !== null) {
-      writeStructToLazyStructWriter2(lazyStructEncoder, currWrite.struct, currWrite.offset);
-      currWrite = null;
-    }
-    finishLazyStructWriting2(lazyStructEncoder);
-    const dss = updateDecoders.map((decoder) => readDeleteSet2(decoder));
-    const ds = mergeDeleteSets2(dss);
-    writeDeleteSet2(updateEncoder, ds);
-    return updateEncoder.toUint8Array();
-  };
-  var diffUpdateV22 = (update, sv, YDecoder = UpdateDecoderV22, YEncoder = UpdateEncoderV22) => {
-    const state = decodeStateVector2(sv);
-    const encoder = new YEncoder();
-    const lazyStructWriter = new LazyStructWriter2(encoder);
-    const decoder = new YDecoder(createDecoder2(update));
-    const reader = new LazyStructReader2(decoder, false);
-    while (reader.curr) {
-      const curr = reader.curr;
-      const currClient = curr.id.client;
-      const svClock = state.get(currClient) || 0;
-      if (reader.curr.constructor === Skip2) {
-        reader.next();
-        continue;
-      }
-      if (curr.id.clock + curr.length > svClock) {
-        writeStructToLazyStructWriter2(lazyStructWriter, curr, max2(svClock - curr.id.clock, 0));
-        reader.next();
-        while (reader.curr && reader.curr.id.client === currClient) {
-          writeStructToLazyStructWriter2(lazyStructWriter, reader.curr, 0);
-          reader.next();
-        }
-      } else {
-        while (reader.curr && reader.curr.id.client === currClient && reader.curr.id.clock + reader.curr.length <= svClock) {
-          reader.next();
-        }
-      }
-    }
-    finishLazyStructWriting2(lazyStructWriter);
-    const ds = readDeleteSet2(decoder);
-    writeDeleteSet2(encoder, ds);
-    return encoder.toUint8Array();
-  };
-  var flushLazyStructWriter2 = (lazyWriter) => {
-    if (lazyWriter.written > 0) {
-      lazyWriter.clientStructs.push({ written: lazyWriter.written, restEncoder: toUint8Array2(lazyWriter.encoder.restEncoder) });
-      lazyWriter.encoder.restEncoder = createEncoder2();
-      lazyWriter.written = 0;
-    }
-  };
-  var writeStructToLazyStructWriter2 = (lazyWriter, struct, offset) => {
-    if (lazyWriter.written > 0 && lazyWriter.currClient !== struct.id.client) {
-      flushLazyStructWriter2(lazyWriter);
-    }
-    if (lazyWriter.written === 0) {
-      lazyWriter.currClient = struct.id.client;
-      lazyWriter.encoder.writeClient(struct.id.client);
-      writeVarUint2(lazyWriter.encoder.restEncoder, struct.id.clock + offset);
-    }
-    struct.write(lazyWriter.encoder, offset);
-    lazyWriter.written++;
-  };
-  var finishLazyStructWriting2 = (lazyWriter) => {
-    flushLazyStructWriter2(lazyWriter);
-    const restEncoder = lazyWriter.encoder.restEncoder;
-    writeVarUint2(restEncoder, lazyWriter.clientStructs.length);
-    for (let i = 0; i < lazyWriter.clientStructs.length; i++) {
-      const partStructs = lazyWriter.clientStructs[i];
-      writeVarUint2(restEncoder, partStructs.written);
-      writeUint8Array2(restEncoder, partStructs.restEncoder);
-    }
-  };
-  var convertUpdateFormat2 = (update, blockTransformer, YDecoder, YEncoder) => {
-    const updateDecoder = new YDecoder(createDecoder2(update));
-    const lazyDecoder = new LazyStructReader2(updateDecoder, false);
-    const updateEncoder = new YEncoder();
-    const lazyWriter = new LazyStructWriter2(updateEncoder);
-    for (let curr = lazyDecoder.curr; curr !== null; curr = lazyDecoder.next()) {
-      writeStructToLazyStructWriter2(lazyWriter, blockTransformer(curr), 0);
-    }
-    finishLazyStructWriting2(lazyWriter);
-    const ds = readDeleteSet2(updateDecoder);
-    writeDeleteSet2(updateEncoder, ds);
-    return updateEncoder.toUint8Array();
-  };
-  var convertUpdateFormatV2ToV12 = (update) => convertUpdateFormat2(update, id2, UpdateDecoderV22, UpdateEncoderV12);
-  var errorComputeChanges2 = "You must not compute changes after the event-handler fired.";
-  var YEvent2 = class {
-    /**
-     * @param {T} target The changed type.
-     * @param {Transaction} transaction
-     */
-    constructor(target, transaction) {
-      this.target = target;
-      this.currentTarget = target;
-      this.transaction = transaction;
-      this._changes = null;
-      this._keys = null;
-      this._delta = null;
-      this._path = null;
-    }
-    /**
-     * Computes the path from `y` to the changed type.
-     *
-     * @todo v14 should standardize on path: Array<{parent, index}> because that is easier to work with.
-     *
-     * The following property holds:
-     * @example
-     *   let type = y
-     *   event.path.forEach(dir => {
-     *     type = type.get(dir)
-     *   })
-     *   type === event.target // => true
-     */
-    get path() {
-      return this._path || (this._path = getPathTo2(this.currentTarget, this.target));
-    }
-    /**
-     * Check if a struct is deleted by this event.
-     *
-     * In contrast to change.deleted, this method also returns true if the struct was added and then deleted.
-     *
-     * @param {AbstractStruct} struct
-     * @return {boolean}
-     */
-    deletes(struct) {
-      return isDeleted2(this.transaction.deleteSet, struct.id);
-    }
-    /**
-     * @type {Map<string, { action: 'add' | 'update' | 'delete', oldValue: any }>}
-     */
-    get keys() {
-      if (this._keys === null) {
-        if (this.transaction.doc._transactionCleanups.length === 0) {
-          throw create12(errorComputeChanges2);
-        }
-        const keys3 = /* @__PURE__ */ new Map();
-        const target = this.target;
-        const changed = (
-          /** @type Set<string|null> */
-          this.transaction.changed.get(target)
-        );
-        changed.forEach((key) => {
-          if (key !== null) {
-            const item = (
-              /** @type {Item} */
-              target._map.get(key)
-            );
-            let action;
-            let oldValue;
-            if (this.adds(item)) {
-              let prev = item.left;
-              while (prev !== null && this.adds(prev)) {
-                prev = prev.left;
-              }
-              if (this.deletes(item)) {
-                if (prev !== null && this.deletes(prev)) {
-                  action = "delete";
-                  oldValue = last2(prev.content.getContent());
-                } else {
-                  return;
-                }
-              } else {
-                if (prev !== null && this.deletes(prev)) {
-                  action = "update";
-                  oldValue = last2(prev.content.getContent());
-                } else {
-                  action = "add";
-                  oldValue = void 0;
-                }
-              }
-            } else {
-              if (this.deletes(item)) {
-                action = "delete";
-                oldValue = last2(
-                  /** @type {Item} */
-                  item.content.getContent()
-                );
-              } else {
-                return;
-              }
-            }
-            keys3.set(key, { action, oldValue });
-          }
-        });
-        this._keys = keys3;
-      }
-      return this._keys;
-    }
-    /**
-     * This is a computed property. Note that this can only be safely computed during the
-     * event call. Computing this property after other changes happened might result in
-     * unexpected behavior (incorrect computation of deltas). A safe way to collect changes
-     * is to store the `changes` or the `delta` object. Avoid storing the `transaction` object.
-     *
-     * @type {Array<{insert?: string | Array<any> | object | AbstractType<any>, retain?: number, delete?: number, attributes?: Object<string, any>}>}
-     */
-    get delta() {
-      return this.changes.delta;
-    }
-    /**
-     * Check if a struct is added by this event.
-     *
-     * In contrast to change.deleted, this method also returns true if the struct was added and then deleted.
-     *
-     * @param {AbstractStruct} struct
-     * @return {boolean}
-     */
-    adds(struct) {
-      return struct.id.clock >= (this.transaction.beforeState.get(struct.id.client) || 0);
-    }
-    /**
-     * This is a computed property. Note that this can only be safely computed during the
-     * event call. Computing this property after other changes happened might result in
-     * unexpected behavior (incorrect computation of deltas). A safe way to collect changes
-     * is to store the `changes` or the `delta` object. Avoid storing the `transaction` object.
-     *
-     * @type {{added:Set<Item>,deleted:Set<Item>,keys:Map<string,{action:'add'|'update'|'delete',oldValue:any}>,delta:Array<{insert?:Array<any>|string, delete?:number, retain?:number}>}}
-     */
-    get changes() {
-      let changes = this._changes;
-      if (changes === null) {
-        if (this.transaction.doc._transactionCleanups.length === 0) {
-          throw create12(errorComputeChanges2);
-        }
-        const target = this.target;
-        const added = create11();
-        const deleted = create11();
-        const delta = [];
-        changes = {
-          added,
-          deleted,
-          delta,
-          keys: this.keys
-        };
-        const changed = (
-          /** @type Set<string|null> */
-          this.transaction.changed.get(target)
-        );
-        if (changed.has(null)) {
-          let lastOp = null;
-          const packOp = () => {
-            if (lastOp) {
-              delta.push(lastOp);
-            }
-          };
-          for (let item = target._start; item !== null; item = item.right) {
-            if (item.deleted) {
-              if (this.deletes(item) && !this.adds(item)) {
-                if (lastOp === null || lastOp.delete === void 0) {
-                  packOp();
-                  lastOp = { delete: 0 };
-                }
-                lastOp.delete += item.length;
-                deleted.add(item);
-              }
-            } else {
-              if (this.adds(item)) {
-                if (lastOp === null || lastOp.insert === void 0) {
-                  packOp();
-                  lastOp = { insert: [] };
-                }
-                lastOp.insert = lastOp.insert.concat(item.content.getContent());
-                added.add(item);
-              } else {
-                if (lastOp === null || lastOp.retain === void 0) {
-                  packOp();
-                  lastOp = { retain: 0 };
-                }
-                lastOp.retain += item.length;
-              }
-            }
-          }
-          if (lastOp !== null && lastOp.retain === void 0) {
-            packOp();
-          }
-        }
-        this._changes = changes;
-      }
-      return (
-        /** @type {any} */
-        changes
-      );
-    }
-  };
-  var getPathTo2 = (parent, child) => {
-    const path = [];
-    while (child._item !== null && child !== parent) {
-      if (child._item.parentSub !== null) {
-        path.unshift(child._item.parentSub);
-      } else {
-        let i = 0;
-        let c = (
-          /** @type {AbstractType<any>} */
-          child._item.parent._start
-        );
-        while (c !== child._item && c !== null) {
-          if (!c.deleted && c.countable) {
-            i += c.length;
-          }
-          c = c.right;
-        }
-        path.unshift(i);
-      }
-      child = /** @type {AbstractType<any>} */
-      child._item.parent;
-    }
-    return path;
-  };
-  var warnPrematureAccess2 = () => {
-    warn2("Invalid access: Add Yjs type to a document before reading data.");
-  };
-  var maxSearchMarker2 = 80;
-  var globalSearchMarkerTimestamp2 = 0;
-  var ArraySearchMarker2 = class {
-    /**
-     * @param {Item} p
-     * @param {number} index
-     */
-    constructor(p, index) {
-      p.marker = true;
-      this.p = p;
-      this.index = index;
-      this.timestamp = globalSearchMarkerTimestamp2++;
-    }
-  };
-  var refreshMarkerTimestamp2 = (marker) => {
-    marker.timestamp = globalSearchMarkerTimestamp2++;
-  };
-  var overwriteMarker2 = (marker, p, index) => {
-    marker.p.marker = false;
-    marker.p = p;
-    p.marker = true;
-    marker.index = index;
-    marker.timestamp = globalSearchMarkerTimestamp2++;
-  };
-  var markPosition2 = (searchMarker, p, index) => {
-    if (searchMarker.length >= maxSearchMarker2) {
-      const marker = searchMarker.reduce((a, b) => a.timestamp < b.timestamp ? a : b);
-      overwriteMarker2(marker, p, index);
-      return marker;
-    } else {
-      const pm = new ArraySearchMarker2(p, index);
-      searchMarker.push(pm);
-      return pm;
-    }
-  };
-  var findMarker2 = (yarray, index) => {
-    if (yarray._start === null || index === 0 || yarray._searchMarker === null) {
-      return null;
-    }
-    const marker = yarray._searchMarker.length === 0 ? null : yarray._searchMarker.reduce((a, b) => abs2(index - a.index) < abs2(index - b.index) ? a : b);
-    let p = yarray._start;
-    let pindex = 0;
-    if (marker !== null) {
-      p = marker.p;
-      pindex = marker.index;
-      refreshMarkerTimestamp2(marker);
-    }
-    while (p.right !== null && pindex < index) {
-      if (!p.deleted && p.countable) {
-        if (index < pindex + p.length) {
-          break;
-        }
-        pindex += p.length;
-      }
-      p = p.right;
-    }
-    while (p.left !== null && pindex > index) {
-      p = p.left;
-      if (!p.deleted && p.countable) {
-        pindex -= p.length;
-      }
-    }
-    while (p.left !== null && p.left.id.client === p.id.client && p.left.id.clock + p.left.length === p.id.clock) {
-      p = p.left;
-      if (!p.deleted && p.countable) {
-        pindex -= p.length;
-      }
-    }
-    if (marker !== null && abs2(marker.index - pindex) < /** @type {YText|YArray<any>} */
-    p.parent.length / maxSearchMarker2) {
-      overwriteMarker2(marker, p, pindex);
-      return marker;
-    } else {
-      return markPosition2(yarray._searchMarker, p, pindex);
-    }
-  };
-  var updateMarkerChanges2 = (searchMarker, index, len) => {
-    for (let i = searchMarker.length - 1; i >= 0; i--) {
-      const m = searchMarker[i];
-      if (len > 0) {
-        let p = m.p;
-        p.marker = false;
-        while (p && (p.deleted || !p.countable)) {
-          p = p.left;
-          if (p && !p.deleted && p.countable) {
-            m.index -= p.length;
-          }
-        }
-        if (p === null || p.marker === true) {
-          searchMarker.splice(i, 1);
-          continue;
-        }
-        m.p = p;
-        p.marker = true;
-      }
-      if (index < m.index || len > 0 && index === m.index) {
-        m.index = max2(index, m.index + len);
-      }
-    }
-  };
-  var callTypeObservers2 = (type, transaction, event) => {
-    const changedType = type;
-    const changedParentTypes = transaction.changedParentTypes;
-    while (true) {
-      setIfUndefined3(changedParentTypes, type, () => []).push(event);
-      if (type._item === null) {
-        break;
-      }
-      type = /** @type {AbstractType<any>} */
-      type._item.parent;
-    }
-    callEventHandlerListeners2(changedType._eH, event, transaction);
-  };
-  var AbstractType2 = class {
-    constructor() {
-      this._item = null;
-      this._map = /* @__PURE__ */ new Map();
-      this._start = null;
-      this.doc = null;
-      this._length = 0;
-      this._eH = createEventHandler2();
-      this._dEH = createEventHandler2();
-      this._searchMarker = null;
-    }
-    /**
-     * @return {AbstractType<any>|null}
-     */
-    get parent() {
-      return this._item ? (
-        /** @type {AbstractType<any>} */
-        this._item.parent
-      ) : null;
-    }
-    /**
-     * Integrate this type into the Yjs instance.
-     *
-     * * Save this struct in the os
-     * * This type is sent to other client
-     * * Observer functions are fired
-     *
-     * @param {Doc} y The Yjs instance
-     * @param {Item|null} item
-     */
-    _integrate(y, item) {
-      this.doc = y;
-      this._item = item;
-    }
-    /**
-     * @return {AbstractType<EventType>}
-     */
-    _copy() {
-      throw methodUnimplemented2();
-    }
-    /**
-     * Makes a copy of this data type that can be included somewhere else.
-     *
-     * Note that the content is only readable _after_ it has been included somewhere in the Ydoc.
-     *
-     * @return {AbstractType<EventType>}
-     */
-    clone() {
-      throw methodUnimplemented2();
-    }
-    /**
-     * @param {UpdateEncoderV1 | UpdateEncoderV2} _encoder
-     */
-    _write(_encoder) {
-    }
-    /**
-     * The first non-deleted item
-     */
-    get _first() {
-      let n = this._start;
-      while (n !== null && n.deleted) {
-        n = n.right;
-      }
-      return n;
-    }
-    /**
-     * Creates YEvent and calls all type observers.
-     * Must be implemented by each type.
-     *
-     * @param {Transaction} transaction
-     * @param {Set<null|string>} _parentSubs Keys changed on this type. `null` if list was modified.
-     */
-    _callObserver(transaction, _parentSubs) {
-      if (!transaction.local && this._searchMarker) {
-        this._searchMarker.length = 0;
-      }
-    }
-    /**
-     * Observe all events that are created on this type.
-     *
-     * @param {function(EventType, Transaction):void} f Observer function
-     */
-    observe(f) {
-      addEventHandlerListener2(this._eH, f);
-    }
-    /**
-     * Observe all events that are created by this type and its children.
-     *
-     * @param {function(Array<YEvent<any>>,Transaction):void} f Observer function
-     */
-    observeDeep(f) {
-      addEventHandlerListener2(this._dEH, f);
-    }
-    /**
-     * Unregister an observer function.
-     *
-     * @param {function(EventType,Transaction):void} f Observer function
-     */
-    unobserve(f) {
-      removeEventHandlerListener2(this._eH, f);
-    }
-    /**
-     * Unregister an observer function.
-     *
-     * @param {function(Array<YEvent<any>>,Transaction):void} f Observer function
-     */
-    unobserveDeep(f) {
-      removeEventHandlerListener2(this._dEH, f);
-    }
-    /**
-     * @abstract
-     * @return {any}
-     */
-    toJSON() {
-    }
-  };
-  var typeListSlice2 = (type, start, end) => {
-    type.doc ?? warnPrematureAccess2();
-    if (start < 0) {
-      start = type._length + start;
-    }
-    if (end < 0) {
-      end = type._length + end;
-    }
-    let len = end - start;
-    const cs = [];
-    let n = type._start;
-    while (n !== null && len > 0) {
-      if (n.countable && !n.deleted) {
-        const c = n.content.getContent();
-        if (c.length <= start) {
-          start -= c.length;
-        } else {
-          for (let i = start; i < c.length && len > 0; i++) {
-            cs.push(c[i]);
-            len--;
-          }
-          start = 0;
-        }
-      }
-      n = n.right;
-    }
-    return cs;
-  };
-  var typeListToArray2 = (type) => {
-    type.doc ?? warnPrematureAccess2();
-    const cs = [];
-    let n = type._start;
-    while (n !== null) {
-      if (n.countable && !n.deleted) {
-        const c = n.content.getContent();
-        for (let i = 0; i < c.length; i++) {
-          cs.push(c[i]);
-        }
-      }
-      n = n.right;
-    }
-    return cs;
-  };
-  var typeListForEach2 = (type, f) => {
-    let index = 0;
-    let n = type._start;
-    type.doc ?? warnPrematureAccess2();
-    while (n !== null) {
-      if (n.countable && !n.deleted) {
-        const c = n.content.getContent();
-        for (let i = 0; i < c.length; i++) {
-          f(c[i], index++, type);
-        }
-      }
-      n = n.right;
-    }
-  };
-  var typeListMap2 = (type, f) => {
-    const result = [];
-    typeListForEach2(type, (c, i) => {
-      result.push(f(c, i, type));
-    });
-    return result;
-  };
-  var typeListCreateIterator2 = (type) => {
-    let n = type._start;
-    let currentContent = null;
-    let currentContentIndex = 0;
-    return {
-      [Symbol.iterator]() {
-        return this;
-      },
-      next: () => {
-        if (currentContent === null) {
-          while (n !== null && n.deleted) {
-            n = n.right;
-          }
-          if (n === null) {
-            return {
-              done: true,
-              value: void 0
-            };
-          }
-          currentContent = n.content.getContent();
-          currentContentIndex = 0;
-          n = n.right;
-        }
-        const value = currentContent[currentContentIndex++];
-        if (currentContent.length <= currentContentIndex) {
-          currentContent = null;
-        }
-        return {
-          done: false,
-          value
-        };
-      }
-    };
-  };
-  var typeListGet2 = (type, index) => {
-    type.doc ?? warnPrematureAccess2();
-    const marker = findMarker2(type, index);
-    let n = type._start;
-    if (marker !== null) {
-      n = marker.p;
-      index -= marker.index;
-    }
-    for (; n !== null; n = n.right) {
-      if (!n.deleted && n.countable) {
-        if (index < n.length) {
-          return n.content.getContent()[index];
-        }
-        index -= n.length;
-      }
-    }
-  };
-  var typeListInsertGenericsAfter2 = (transaction, parent, referenceItem, content) => {
-    let left = referenceItem;
-    const doc3 = transaction.doc;
-    const ownClientId = doc3.clientID;
-    const store = doc3.store;
-    const right = referenceItem === null ? parent._start : referenceItem.right;
-    let jsonContent = [];
-    const packJsonContent = () => {
-      if (jsonContent.length > 0) {
-        left = new Item2(createID2(ownClientId, getState2(store, ownClientId)), left, left && left.lastId, right, right && right.id, parent, null, new ContentAny2(jsonContent));
-        left.integrate(transaction, 0);
-        jsonContent = [];
-      }
-    };
-    content.forEach((c) => {
-      if (c === null) {
-        jsonContent.push(c);
-      } else {
-        switch (c.constructor) {
-          case Number:
-          case Object:
-          case Boolean:
-          case Array:
-          case String:
-            jsonContent.push(c);
-            break;
-          default:
-            packJsonContent();
-            switch (c.constructor) {
-              case Uint8Array:
-              case ArrayBuffer:
-                left = new Item2(createID2(ownClientId, getState2(store, ownClientId)), left, left && left.lastId, right, right && right.id, parent, null, new ContentBinary2(new Uint8Array(
-                  /** @type {Uint8Array} */
-                  c
-                )));
-                left.integrate(transaction, 0);
-                break;
-              case Doc2:
-                left = new Item2(createID2(ownClientId, getState2(store, ownClientId)), left, left && left.lastId, right, right && right.id, parent, null, new ContentDoc2(
-                  /** @type {Doc} */
-                  c
-                ));
-                left.integrate(transaction, 0);
-                break;
-              default:
-                if (c instanceof AbstractType2) {
-                  left = new Item2(createID2(ownClientId, getState2(store, ownClientId)), left, left && left.lastId, right, right && right.id, parent, null, new ContentType2(c));
-                  left.integrate(transaction, 0);
-                } else {
-                  throw new Error("Unexpected content type in insert operation");
-                }
-            }
-        }
-      }
-    });
-    packJsonContent();
-  };
-  var lengthExceeded2 = () => create12("Length exceeded!");
-  var typeListInsertGenerics2 = (transaction, parent, index, content) => {
-    if (index > parent._length) {
-      throw lengthExceeded2();
-    }
-    if (index === 0) {
-      if (parent._searchMarker) {
-        updateMarkerChanges2(parent._searchMarker, index, content.length);
-      }
-      return typeListInsertGenericsAfter2(transaction, parent, null, content);
-    }
-    const startIndex = index;
-    const marker = findMarker2(parent, index);
-    let n = parent._start;
-    if (marker !== null) {
-      n = marker.p;
-      index -= marker.index;
-      if (index === 0) {
-        n = n.prev;
-        index += n && n.countable && !n.deleted ? n.length : 0;
-      }
-    }
-    for (; n !== null; n = n.right) {
-      if (!n.deleted && n.countable) {
-        if (index <= n.length) {
-          if (index < n.length) {
-            getItemCleanStart2(transaction, createID2(n.id.client, n.id.clock + index));
-          }
-          break;
-        }
-        index -= n.length;
-      }
-    }
-    if (parent._searchMarker) {
-      updateMarkerChanges2(parent._searchMarker, startIndex, content.length);
-    }
-    return typeListInsertGenericsAfter2(transaction, parent, n, content);
-  };
-  var typeListPushGenerics2 = (transaction, parent, content) => {
-    const marker = (parent._searchMarker || []).reduce((maxMarker, currMarker) => currMarker.index > maxMarker.index ? currMarker : maxMarker, { index: 0, p: parent._start });
-    let n = marker.p;
-    if (n) {
-      while (n.right) {
-        n = n.right;
-      }
-    }
-    return typeListInsertGenericsAfter2(transaction, parent, n, content);
-  };
-  var typeListDelete2 = (transaction, parent, index, length4) => {
-    if (length4 === 0) {
-      return;
-    }
-    const startIndex = index;
-    const startLength = length4;
-    const marker = findMarker2(parent, index);
-    let n = parent._start;
-    if (marker !== null) {
-      n = marker.p;
-      index -= marker.index;
-    }
-    for (; n !== null && index > 0; n = n.right) {
-      if (!n.deleted && n.countable) {
-        if (index < n.length) {
-          getItemCleanStart2(transaction, createID2(n.id.client, n.id.clock + index));
-        }
-        index -= n.length;
-      }
-    }
-    while (length4 > 0 && n !== null) {
-      if (!n.deleted) {
-        if (length4 < n.length) {
-          getItemCleanStart2(transaction, createID2(n.id.client, n.id.clock + length4));
-        }
-        n.delete(transaction);
-        length4 -= n.length;
-      }
-      n = n.right;
-    }
-    if (length4 > 0) {
-      throw lengthExceeded2();
-    }
-    if (parent._searchMarker) {
-      updateMarkerChanges2(
-        parent._searchMarker,
-        startIndex,
-        -startLength + length4
-        /* in case we remove the above exception */
-      );
-    }
-  };
-  var typeMapDelete2 = (transaction, parent, key) => {
-    const c = parent._map.get(key);
-    if (c !== void 0) {
-      c.delete(transaction);
-    }
-  };
-  var typeMapSet2 = (transaction, parent, key, value) => {
-    const left = parent._map.get(key) || null;
-    const doc3 = transaction.doc;
-    const ownClientId = doc3.clientID;
-    let content;
-    if (value == null) {
-      content = new ContentAny2([value]);
-    } else {
-      switch (value.constructor) {
-        case Number:
-        case Object:
-        case Boolean:
-        case Array:
-        case String:
-        case Date:
-        case BigInt:
-          content = new ContentAny2([value]);
-          break;
-        case Uint8Array:
-          content = new ContentBinary2(
-            /** @type {Uint8Array} */
-            value
-          );
-          break;
-        case Doc2:
-          content = new ContentDoc2(
-            /** @type {Doc} */
-            value
-          );
-          break;
-        default:
-          if (value instanceof AbstractType2) {
-            content = new ContentType2(value);
-          } else {
-            throw new Error("Unexpected content type");
-          }
-      }
-    }
-    new Item2(createID2(ownClientId, getState2(doc3.store, ownClientId)), left, left && left.lastId, null, null, parent, key, content).integrate(transaction, 0);
-  };
-  var typeMapGet2 = (parent, key) => {
-    parent.doc ?? warnPrematureAccess2();
-    const val = parent._map.get(key);
-    return val !== void 0 && !val.deleted ? val.content.getContent()[val.length - 1] : void 0;
-  };
-  var typeMapGetAll2 = (parent) => {
-    const res = {};
-    parent.doc ?? warnPrematureAccess2();
-    parent._map.forEach((value, key) => {
-      if (!value.deleted) {
-        res[key] = value.content.getContent()[value.length - 1];
-      }
-    });
-    return res;
-  };
-  var typeMapHas2 = (parent, key) => {
-    parent.doc ?? warnPrematureAccess2();
-    const val = parent._map.get(key);
-    return val !== void 0 && !val.deleted;
-  };
-  var typeMapGetAllSnapshot2 = (parent, snapshot2) => {
-    const res = {};
-    parent._map.forEach((value, key) => {
-      let v = value;
-      while (v !== null && (!snapshot2.sv.has(v.id.client) || v.id.clock >= (snapshot2.sv.get(v.id.client) || 0))) {
-        v = v.left;
-      }
-      if (v !== null && isVisible2(v, snapshot2)) {
-        res[key] = v.content.getContent()[v.length - 1];
-      }
-    });
-    return res;
-  };
-  var createMapIterator2 = (type) => {
-    type.doc ?? warnPrematureAccess2();
-    return iteratorFilter2(
-      type._map.entries(),
-      /** @param {any} entry */
-      (entry) => !entry[1].deleted
-    );
-  };
-  var YArrayEvent2 = class extends YEvent2 {
-  };
-  var YArray2 = class _YArray extends AbstractType2 {
-    constructor() {
-      super();
-      this._prelimContent = [];
-      this._searchMarker = [];
-    }
-    /**
-     * Construct a new YArray containing the specified items.
-     * @template {Object<string,any>|Array<any>|number|null|string|Uint8Array} T
-     * @param {Array<T>} items
-     * @return {YArray<T>}
-     */
-    static from(items) {
-      const a = new _YArray();
-      a.push(items);
-      return a;
-    }
-    /**
-     * Integrate this type into the Yjs instance.
-     *
-     * * Save this struct in the os
-     * * This type is sent to other client
-     * * Observer functions are fired
-     *
-     * @param {Doc} y The Yjs instance
-     * @param {Item} item
-     */
-    _integrate(y, item) {
-      super._integrate(y, item);
-      this.insert(
-        0,
-        /** @type {Array<any>} */
-        this._prelimContent
-      );
-      this._prelimContent = null;
-    }
-    /**
-     * @return {YArray<T>}
-     */
-    _copy() {
-      return new _YArray();
-    }
-    /**
-     * Makes a copy of this data type that can be included somewhere else.
-     *
-     * Note that the content is only readable _after_ it has been included somewhere in the Ydoc.
-     *
-     * @return {YArray<T>}
-     */
-    clone() {
-      const arr = new _YArray();
-      arr.insert(0, this.toArray().map(
-        (el) => el instanceof AbstractType2 ? (
-          /** @type {typeof el} */
-          el.clone()
-        ) : el
-      ));
-      return arr;
-    }
-    get length() {
-      this.doc ?? warnPrematureAccess2();
-      return this._length;
-    }
-    /**
-     * Creates YArrayEvent and calls observers.
-     *
-     * @param {Transaction} transaction
-     * @param {Set<null|string>} parentSubs Keys changed on this type. `null` if list was modified.
-     */
-    _callObserver(transaction, parentSubs) {
-      super._callObserver(transaction, parentSubs);
-      callTypeObservers2(this, transaction, new YArrayEvent2(this, transaction));
-    }
-    /**
-     * Inserts new content at an index.
-     *
-     * Important: This function expects an array of content. Not just a content
-     * object. The reason for this "weirdness" is that inserting several elements
-     * is very efficient when it is done as a single operation.
-     *
-     * @example
-     *  // Insert character 'a' at position 0
-     *  yarray.insert(0, ['a'])
-     *  // Insert numbers 1, 2 at position 1
-     *  yarray.insert(1, [1, 2])
-     *
-     * @param {number} index The index to insert content at.
-     * @param {Array<T>} content The array of content
-     */
-    insert(index, content) {
-      if (this.doc !== null) {
-        transact3(this.doc, (transaction) => {
-          typeListInsertGenerics2(
-            transaction,
-            this,
-            index,
-            /** @type {any} */
-            content
-          );
-        });
-      } else {
-        this._prelimContent.splice(index, 0, ...content);
-      }
-    }
-    /**
-     * Appends content to this YArray.
-     *
-     * @param {Array<T>} content Array of content to append.
-     *
-     * @todo Use the following implementation in all types.
-     */
-    push(content) {
-      if (this.doc !== null) {
-        transact3(this.doc, (transaction) => {
-          typeListPushGenerics2(
-            transaction,
-            this,
-            /** @type {any} */
-            content
-          );
-        });
-      } else {
-        this._prelimContent.push(...content);
-      }
-    }
-    /**
-     * Prepends content to this YArray.
-     *
-     * @param {Array<T>} content Array of content to prepend.
-     */
-    unshift(content) {
-      this.insert(0, content);
-    }
-    /**
-     * Deletes elements starting from an index.
-     *
-     * @param {number} index Index at which to start deleting elements
-     * @param {number} length The number of elements to remove. Defaults to 1.
-     */
-    delete(index, length4 = 1) {
-      if (this.doc !== null) {
-        transact3(this.doc, (transaction) => {
-          typeListDelete2(transaction, this, index, length4);
-        });
-      } else {
-        this._prelimContent.splice(index, length4);
-      }
-    }
-    /**
-     * Returns the i-th element from a YArray.
-     *
-     * @param {number} index The index of the element to return from the YArray
-     * @return {T}
-     */
-    get(index) {
-      return typeListGet2(this, index);
-    }
-    /**
-     * Transforms this YArray to a JavaScript Array.
-     *
-     * @return {Array<T>}
-     */
-    toArray() {
-      return typeListToArray2(this);
-    }
-    /**
-     * Returns a portion of this YArray into a JavaScript Array selected
-     * from start to end (end not included).
-     *
-     * @param {number} [start]
-     * @param {number} [end]
-     * @return {Array<T>}
-     */
-    slice(start = 0, end = this.length) {
-      return typeListSlice2(this, start, end);
-    }
-    /**
-     * Transforms this Shared Type to a JSON object.
-     *
-     * @return {Array<any>}
-     */
-    toJSON() {
-      return this.map((c) => c instanceof AbstractType2 ? c.toJSON() : c);
-    }
-    /**
-     * Returns an Array with the result of calling a provided function on every
-     * element of this YArray.
-     *
-     * @template M
-     * @param {function(T,number,YArray<T>):M} f Function that produces an element of the new Array
-     * @return {Array<M>} A new array with each element being the result of the
-     *                 callback function
-     */
-    map(f) {
-      return typeListMap2(
-        this,
-        /** @type {any} */
-        f
-      );
-    }
-    /**
-     * Executes a provided function once on every element of this YArray.
-     *
-     * @param {function(T,number,YArray<T>):void} f A function to execute on every element of this YArray.
-     */
-    forEach(f) {
-      typeListForEach2(this, f);
-    }
-    /**
-     * @return {IterableIterator<T>}
-     */
-    [Symbol.iterator]() {
-      return typeListCreateIterator2(this);
-    }
-    /**
-     * @param {UpdateEncoderV1 | UpdateEncoderV2} encoder
-     */
-    _write(encoder) {
-      encoder.writeTypeRef(YArrayRefID2);
-    }
-  };
-  var readYArray2 = (_decoder) => new YArray2();
-  var YMapEvent2 = class extends YEvent2 {
-    /**
-     * @param {YMap<T>} ymap The YArray that changed.
-     * @param {Transaction} transaction
-     * @param {Set<any>} subs The keys that changed.
-     */
-    constructor(ymap, transaction, subs) {
-      super(ymap, transaction);
-      this.keysChanged = subs;
-    }
-  };
-  var YMap2 = class _YMap extends AbstractType2 {
-    /**
-     *
-     * @param {Iterable<readonly [string, any]>=} entries - an optional iterable to initialize the YMap
-     */
-    constructor(entries) {
-      super();
-      this._prelimContent = null;
-      if (entries === void 0) {
-        this._prelimContent = /* @__PURE__ */ new Map();
-      } else {
-        this._prelimContent = new Map(entries);
-      }
-    }
-    /**
-     * Integrate this type into the Yjs instance.
-     *
-     * * Save this struct in the os
-     * * This type is sent to other client
-     * * Observer functions are fired
-     *
-     * @param {Doc} y The Yjs instance
-     * @param {Item} item
-     */
-    _integrate(y, item) {
-      super._integrate(y, item);
-      this._prelimContent.forEach((value, key) => {
-        this.set(key, value);
-      });
-      this._prelimContent = null;
-    }
-    /**
-     * @return {YMap<MapType>}
-     */
-    _copy() {
-      return new _YMap();
-    }
-    /**
-     * Makes a copy of this data type that can be included somewhere else.
-     *
-     * Note that the content is only readable _after_ it has been included somewhere in the Ydoc.
-     *
-     * @return {YMap<MapType>}
-     */
-    clone() {
-      const map7 = new _YMap();
-      this.forEach((value, key) => {
-        map7.set(key, value instanceof AbstractType2 ? (
-          /** @type {typeof value} */
-          value.clone()
-        ) : value);
-      });
-      return map7;
-    }
-    /**
-     * Creates YMapEvent and calls observers.
-     *
-     * @param {Transaction} transaction
-     * @param {Set<null|string>} parentSubs Keys changed on this type. `null` if list was modified.
-     */
-    _callObserver(transaction, parentSubs) {
-      callTypeObservers2(this, transaction, new YMapEvent2(this, transaction, parentSubs));
-    }
-    /**
-     * Transforms this Shared Type to a JSON object.
-     *
-     * @return {Object<string,any>}
-     */
-    toJSON() {
-      this.doc ?? warnPrematureAccess2();
-      const map7 = {};
-      this._map.forEach((item, key) => {
-        if (!item.deleted) {
-          const v = item.content.getContent()[item.length - 1];
-          map7[key] = v instanceof AbstractType2 ? v.toJSON() : v;
-        }
-      });
-      return map7;
-    }
-    /**
-     * Returns the size of the YMap (count of key/value pairs)
-     *
-     * @return {number}
-     */
-    get size() {
-      return [...createMapIterator2(this)].length;
-    }
-    /**
-     * Returns the keys for each element in the YMap Type.
-     *
-     * @return {IterableIterator<string>}
-     */
-    keys() {
-      return iteratorMap2(
-        createMapIterator2(this),
-        /** @param {any} v */
-        (v) => v[0]
-      );
-    }
-    /**
-     * Returns the values for each element in the YMap Type.
-     *
-     * @return {IterableIterator<MapType>}
-     */
-    values() {
-      return iteratorMap2(
-        createMapIterator2(this),
-        /** @param {any} v */
-        (v) => v[1].content.getContent()[v[1].length - 1]
-      );
-    }
-    /**
-     * Returns an Iterator of [key, value] pairs
-     *
-     * @return {IterableIterator<[string, MapType]>}
-     */
-    entries() {
-      return iteratorMap2(
-        createMapIterator2(this),
-        /** @param {any} v */
-        (v) => (
-          /** @type {any} */
-          [v[0], v[1].content.getContent()[v[1].length - 1]]
-        )
-      );
-    }
-    /**
-     * Executes a provided function on once on every key-value pair.
-     *
-     * @param {function(MapType,string,YMap<MapType>):void} f A function to execute on every element of this YArray.
-     */
-    forEach(f) {
-      this.doc ?? warnPrematureAccess2();
-      this._map.forEach((item, key) => {
-        if (!item.deleted) {
-          f(item.content.getContent()[item.length - 1], key, this);
-        }
-      });
-    }
-    /**
-     * Returns an Iterator of [key, value] pairs
-     *
-     * @return {IterableIterator<[string, MapType]>}
-     */
-    [Symbol.iterator]() {
-      return this.entries();
-    }
-    /**
-     * Remove a specified element from this YMap.
-     *
-     * @param {string} key The key of the element to remove.
-     */
-    delete(key) {
-      if (this.doc !== null) {
-        transact3(this.doc, (transaction) => {
-          typeMapDelete2(transaction, this, key);
-        });
-      } else {
-        this._prelimContent.delete(key);
-      }
-    }
-    /**
-     * Adds or updates an element with a specified key and value.
-     * @template {MapType} VAL
-     *
-     * @param {string} key The key of the element to add to this YMap
-     * @param {VAL} value The value of the element to add
-     * @return {VAL}
-     */
-    set(key, value) {
-      if (this.doc !== null) {
-        transact3(this.doc, (transaction) => {
-          typeMapSet2(
-            transaction,
-            this,
-            key,
-            /** @type {any} */
-            value
-          );
-        });
-      } else {
-        this._prelimContent.set(key, value);
-      }
-      return value;
-    }
-    /**
-     * Returns a specified element from this YMap.
-     *
-     * @param {string} key
-     * @return {MapType|undefined}
-     */
-    get(key) {
-      return (
-        /** @type {any} */
-        typeMapGet2(this, key)
-      );
-    }
-    /**
-     * Returns a boolean indicating whether the specified key exists or not.
-     *
-     * @param {string} key The key to test.
-     * @return {boolean}
-     */
-    has(key) {
-      return typeMapHas2(this, key);
-    }
-    /**
-     * Removes all elements from this YMap.
-     */
-    clear() {
-      if (this.doc !== null) {
-        transact3(this.doc, (transaction) => {
-          this.forEach(function(_value, key, map7) {
-            typeMapDelete2(transaction, map7, key);
-          });
-        });
-      } else {
-        this._prelimContent.clear();
-      }
-    }
-    /**
-     * @param {UpdateEncoderV1 | UpdateEncoderV2} encoder
-     */
-    _write(encoder) {
-      encoder.writeTypeRef(YMapRefID2);
-    }
-  };
-  var readYMap2 = (_decoder) => new YMap2();
-  var equalAttrs2 = (a, b) => a === b || typeof a === "object" && typeof b === "object" && a && b && equalFlat3(a, b);
-  var ItemTextListPosition2 = class {
-    /**
-     * @param {Item|null} left
-     * @param {Item|null} right
-     * @param {number} index
-     * @param {Map<string,any>} currentAttributes
-     */
-    constructor(left, right, index, currentAttributes) {
-      this.left = left;
-      this.right = right;
-      this.index = index;
-      this.currentAttributes = currentAttributes;
-    }
-    /**
-     * Only call this if you know that this.right is defined
-     */
-    forward() {
-      if (this.right === null) {
-        unexpectedCase2();
-      }
-      switch (this.right.content.constructor) {
-        case ContentFormat2:
-          if (!this.right.deleted) {
-            updateCurrentAttributes2(
-              this.currentAttributes,
-              /** @type {ContentFormat} */
-              this.right.content
-            );
-          }
-          break;
-        default:
-          if (!this.right.deleted) {
-            this.index += this.right.length;
-          }
-          break;
-      }
-      this.left = this.right;
-      this.right = this.right.right;
-    }
-  };
-  var findNextPosition2 = (transaction, pos, count2) => {
-    while (pos.right !== null && count2 > 0) {
-      switch (pos.right.content.constructor) {
-        case ContentFormat2:
-          if (!pos.right.deleted) {
-            updateCurrentAttributes2(
-              pos.currentAttributes,
-              /** @type {ContentFormat} */
-              pos.right.content
-            );
-          }
-          break;
-        default:
-          if (!pos.right.deleted) {
-            if (count2 < pos.right.length) {
-              getItemCleanStart2(transaction, createID2(pos.right.id.client, pos.right.id.clock + count2));
-            }
-            pos.index += pos.right.length;
-            count2 -= pos.right.length;
-          }
-          break;
-      }
-      pos.left = pos.right;
-      pos.right = pos.right.right;
-    }
-    return pos;
-  };
-  var findPosition2 = (transaction, parent, index, useSearchMarker) => {
-    const currentAttributes = /* @__PURE__ */ new Map();
-    const marker = useSearchMarker ? findMarker2(parent, index) : null;
-    if (marker) {
-      const pos = new ItemTextListPosition2(marker.p.left, marker.p, marker.index, currentAttributes);
-      return findNextPosition2(transaction, pos, index - marker.index);
-    } else {
-      const pos = new ItemTextListPosition2(null, parent._start, 0, currentAttributes);
-      return findNextPosition2(transaction, pos, index);
-    }
-  };
-  var insertNegatedAttributes2 = (transaction, parent, currPos, negatedAttributes) => {
-    while (currPos.right !== null && (currPos.right.deleted === true || currPos.right.content.constructor === ContentFormat2 && equalAttrs2(
-      negatedAttributes.get(
-        /** @type {ContentFormat} */
-        currPos.right.content.key
-      ),
-      /** @type {ContentFormat} */
-      currPos.right.content.value
-    ))) {
-      if (!currPos.right.deleted) {
-        negatedAttributes.delete(
-          /** @type {ContentFormat} */
-          currPos.right.content.key
-        );
-      }
-      currPos.forward();
-    }
-    const doc3 = transaction.doc;
-    const ownClientId = doc3.clientID;
-    negatedAttributes.forEach((val, key) => {
-      const left = currPos.left;
-      const right = currPos.right;
-      const nextFormat = new Item2(createID2(ownClientId, getState2(doc3.store, ownClientId)), left, left && left.lastId, right, right && right.id, parent, null, new ContentFormat2(key, val));
-      nextFormat.integrate(transaction, 0);
-      currPos.right = nextFormat;
-      currPos.forward();
-    });
-  };
-  var updateCurrentAttributes2 = (currentAttributes, format) => {
-    const { key, value } = format;
-    if (value === null) {
-      currentAttributes.delete(key);
-    } else {
-      currentAttributes.set(key, value);
-    }
-  };
-  var minimizeAttributeChanges2 = (currPos, attributes) => {
-    while (true) {
-      if (currPos.right === null) {
-        break;
-      } else if (currPos.right.deleted || currPos.right.content.constructor === ContentFormat2 && equalAttrs2(
-        attributes[
-          /** @type {ContentFormat} */
-          currPos.right.content.key
-        ] ?? null,
-        /** @type {ContentFormat} */
-        currPos.right.content.value
-      )) ;
-      else {
-        break;
-      }
-      currPos.forward();
-    }
-  };
-  var insertAttributes2 = (transaction, parent, currPos, attributes) => {
-    const doc3 = transaction.doc;
-    const ownClientId = doc3.clientID;
-    const negatedAttributes = /* @__PURE__ */ new Map();
-    for (const key in attributes) {
-      const val = attributes[key];
-      const currentVal = currPos.currentAttributes.get(key) ?? null;
-      if (!equalAttrs2(currentVal, val)) {
-        negatedAttributes.set(key, currentVal);
-        const { left, right } = currPos;
-        currPos.right = new Item2(createID2(ownClientId, getState2(doc3.store, ownClientId)), left, left && left.lastId, right, right && right.id, parent, null, new ContentFormat2(key, val));
-        currPos.right.integrate(transaction, 0);
-        currPos.forward();
-      }
-    }
-    return negatedAttributes;
-  };
-  var insertText2 = (transaction, parent, currPos, text3, attributes) => {
-    currPos.currentAttributes.forEach((_val, key) => {
-      if (attributes[key] === void 0) {
-        attributes[key] = null;
-      }
-    });
-    const doc3 = transaction.doc;
-    const ownClientId = doc3.clientID;
-    minimizeAttributeChanges2(currPos, attributes);
-    const negatedAttributes = insertAttributes2(transaction, parent, currPos, attributes);
-    const content = text3.constructor === String ? new ContentString2(
-      /** @type {string} */
-      text3
-    ) : text3 instanceof AbstractType2 ? new ContentType2(text3) : new ContentEmbed2(text3);
-    let { left, right, index } = currPos;
-    if (parent._searchMarker) {
-      updateMarkerChanges2(parent._searchMarker, currPos.index, content.getLength());
-    }
-    right = new Item2(createID2(ownClientId, getState2(doc3.store, ownClientId)), left, left && left.lastId, right, right && right.id, parent, null, content);
-    right.integrate(transaction, 0);
-    currPos.right = right;
-    currPos.index = index;
-    currPos.forward();
-    insertNegatedAttributes2(transaction, parent, currPos, negatedAttributes);
-  };
-  var formatText2 = (transaction, parent, currPos, length4, attributes) => {
-    const doc3 = transaction.doc;
-    const ownClientId = doc3.clientID;
-    minimizeAttributeChanges2(currPos, attributes);
-    const negatedAttributes = insertAttributes2(transaction, parent, currPos, attributes);
-    iterationLoop: while (currPos.right !== null && (length4 > 0 || negatedAttributes.size > 0 && (currPos.right.deleted || currPos.right.content.constructor === ContentFormat2))) {
-      if (!currPos.right.deleted) {
-        switch (currPos.right.content.constructor) {
-          case ContentFormat2: {
-            const { key, value } = (
-              /** @type {ContentFormat} */
-              currPos.right.content
-            );
-            const attr = attributes[key];
-            if (attr !== void 0) {
-              if (equalAttrs2(attr, value)) {
-                negatedAttributes.delete(key);
-              } else {
-                if (length4 === 0) {
-                  break iterationLoop;
-                }
-                negatedAttributes.set(key, value);
-              }
-              currPos.right.delete(transaction);
-            } else {
-              currPos.currentAttributes.set(key, value);
-            }
-            break;
-          }
-          default:
-            if (length4 < currPos.right.length) {
-              getItemCleanStart2(transaction, createID2(currPos.right.id.client, currPos.right.id.clock + length4));
-            }
-            length4 -= currPos.right.length;
-            break;
-        }
-      }
-      currPos.forward();
-    }
-    if (length4 > 0) {
-      let newlines = "";
-      for (; length4 > 0; length4--) {
-        newlines += "\n";
-      }
-      currPos.right = new Item2(createID2(ownClientId, getState2(doc3.store, ownClientId)), currPos.left, currPos.left && currPos.left.lastId, currPos.right, currPos.right && currPos.right.id, parent, null, new ContentString2(newlines));
-      currPos.right.integrate(transaction, 0);
-      currPos.forward();
-    }
-    insertNegatedAttributes2(transaction, parent, currPos, negatedAttributes);
-  };
-  var cleanupFormattingGap2 = (transaction, start, curr, startAttributes, currAttributes) => {
-    let end = start;
-    const endFormats = create10();
-    while (end && (!end.countable || end.deleted)) {
-      if (!end.deleted && end.content.constructor === ContentFormat2) {
-        const cf = (
-          /** @type {ContentFormat} */
-          end.content
-        );
-        endFormats.set(cf.key, cf);
-      }
-      end = end.right;
-    }
-    let cleanups = 0;
-    let reachedCurr = false;
-    while (start !== end) {
-      if (curr === start) {
-        reachedCurr = true;
-      }
-      if (!start.deleted) {
-        const content = start.content;
-        switch (content.constructor) {
-          case ContentFormat2: {
-            const { key, value } = (
-              /** @type {ContentFormat} */
-              content
-            );
-            const startAttrValue = startAttributes.get(key) ?? null;
-            if (endFormats.get(key) !== content || startAttrValue === value) {
-              start.delete(transaction);
-              cleanups++;
-              if (!reachedCurr && (currAttributes.get(key) ?? null) === value && startAttrValue !== value) {
-                if (startAttrValue === null) {
-                  currAttributes.delete(key);
-                } else {
-                  currAttributes.set(key, startAttrValue);
-                }
-              }
-            }
-            if (!reachedCurr && !start.deleted) {
-              updateCurrentAttributes2(
-                currAttributes,
-                /** @type {ContentFormat} */
-                content
-              );
-            }
-            break;
-          }
-        }
-      }
-      start = /** @type {Item} */
-      start.right;
-    }
-    return cleanups;
-  };
-  var cleanupContextlessFormattingGap2 = (transaction, item) => {
-    while (item && item.right && (item.right.deleted || !item.right.countable)) {
-      item = item.right;
-    }
-    const attrs = /* @__PURE__ */ new Set();
-    while (item && (item.deleted || !item.countable)) {
-      if (!item.deleted && item.content.constructor === ContentFormat2) {
-        const key = (
-          /** @type {ContentFormat} */
-          item.content.key
-        );
-        if (attrs.has(key)) {
-          item.delete(transaction);
-        } else {
-          attrs.add(key);
-        }
-      }
-      item = item.left;
-    }
-  };
-  var cleanupYTextFormatting2 = (type) => {
-    let res = 0;
-    transact3(
-      /** @type {Doc} */
-      type.doc,
-      (transaction) => {
-        let start = (
-          /** @type {Item} */
-          type._start
-        );
-        let end = type._start;
-        let startAttributes = create10();
-        const currentAttributes = copy3(startAttributes);
-        while (end) {
-          if (end.deleted === false) {
-            switch (end.content.constructor) {
-              case ContentFormat2:
-                updateCurrentAttributes2(
-                  currentAttributes,
-                  /** @type {ContentFormat} */
-                  end.content
-                );
-                break;
-              default:
-                res += cleanupFormattingGap2(transaction, start, end, startAttributes, currentAttributes);
-                startAttributes = copy3(currentAttributes);
-                start = end;
-                break;
-            }
-          }
-          end = end.right;
-        }
-      }
-    );
-    return res;
-  };
-  var cleanupYTextAfterTransaction2 = (transaction) => {
-    const needFullCleanup = /* @__PURE__ */ new Set();
-    const doc3 = transaction.doc;
-    for (const [client, afterClock] of transaction.afterState.entries()) {
-      const clock = transaction.beforeState.get(client) || 0;
-      if (afterClock === clock) {
-        continue;
-      }
-      iterateStructs2(
-        transaction,
-        /** @type {Array<Item|GC>} */
-        doc3.store.clients.get(client),
-        clock,
-        afterClock,
-        (item) => {
-          if (!item.deleted && /** @type {Item} */
-          item.content.constructor === ContentFormat2 && item.constructor !== GC2) {
-            needFullCleanup.add(
-              /** @type {any} */
-              item.parent
-            );
-          }
-        }
-      );
-    }
-    transact3(doc3, (t) => {
-      iterateDeletedStructs2(transaction, transaction.deleteSet, (item) => {
-        if (item instanceof GC2 || !/** @type {YText} */
-        item.parent._hasFormatting || needFullCleanup.has(
-          /** @type {YText} */
-          item.parent
-        )) {
-          return;
-        }
-        const parent = (
-          /** @type {YText} */
-          item.parent
-        );
-        if (item.content.constructor === ContentFormat2) {
-          needFullCleanup.add(parent);
-        } else {
-          cleanupContextlessFormattingGap2(t, item);
-        }
-      });
-      for (const yText of needFullCleanup) {
-        cleanupYTextFormatting2(yText);
-      }
-    });
-  };
-  var deleteText2 = (transaction, currPos, length4) => {
-    const startLength = length4;
-    const startAttrs = copy3(currPos.currentAttributes);
-    const start = currPos.right;
-    while (length4 > 0 && currPos.right !== null) {
-      if (currPos.right.deleted === false) {
-        switch (currPos.right.content.constructor) {
-          case ContentType2:
-          case ContentEmbed2:
-          case ContentString2:
-            if (length4 < currPos.right.length) {
-              getItemCleanStart2(transaction, createID2(currPos.right.id.client, currPos.right.id.clock + length4));
-            }
-            length4 -= currPos.right.length;
-            currPos.right.delete(transaction);
-            break;
-        }
-      }
-      currPos.forward();
-    }
-    if (start) {
-      cleanupFormattingGap2(transaction, start, currPos.right, startAttrs, currPos.currentAttributes);
-    }
-    const parent = (
-      /** @type {AbstractType<any>} */
-      /** @type {Item} */
-      (currPos.left || currPos.right).parent
-    );
-    if (parent._searchMarker) {
-      updateMarkerChanges2(parent._searchMarker, currPos.index, -startLength + length4);
-    }
-    return currPos;
-  };
-  var YTextEvent2 = class extends YEvent2 {
-    /**
-     * @param {YText} ytext
-     * @param {Transaction} transaction
-     * @param {Set<any>} subs The keys that changed
-     */
-    constructor(ytext, transaction, subs) {
-      super(ytext, transaction);
-      this.childListChanged = false;
-      this.keysChanged = /* @__PURE__ */ new Set();
-      subs.forEach((sub) => {
-        if (sub === null) {
-          this.childListChanged = true;
-        } else {
-          this.keysChanged.add(sub);
-        }
-      });
-    }
-    /**
-     * @type {{added:Set<Item>,deleted:Set<Item>,keys:Map<string,{action:'add'|'update'|'delete',oldValue:any}>,delta:Array<{insert?:Array<any>|string, delete?:number, retain?:number}>}}
-     */
-    get changes() {
-      if (this._changes === null) {
-        const changes = {
-          keys: this.keys,
-          delta: this.delta,
-          added: /* @__PURE__ */ new Set(),
-          deleted: /* @__PURE__ */ new Set()
-        };
-        this._changes = changes;
-      }
-      return (
-        /** @type {any} */
-        this._changes
-      );
-    }
-    /**
-     * Compute the changes in the delta format.
-     * A {@link https://quilljs.com/docs/delta/|Quill Delta}) that represents the changes on the document.
-     *
-     * @type {Array<{insert?:string|object|AbstractType<any>, delete?:number, retain?:number, attributes?: Object<string,any>}>}
-     *
-     * @public
-     */
-    get delta() {
-      if (this._delta === null) {
-        const y = (
-          /** @type {Doc} */
-          this.target.doc
-        );
-        const delta = [];
-        transact3(y, (transaction) => {
-          const currentAttributes = /* @__PURE__ */ new Map();
-          const oldAttributes = /* @__PURE__ */ new Map();
-          let item = this.target._start;
-          let action = null;
-          const attributes = {};
-          let insert = "";
-          let retain = 0;
-          let deleteLen = 0;
-          const addOp = () => {
-            if (action !== null) {
-              let op = null;
-              switch (action) {
-                case "delete":
-                  if (deleteLen > 0) {
-                    op = { delete: deleteLen };
-                  }
-                  deleteLen = 0;
-                  break;
-                case "insert":
-                  if (typeof insert === "object" || insert.length > 0) {
-                    op = { insert };
-                    if (currentAttributes.size > 0) {
-                      op.attributes = {};
-                      currentAttributes.forEach((value, key) => {
-                        if (value !== null) {
-                          op.attributes[key] = value;
-                        }
-                      });
-                    }
-                  }
-                  insert = "";
-                  break;
-                case "retain":
-                  if (retain > 0) {
-                    op = { retain };
-                    if (!isEmpty2(attributes)) {
-                      op.attributes = assign2({}, attributes);
-                    }
-                  }
-                  retain = 0;
-                  break;
-              }
-              if (op) delta.push(op);
-              action = null;
-            }
-          };
-          while (item !== null) {
-            switch (item.content.constructor) {
-              case ContentType2:
-              case ContentEmbed2:
-                if (this.adds(item)) {
-                  if (!this.deletes(item)) {
-                    addOp();
-                    action = "insert";
-                    insert = item.content.getContent()[0];
-                    addOp();
-                  }
-                } else if (this.deletes(item)) {
-                  if (action !== "delete") {
-                    addOp();
-                    action = "delete";
-                  }
-                  deleteLen += 1;
-                } else if (!item.deleted) {
-                  if (action !== "retain") {
-                    addOp();
-                    action = "retain";
-                  }
-                  retain += 1;
-                }
-                break;
-              case ContentString2:
-                if (this.adds(item)) {
-                  if (!this.deletes(item)) {
-                    if (action !== "insert") {
-                      addOp();
-                      action = "insert";
-                    }
-                    insert += /** @type {ContentString} */
-                    item.content.str;
-                  }
-                } else if (this.deletes(item)) {
-                  if (action !== "delete") {
-                    addOp();
-                    action = "delete";
-                  }
-                  deleteLen += item.length;
-                } else if (!item.deleted) {
-                  if (action !== "retain") {
-                    addOp();
-                    action = "retain";
-                  }
-                  retain += item.length;
-                }
-                break;
-              case ContentFormat2: {
-                const { key, value } = (
-                  /** @type {ContentFormat} */
-                  item.content
-                );
-                if (this.adds(item)) {
-                  if (!this.deletes(item)) {
-                    const curVal = currentAttributes.get(key) ?? null;
-                    if (!equalAttrs2(curVal, value)) {
-                      if (action === "retain") {
-                        addOp();
-                      }
-                      if (equalAttrs2(value, oldAttributes.get(key) ?? null)) {
-                        delete attributes[key];
-                      } else {
-                        attributes[key] = value;
-                      }
-                    } else if (value !== null) {
-                      item.delete(transaction);
-                    }
-                  }
-                } else if (this.deletes(item)) {
-                  oldAttributes.set(key, value);
-                  const curVal = currentAttributes.get(key) ?? null;
-                  if (!equalAttrs2(curVal, value)) {
-                    if (action === "retain") {
-                      addOp();
-                    }
-                    attributes[key] = curVal;
-                  }
-                } else if (!item.deleted) {
-                  oldAttributes.set(key, value);
-                  const attr = attributes[key];
-                  if (attr !== void 0) {
-                    if (!equalAttrs2(attr, value)) {
-                      if (action === "retain") {
-                        addOp();
-                      }
-                      if (value === null) {
-                        delete attributes[key];
-                      } else {
-                        attributes[key] = value;
-                      }
-                    } else if (attr !== null) {
-                      item.delete(transaction);
-                    }
-                  }
-                }
-                if (!item.deleted) {
-                  if (action === "insert") {
-                    addOp();
-                  }
-                  updateCurrentAttributes2(
-                    currentAttributes,
-                    /** @type {ContentFormat} */
-                    item.content
-                  );
-                }
-                break;
-              }
-            }
-            item = item.right;
-          }
-          addOp();
-          while (delta.length > 0) {
-            const lastOp = delta[delta.length - 1];
-            if (lastOp.retain !== void 0 && lastOp.attributes === void 0) {
-              delta.pop();
-            } else {
-              break;
-            }
-          }
-        });
-        this._delta = delta;
-      }
-      return (
-        /** @type {any} */
-        this._delta
-      );
-    }
-  };
-  var YText2 = class _YText extends AbstractType2 {
-    /**
-     * @param {String} [string] The initial value of the YText.
-     */
-    constructor(string) {
-      super();
-      this._pending = string !== void 0 ? [() => this.insert(0, string)] : [];
-      this._searchMarker = [];
-      this._hasFormatting = false;
-    }
-    /**
-     * Number of characters of this text type.
-     *
-     * @type {number}
-     */
-    get length() {
-      this.doc ?? warnPrematureAccess2();
-      return this._length;
-    }
-    /**
-     * @param {Doc} y
-     * @param {Item} item
-     */
-    _integrate(y, item) {
-      super._integrate(y, item);
-      try {
-        this._pending.forEach((f) => f());
-      } catch (e) {
-        console.error(e);
-      }
-      this._pending = null;
-    }
-    _copy() {
-      return new _YText();
-    }
-    /**
-     * Makes a copy of this data type that can be included somewhere else.
-     *
-     * Note that the content is only readable _after_ it has been included somewhere in the Ydoc.
-     *
-     * @return {YText}
-     */
-    clone() {
-      const text3 = new _YText();
-      text3.applyDelta(this.toDelta());
-      return text3;
-    }
-    /**
-     * Creates YTextEvent and calls observers.
-     *
-     * @param {Transaction} transaction
-     * @param {Set<null|string>} parentSubs Keys changed on this type. `null` if list was modified.
-     */
-    _callObserver(transaction, parentSubs) {
-      super._callObserver(transaction, parentSubs);
-      const event = new YTextEvent2(this, transaction, parentSubs);
-      callTypeObservers2(this, transaction, event);
-      if (!transaction.local && this._hasFormatting) {
-        transaction._needFormattingCleanup = true;
-      }
-    }
-    /**
-     * Returns the unformatted string representation of this YText type.
-     *
-     * @public
-     */
-    toString() {
-      this.doc ?? warnPrematureAccess2();
-      let str = "";
-      let n = this._start;
-      while (n !== null) {
-        if (!n.deleted && n.countable && n.content.constructor === ContentString2) {
-          str += /** @type {ContentString} */
-          n.content.str;
-        }
-        n = n.right;
-      }
-      return str;
-    }
-    /**
-     * Returns the unformatted string representation of this YText type.
-     *
-     * @return {string}
-     * @public
-     */
-    toJSON() {
-      return this.toString();
-    }
-    /**
-     * Apply a {@link Delta} on this shared YText type.
-     *
-     * @param {Array<any>} delta The changes to apply on this element.
-     * @param {object}  opts
-     * @param {boolean} [opts.sanitize] Sanitize input delta. Removes ending newlines if set to true.
-     *
-     *
-     * @public
-     */
-    applyDelta(delta, { sanitize = true } = {}) {
-      if (this.doc !== null) {
-        transact3(this.doc, (transaction) => {
-          const currPos = new ItemTextListPosition2(null, this._start, 0, /* @__PURE__ */ new Map());
-          for (let i = 0; i < delta.length; i++) {
-            const op = delta[i];
-            if (op.insert !== void 0) {
-              const ins = !sanitize && typeof op.insert === "string" && i === delta.length - 1 && currPos.right === null && op.insert.slice(-1) === "\n" ? op.insert.slice(0, -1) : op.insert;
-              if (typeof ins !== "string" || ins.length > 0) {
-                insertText2(transaction, this, currPos, ins, op.attributes || {});
-              }
-            } else if (op.retain !== void 0) {
-              formatText2(transaction, this, currPos, op.retain, op.attributes || {});
-            } else if (op.delete !== void 0) {
-              deleteText2(transaction, currPos, op.delete);
-            }
-          }
-        });
-      } else {
-        this._pending.push(() => this.applyDelta(delta));
-      }
-    }
-    /**
-     * Returns the Delta representation of this YText type.
-     *
-     * @param {Snapshot} [snapshot]
-     * @param {Snapshot} [prevSnapshot]
-     * @param {function('removed' | 'added', ID):any} [computeYChange]
-     * @return {any} The Delta representation of this type.
-     *
-     * @public
-     */
-    toDelta(snapshot2, prevSnapshot, computeYChange) {
-      this.doc ?? warnPrematureAccess2();
-      const ops = [];
-      const currentAttributes = /* @__PURE__ */ new Map();
-      const doc3 = (
-        /** @type {Doc} */
-        this.doc
-      );
-      let str = "";
-      let n = this._start;
-      function packStr() {
-        if (str.length > 0) {
-          const attributes = {};
-          let addAttributes = false;
-          currentAttributes.forEach((value, key) => {
-            addAttributes = true;
-            attributes[key] = value;
-          });
-          const op = { insert: str };
-          if (addAttributes) {
-            op.attributes = attributes;
-          }
-          ops.push(op);
-          str = "";
-        }
-      }
-      const computeDelta = () => {
-        while (n !== null) {
-          if (isVisible2(n, snapshot2) || prevSnapshot !== void 0 && isVisible2(n, prevSnapshot)) {
-            switch (n.content.constructor) {
-              case ContentString2: {
-                const cur = currentAttributes.get("ychange");
-                if (snapshot2 !== void 0 && !isVisible2(n, snapshot2)) {
-                  if (cur === void 0 || cur.user !== n.id.client || cur.type !== "removed") {
-                    packStr();
-                    currentAttributes.set("ychange", computeYChange ? computeYChange("removed", n.id) : { type: "removed" });
-                  }
-                } else if (prevSnapshot !== void 0 && !isVisible2(n, prevSnapshot)) {
-                  if (cur === void 0 || cur.user !== n.id.client || cur.type !== "added") {
-                    packStr();
-                    currentAttributes.set("ychange", computeYChange ? computeYChange("added", n.id) : { type: "added" });
-                  }
-                } else if (cur !== void 0) {
-                  packStr();
-                  currentAttributes.delete("ychange");
-                }
-                str += /** @type {ContentString} */
-                n.content.str;
-                break;
-              }
-              case ContentType2:
-              case ContentEmbed2: {
-                packStr();
-                const op = {
-                  insert: n.content.getContent()[0]
-                };
-                if (currentAttributes.size > 0) {
-                  const attrs = (
-                    /** @type {Object<string,any>} */
-                    {}
-                  );
-                  op.attributes = attrs;
-                  currentAttributes.forEach((value, key) => {
-                    attrs[key] = value;
-                  });
-                }
-                ops.push(op);
-                break;
-              }
-              case ContentFormat2:
-                if (isVisible2(n, snapshot2)) {
-                  packStr();
-                  updateCurrentAttributes2(
-                    currentAttributes,
-                    /** @type {ContentFormat} */
-                    n.content
-                  );
-                }
-                break;
-            }
-          }
-          n = n.right;
-        }
-        packStr();
-      };
-      if (snapshot2 || prevSnapshot) {
-        transact3(doc3, (transaction) => {
-          if (snapshot2) {
-            splitSnapshotAffectedStructs2(transaction, snapshot2);
-          }
-          if (prevSnapshot) {
-            splitSnapshotAffectedStructs2(transaction, prevSnapshot);
-          }
-          computeDelta();
-        }, "cleanup");
-      } else {
-        computeDelta();
-      }
-      return ops;
-    }
-    /**
-     * Insert text at a given index.
-     *
-     * @param {number} index The index at which to start inserting.
-     * @param {String} text The text to insert at the specified position.
-     * @param {TextAttributes} [attributes] Optionally define some formatting
-     *                                    information to apply on the inserted
-     *                                    Text.
-     * @public
-     */
-    insert(index, text3, attributes) {
-      if (text3.length <= 0) {
-        return;
-      }
-      const y = this.doc;
-      if (y !== null) {
-        transact3(y, (transaction) => {
-          const pos = findPosition2(transaction, this, index, !attributes);
-          if (!attributes) {
-            attributes = {};
-            pos.currentAttributes.forEach((v, k) => {
-              attributes[k] = v;
-            });
-          }
-          insertText2(transaction, this, pos, text3, attributes);
-        });
-      } else {
-        this._pending.push(() => this.insert(index, text3, attributes));
-      }
-    }
-    /**
-     * Inserts an embed at a index.
-     *
-     * @param {number} index The index to insert the embed at.
-     * @param {Object | AbstractType<any>} embed The Object that represents the embed.
-     * @param {TextAttributes} [attributes] Attribute information to apply on the
-     *                                    embed
-     *
-     * @public
-     */
-    insertEmbed(index, embed, attributes) {
-      const y = this.doc;
-      if (y !== null) {
-        transact3(y, (transaction) => {
-          const pos = findPosition2(transaction, this, index, !attributes);
-          insertText2(transaction, this, pos, embed, attributes || {});
-        });
-      } else {
-        this._pending.push(() => this.insertEmbed(index, embed, attributes || {}));
-      }
-    }
-    /**
-     * Deletes text starting from an index.
-     *
-     * @param {number} index Index at which to start deleting.
-     * @param {number} length The number of characters to remove. Defaults to 1.
-     *
-     * @public
-     */
-    delete(index, length4) {
-      if (length4 === 0) {
-        return;
-      }
-      const y = this.doc;
-      if (y !== null) {
-        transact3(y, (transaction) => {
-          deleteText2(transaction, findPosition2(transaction, this, index, true), length4);
-        });
-      } else {
-        this._pending.push(() => this.delete(index, length4));
-      }
-    }
-    /**
-     * Assigns properties to a range of text.
-     *
-     * @param {number} index The position where to start formatting.
-     * @param {number} length The amount of characters to assign properties to.
-     * @param {TextAttributes} attributes Attribute information to apply on the
-     *                                    text.
-     *
-     * @public
-     */
-    format(index, length4, attributes) {
-      if (length4 === 0) {
-        return;
-      }
-      const y = this.doc;
-      if (y !== null) {
-        transact3(y, (transaction) => {
-          const pos = findPosition2(transaction, this, index, false);
-          if (pos.right === null) {
-            return;
-          }
-          formatText2(transaction, this, pos, length4, attributes);
-        });
-      } else {
-        this._pending.push(() => this.format(index, length4, attributes));
-      }
-    }
-    /**
-     * Removes an attribute.
-     *
-     * @note Xml-Text nodes don't have attributes. You can use this feature to assign properties to complete text-blocks.
-     *
-     * @param {String} attributeName The attribute name that is to be removed.
-     *
-     * @public
-     */
-    removeAttribute(attributeName) {
-      if (this.doc !== null) {
-        transact3(this.doc, (transaction) => {
-          typeMapDelete2(transaction, this, attributeName);
-        });
-      } else {
-        this._pending.push(() => this.removeAttribute(attributeName));
-      }
-    }
-    /**
-     * Sets or updates an attribute.
-     *
-     * @note Xml-Text nodes don't have attributes. You can use this feature to assign properties to complete text-blocks.
-     *
-     * @param {String} attributeName The attribute name that is to be set.
-     * @param {any} attributeValue The attribute value that is to be set.
-     *
-     * @public
-     */
-    setAttribute(attributeName, attributeValue) {
-      if (this.doc !== null) {
-        transact3(this.doc, (transaction) => {
-          typeMapSet2(transaction, this, attributeName, attributeValue);
-        });
-      } else {
-        this._pending.push(() => this.setAttribute(attributeName, attributeValue));
-      }
-    }
-    /**
-     * Returns an attribute value that belongs to the attribute name.
-     *
-     * @note Xml-Text nodes don't have attributes. You can use this feature to assign properties to complete text-blocks.
-     *
-     * @param {String} attributeName The attribute name that identifies the
-     *                               queried value.
-     * @return {any} The queried attribute value.
-     *
-     * @public
-     */
-    getAttribute(attributeName) {
-      return (
-        /** @type {any} */
-        typeMapGet2(this, attributeName)
-      );
-    }
-    /**
-     * Returns all attribute name/value pairs in a JSON Object.
-     *
-     * @note Xml-Text nodes don't have attributes. You can use this feature to assign properties to complete text-blocks.
-     *
-     * @return {Object<string, any>} A JSON Object that describes the attributes.
-     *
-     * @public
-     */
-    getAttributes() {
-      return typeMapGetAll2(this);
-    }
-    /**
-     * @param {UpdateEncoderV1 | UpdateEncoderV2} encoder
-     */
-    _write(encoder) {
-      encoder.writeTypeRef(YTextRefID2);
-    }
-  };
-  var readYText2 = (_decoder) => new YText2();
-  var YXmlTreeWalker2 = class {
-    /**
-     * @param {YXmlFragment | YXmlElement} root
-     * @param {function(AbstractType<any>):boolean} [f]
-     */
-    constructor(root, f = () => true) {
-      this._filter = f;
-      this._root = root;
-      this._currentNode = /** @type {Item} */
-      root._start;
-      this._firstCall = true;
-      root.doc ?? warnPrematureAccess2();
-    }
-    [Symbol.iterator]() {
-      return this;
-    }
-    /**
-     * Get the next node.
-     *
-     * @return {IteratorResult<YXmlElement|YXmlText|YXmlHook>} The next node.
-     *
-     * @public
-     */
-    next() {
-      let n = this._currentNode;
-      let type = n && n.content && /** @type {any} */
-      n.content.type;
-      if (n !== null && (!this._firstCall || n.deleted || !this._filter(type))) {
-        do {
-          type = /** @type {any} */
-          n.content.type;
-          if (!n.deleted && (type.constructor === YXmlElement2 || type.constructor === YXmlFragment2) && type._start !== null) {
-            n = type._start;
-          } else {
-            while (n !== null) {
-              const nxt = n.next;
-              if (nxt !== null) {
-                n = nxt;
-                break;
-              } else if (n.parent === this._root) {
-                n = null;
-              } else {
-                n = /** @type {AbstractType<any>} */
-                n.parent._item;
-              }
-            }
-          }
-        } while (n !== null && (n.deleted || !this._filter(
-          /** @type {ContentType} */
-          n.content.type
-        )));
-      }
-      this._firstCall = false;
-      if (n === null) {
-        return { value: void 0, done: true };
-      }
-      this._currentNode = n;
-      return { value: (
-        /** @type {any} */
-        n.content.type
-      ), done: false };
-    }
-  };
-  var YXmlFragment2 = class _YXmlFragment extends AbstractType2 {
-    constructor() {
-      super();
-      this._prelimContent = [];
-    }
-    /**
-     * @type {YXmlElement|YXmlText|null}
-     */
-    get firstChild() {
-      const first2 = this._first;
-      return first2 ? first2.content.getContent()[0] : null;
-    }
-    /**
-     * Integrate this type into the Yjs instance.
-     *
-     * * Save this struct in the os
-     * * This type is sent to other client
-     * * Observer functions are fired
-     *
-     * @param {Doc} y The Yjs instance
-     * @param {Item} item
-     */
-    _integrate(y, item) {
-      super._integrate(y, item);
-      this.insert(
-        0,
-        /** @type {Array<any>} */
-        this._prelimContent
-      );
-      this._prelimContent = null;
-    }
-    _copy() {
-      return new _YXmlFragment();
-    }
-    /**
-     * Makes a copy of this data type that can be included somewhere else.
-     *
-     * Note that the content is only readable _after_ it has been included somewhere in the Ydoc.
-     *
-     * @return {YXmlFragment}
-     */
-    clone() {
-      const el = new _YXmlFragment();
-      el.insert(0, this.toArray().map((item) => item instanceof AbstractType2 ? item.clone() : item));
-      return el;
-    }
-    get length() {
-      this.doc ?? warnPrematureAccess2();
-      return this._prelimContent === null ? this._length : this._prelimContent.length;
-    }
-    /**
-     * Create a subtree of childNodes.
-     *
-     * @example
-     * const walker = elem.createTreeWalker(dom => dom.nodeName === 'div')
-     * for (let node in walker) {
-     *   // `node` is a div node
-     *   nop(node)
-     * }
-     *
-     * @param {function(AbstractType<any>):boolean} filter Function that is called on each child element and
-     *                          returns a Boolean indicating whether the child
-     *                          is to be included in the subtree.
-     * @return {YXmlTreeWalker} A subtree and a position within it.
-     *
-     * @public
-     */
-    createTreeWalker(filter) {
-      return new YXmlTreeWalker2(this, filter);
-    }
-    /**
-     * Returns the first YXmlElement that matches the query.
-     * Similar to DOM's {@link querySelector}.
-     *
-     * Query support:
-     *   - tagname
-     * TODO:
-     *   - id
-     *   - attribute
-     *
-     * @param {CSS_Selector} query The query on the children.
-     * @return {YXmlElement|YXmlText|YXmlHook|null} The first element that matches the query or null.
-     *
-     * @public
-     */
-    querySelector(query) {
-      query = query.toUpperCase();
-      const iterator = new YXmlTreeWalker2(this, (element3) => element3.nodeName && element3.nodeName.toUpperCase() === query);
-      const next = iterator.next();
-      if (next.done) {
-        return null;
-      } else {
-        return next.value;
-      }
-    }
-    /**
-     * Returns all YXmlElements that match the query.
-     * Similar to Dom's {@link querySelectorAll}.
-     *
-     * @todo Does not yet support all queries. Currently only query by tagName.
-     *
-     * @param {CSS_Selector} query The query on the children
-     * @return {Array<YXmlElement|YXmlText|YXmlHook|null>} The elements that match this query.
-     *
-     * @public
-     */
-    querySelectorAll(query) {
-      query = query.toUpperCase();
-      return from3(new YXmlTreeWalker2(this, (element3) => element3.nodeName && element3.nodeName.toUpperCase() === query));
-    }
-    /**
-     * Creates YXmlEvent and calls observers.
-     *
-     * @param {Transaction} transaction
-     * @param {Set<null|string>} parentSubs Keys changed on this type. `null` if list was modified.
-     */
-    _callObserver(transaction, parentSubs) {
-      callTypeObservers2(this, transaction, new YXmlEvent2(this, parentSubs, transaction));
-    }
-    /**
-     * Get the string representation of all the children of this YXmlFragment.
-     *
-     * @return {string} The string representation of all children.
-     */
-    toString() {
-      return typeListMap2(this, (xml) => xml.toString()).join("");
-    }
-    /**
-     * @return {string}
-     */
-    toJSON() {
-      return this.toString();
-    }
-    /**
-     * Creates a Dom Element that mirrors this YXmlElement.
-     *
-     * @param {Document} [_document=document] The document object (you must define
-     *                                        this when calling this method in
-     *                                        nodejs)
-     * @param {Object<string, any>} [hooks={}] Optional property to customize how hooks
-     *                                             are presented in the DOM
-     * @param {any} [binding] You should not set this property. This is
-     *                               used if DomBinding wants to create a
-     *                               association to the created DOM type.
-     * @return {Node} The {@link https://developer.mozilla.org/en-US/docs/Web/API/Element|Dom Element}
-     *
-     * @public
-     */
-    toDOM(_document = document, hooks = {}, binding) {
-      const fragment2 = _document.createDocumentFragment();
-      if (binding !== void 0) {
-        binding._createAssociation(fragment2, this);
-      }
-      typeListForEach2(this, (xmlType) => {
-        fragment2.insertBefore(xmlType.toDOM(_document, hooks, binding), null);
-      });
-      return fragment2;
-    }
-    /**
-     * Inserts new content at an index.
-     *
-     * @example
-     *  // Insert character 'a' at position 0
-     *  xml.insert(0, [new Y.XmlText('text')])
-     *
-     * @param {number} index The index to insert content at
-     * @param {Array<YXmlElement|YXmlText>} content The array of content
-     */
-    insert(index, content) {
-      if (this.doc !== null) {
-        transact3(this.doc, (transaction) => {
-          typeListInsertGenerics2(transaction, this, index, content);
-        });
-      } else {
-        this._prelimContent.splice(index, 0, ...content);
-      }
-    }
-    /**
-     * Inserts new content at an index.
-     *
-     * @example
-     *  // Insert character 'a' at position 0
-     *  xml.insert(0, [new Y.XmlText('text')])
-     *
-     * @param {null|Item|YXmlElement|YXmlText} ref The index to insert content at
-     * @param {Array<YXmlElement|YXmlText>} content The array of content
-     */
-    insertAfter(ref, content) {
-      if (this.doc !== null) {
-        transact3(this.doc, (transaction) => {
-          const refItem = ref && ref instanceof AbstractType2 ? ref._item : ref;
-          typeListInsertGenericsAfter2(transaction, this, refItem, content);
-        });
-      } else {
-        const pc = (
-          /** @type {Array<any>} */
-          this._prelimContent
-        );
-        const index = ref === null ? 0 : pc.findIndex((el) => el === ref) + 1;
-        if (index === 0 && ref !== null) {
-          throw create12("Reference item not found");
-        }
-        pc.splice(index, 0, ...content);
-      }
-    }
-    /**
-     * Deletes elements starting from an index.
-     *
-     * @param {number} index Index at which to start deleting elements
-     * @param {number} [length=1] The number of elements to remove. Defaults to 1.
-     */
-    delete(index, length4 = 1) {
-      if (this.doc !== null) {
-        transact3(this.doc, (transaction) => {
-          typeListDelete2(transaction, this, index, length4);
-        });
-      } else {
-        this._prelimContent.splice(index, length4);
-      }
-    }
-    /**
-     * Transforms this YArray to a JavaScript Array.
-     *
-     * @return {Array<YXmlElement|YXmlText|YXmlHook>}
-     */
-    toArray() {
-      return typeListToArray2(this);
-    }
-    /**
-     * Appends content to this YArray.
-     *
-     * @param {Array<YXmlElement|YXmlText>} content Array of content to append.
-     */
-    push(content) {
-      this.insert(this.length, content);
-    }
-    /**
-     * Prepends content to this YArray.
-     *
-     * @param {Array<YXmlElement|YXmlText>} content Array of content to prepend.
-     */
-    unshift(content) {
-      this.insert(0, content);
-    }
-    /**
-     * Returns the i-th element from a YArray.
-     *
-     * @param {number} index The index of the element to return from the YArray
-     * @return {YXmlElement|YXmlText}
-     */
-    get(index) {
-      return typeListGet2(this, index);
-    }
-    /**
-     * Returns a portion of this YXmlFragment into a JavaScript Array selected
-     * from start to end (end not included).
-     *
-     * @param {number} [start]
-     * @param {number} [end]
-     * @return {Array<YXmlElement|YXmlText>}
-     */
-    slice(start = 0, end = this.length) {
-      return typeListSlice2(this, start, end);
-    }
-    /**
-     * Executes a provided function on once on every child element.
-     *
-     * @param {function(YXmlElement|YXmlText,number, typeof self):void} f A function to execute on every element of this YArray.
-     */
-    forEach(f) {
-      typeListForEach2(this, f);
-    }
-    /**
-     * Transform the properties of this type to binary and write it to an
-     * BinaryEncoder.
-     *
-     * This is called when this Item is sent to a remote peer.
-     *
-     * @param {UpdateEncoderV1 | UpdateEncoderV2} encoder The encoder to write data to.
-     */
-    _write(encoder) {
-      encoder.writeTypeRef(YXmlFragmentRefID2);
-    }
-  };
-  var readYXmlFragment2 = (_decoder) => new YXmlFragment2();
-  var YXmlElement2 = class _YXmlElement extends YXmlFragment2 {
-    constructor(nodeName = "UNDEFINED") {
-      super();
-      this.nodeName = nodeName;
-      this._prelimAttrs = /* @__PURE__ */ new Map();
-    }
-    /**
-     * @type {YXmlElement|YXmlText|null}
-     */
-    get nextSibling() {
-      const n = this._item ? this._item.next : null;
-      return n ? (
-        /** @type {YXmlElement|YXmlText} */
-        /** @type {ContentType} */
-        n.content.type
-      ) : null;
-    }
-    /**
-     * @type {YXmlElement|YXmlText|null}
-     */
-    get prevSibling() {
-      const n = this._item ? this._item.prev : null;
-      return n ? (
-        /** @type {YXmlElement|YXmlText} */
-        /** @type {ContentType} */
-        n.content.type
-      ) : null;
-    }
-    /**
-     * Integrate this type into the Yjs instance.
-     *
-     * * Save this struct in the os
-     * * This type is sent to other client
-     * * Observer functions are fired
-     *
-     * @param {Doc} y The Yjs instance
-     * @param {Item} item
-     */
-    _integrate(y, item) {
-      super._integrate(y, item);
-      /** @type {Map<string, any>} */
-      this._prelimAttrs.forEach((value, key) => {
-        this.setAttribute(key, value);
-      });
-      this._prelimAttrs = null;
-    }
-    /**
-     * Creates an Item with the same effect as this Item (without position effect)
-     *
-     * @return {YXmlElement}
-     */
-    _copy() {
-      return new _YXmlElement(this.nodeName);
-    }
-    /**
-     * Makes a copy of this data type that can be included somewhere else.
-     *
-     * Note that the content is only readable _after_ it has been included somewhere in the Ydoc.
-     *
-     * @return {YXmlElement<KV>}
-     */
-    clone() {
-      const el = new _YXmlElement(this.nodeName);
-      const attrs = this.getAttributes();
-      forEach3(attrs, (value, key) => {
-        el.setAttribute(
-          key,
-          /** @type {any} */
-          value
-        );
-      });
-      el.insert(0, this.toArray().map((v) => v instanceof AbstractType2 ? v.clone() : v));
-      return el;
-    }
-    /**
-     * Returns the XML serialization of this YXmlElement.
-     * The attributes are ordered by attribute-name, so you can easily use this
-     * method to compare YXmlElements
-     *
-     * @return {string} The string representation of this type.
-     *
-     * @public
-     */
-    toString() {
-      const attrs = this.getAttributes();
-      const stringBuilder = [];
-      const keys3 = [];
-      for (const key in attrs) {
-        keys3.push(key);
-      }
-      keys3.sort();
-      const keysLen = keys3.length;
-      for (let i = 0; i < keysLen; i++) {
-        const key = keys3[i];
-        stringBuilder.push(key + '="' + attrs[key] + '"');
-      }
-      const nodeName = this.nodeName.toLocaleLowerCase();
-      const attrsString = stringBuilder.length > 0 ? " " + stringBuilder.join(" ") : "";
-      return `<${nodeName}${attrsString}>${super.toString()}</${nodeName}>`;
-    }
-    /**
-     * Removes an attribute from this YXmlElement.
-     *
-     * @param {string} attributeName The attribute name that is to be removed.
-     *
-     * @public
-     */
-    removeAttribute(attributeName) {
-      if (this.doc !== null) {
-        transact3(this.doc, (transaction) => {
-          typeMapDelete2(transaction, this, attributeName);
-        });
-      } else {
-        this._prelimAttrs.delete(attributeName);
-      }
-    }
-    /**
-     * Sets or updates an attribute.
-     *
-     * @template {keyof KV & string} KEY
-     *
-     * @param {KEY} attributeName The attribute name that is to be set.
-     * @param {KV[KEY]} attributeValue The attribute value that is to be set.
-     *
-     * @public
-     */
-    setAttribute(attributeName, attributeValue) {
-      if (this.doc !== null) {
-        transact3(this.doc, (transaction) => {
-          typeMapSet2(transaction, this, attributeName, attributeValue);
-        });
-      } else {
-        this._prelimAttrs.set(attributeName, attributeValue);
-      }
-    }
-    /**
-     * Returns an attribute value that belongs to the attribute name.
-     *
-     * @template {keyof KV & string} KEY
-     *
-     * @param {KEY} attributeName The attribute name that identifies the
-     *                               queried value.
-     * @return {KV[KEY]|undefined} The queried attribute value.
-     *
-     * @public
-     */
-    getAttribute(attributeName) {
-      return (
-        /** @type {any} */
-        typeMapGet2(this, attributeName)
-      );
-    }
-    /**
-     * Returns whether an attribute exists
-     *
-     * @param {string} attributeName The attribute name to check for existence.
-     * @return {boolean} whether the attribute exists.
-     *
-     * @public
-     */
-    hasAttribute(attributeName) {
-      return (
-        /** @type {any} */
-        typeMapHas2(this, attributeName)
-      );
-    }
-    /**
-     * Returns all attribute name/value pairs in a JSON Object.
-     *
-     * @param {Snapshot} [snapshot]
-     * @return {{ [Key in Extract<keyof KV,string>]?: KV[Key]}} A JSON Object that describes the attributes.
-     *
-     * @public
-     */
-    getAttributes(snapshot2) {
-      return (
-        /** @type {any} */
-        snapshot2 ? typeMapGetAllSnapshot2(this, snapshot2) : typeMapGetAll2(this)
-      );
-    }
-    /**
-     * Creates a Dom Element that mirrors this YXmlElement.
-     *
-     * @param {Document} [_document=document] The document object (you must define
-     *                                        this when calling this method in
-     *                                        nodejs)
-     * @param {Object<string, any>} [hooks={}] Optional property to customize how hooks
-     *                                             are presented in the DOM
-     * @param {any} [binding] You should not set this property. This is
-     *                               used if DomBinding wants to create a
-     *                               association to the created DOM type.
-     * @return {Node} The {@link https://developer.mozilla.org/en-US/docs/Web/API/Element|Dom Element}
-     *
-     * @public
-     */
-    toDOM(_document = document, hooks = {}, binding) {
-      const dom = _document.createElement(this.nodeName);
-      const attrs = this.getAttributes();
-      for (const key in attrs) {
-        const value = attrs[key];
-        if (typeof value === "string") {
-          dom.setAttribute(key, value);
-        }
-      }
-      typeListForEach2(this, (yxml) => {
-        dom.appendChild(yxml.toDOM(_document, hooks, binding));
-      });
-      if (binding !== void 0) {
-        binding._createAssociation(dom, this);
-      }
-      return dom;
-    }
-    /**
-     * Transform the properties of this type to binary and write it to an
-     * BinaryEncoder.
-     *
-     * This is called when this Item is sent to a remote peer.
-     *
-     * @param {UpdateEncoderV1 | UpdateEncoderV2} encoder The encoder to write data to.
-     */
-    _write(encoder) {
-      encoder.writeTypeRef(YXmlElementRefID2);
-      encoder.writeKey(this.nodeName);
-    }
-  };
-  var readYXmlElement2 = (decoder) => new YXmlElement2(decoder.readKey());
-  var YXmlEvent2 = class extends YEvent2 {
-    /**
-     * @param {YXmlElement|YXmlText|YXmlFragment} target The target on which the event is created.
-     * @param {Set<string|null>} subs The set of changed attributes. `null` is included if the
-     *                   child list changed.
-     * @param {Transaction} transaction The transaction instance with which the
-     *                                  change was created.
-     */
-    constructor(target, subs, transaction) {
-      super(target, transaction);
-      this.childListChanged = false;
-      this.attributesChanged = /* @__PURE__ */ new Set();
-      subs.forEach((sub) => {
-        if (sub === null) {
-          this.childListChanged = true;
-        } else {
-          this.attributesChanged.add(sub);
-        }
-      });
-    }
-  };
-  var YXmlHook2 = class _YXmlHook extends YMap2 {
-    /**
-     * @param {string} hookName nodeName of the Dom Node.
-     */
-    constructor(hookName) {
-      super();
-      this.hookName = hookName;
-    }
-    /**
-     * Creates an Item with the same effect as this Item (without position effect)
-     */
-    _copy() {
-      return new _YXmlHook(this.hookName);
-    }
-    /**
-     * Makes a copy of this data type that can be included somewhere else.
-     *
-     * Note that the content is only readable _after_ it has been included somewhere in the Ydoc.
-     *
-     * @return {YXmlHook}
-     */
-    clone() {
-      const el = new _YXmlHook(this.hookName);
-      this.forEach((value, key) => {
-        el.set(key, value);
-      });
-      return el;
-    }
-    /**
-     * Creates a Dom Element that mirrors this YXmlElement.
-     *
-     * @param {Document} [_document=document] The document object (you must define
-     *                                        this when calling this method in
-     *                                        nodejs)
-     * @param {Object.<string, any>} [hooks] Optional property to customize how hooks
-     *                                             are presented in the DOM
-     * @param {any} [binding] You should not set this property. This is
-     *                               used if DomBinding wants to create a
-     *                               association to the created DOM type
-     * @return {Element} The {@link https://developer.mozilla.org/en-US/docs/Web/API/Element|Dom Element}
-     *
-     * @public
-     */
-    toDOM(_document = document, hooks = {}, binding) {
-      const hook = hooks[this.hookName];
-      let dom;
-      if (hook !== void 0) {
-        dom = hook.createDom(this);
-      } else {
-        dom = document.createElement(this.hookName);
-      }
-      dom.setAttribute("data-yjs-hook", this.hookName);
-      if (binding !== void 0) {
-        binding._createAssociation(dom, this);
-      }
-      return dom;
-    }
-    /**
-     * Transform the properties of this type to binary and write it to an
-     * BinaryEncoder.
-     *
-     * This is called when this Item is sent to a remote peer.
-     *
-     * @param {UpdateEncoderV1 | UpdateEncoderV2} encoder The encoder to write data to.
-     */
-    _write(encoder) {
-      encoder.writeTypeRef(YXmlHookRefID2);
-      encoder.writeKey(this.hookName);
-    }
-  };
-  var readYXmlHook2 = (decoder) => new YXmlHook2(decoder.readKey());
-  var YXmlText2 = class _YXmlText extends YText2 {
-    /**
-     * @type {YXmlElement|YXmlText|null}
-     */
-    get nextSibling() {
-      const n = this._item ? this._item.next : null;
-      return n ? (
-        /** @type {YXmlElement|YXmlText} */
-        /** @type {ContentType} */
-        n.content.type
-      ) : null;
-    }
-    /**
-     * @type {YXmlElement|YXmlText|null}
-     */
-    get prevSibling() {
-      const n = this._item ? this._item.prev : null;
-      return n ? (
-        /** @type {YXmlElement|YXmlText} */
-        /** @type {ContentType} */
-        n.content.type
-      ) : null;
-    }
-    _copy() {
-      return new _YXmlText();
-    }
-    /**
-     * Makes a copy of this data type that can be included somewhere else.
-     *
-     * Note that the content is only readable _after_ it has been included somewhere in the Ydoc.
-     *
-     * @return {YXmlText}
-     */
-    clone() {
-      const text3 = new _YXmlText();
-      text3.applyDelta(this.toDelta());
-      return text3;
-    }
-    /**
-     * Creates a Dom Element that mirrors this YXmlText.
-     *
-     * @param {Document} [_document=document] The document object (you must define
-     *                                        this when calling this method in
-     *                                        nodejs)
-     * @param {Object<string, any>} [hooks] Optional property to customize how hooks
-     *                                             are presented in the DOM
-     * @param {any} [binding] You should not set this property. This is
-     *                               used if DomBinding wants to create a
-     *                               association to the created DOM type.
-     * @return {Text} The {@link https://developer.mozilla.org/en-US/docs/Web/API/Element|Dom Element}
-     *
-     * @public
-     */
-    toDOM(_document = document, hooks, binding) {
-      const dom = _document.createTextNode(this.toString());
-      if (binding !== void 0) {
-        binding._createAssociation(dom, this);
-      }
-      return dom;
-    }
-    toString() {
-      return this.toDelta().map((delta) => {
-        const nestedNodes = [];
-        for (const nodeName in delta.attributes) {
-          const attrs = [];
-          for (const key in delta.attributes[nodeName]) {
-            attrs.push({ key, value: delta.attributes[nodeName][key] });
-          }
-          attrs.sort((a, b) => a.key < b.key ? -1 : 1);
-          nestedNodes.push({ nodeName, attrs });
-        }
-        nestedNodes.sort((a, b) => a.nodeName < b.nodeName ? -1 : 1);
-        let str = "";
-        for (let i = 0; i < nestedNodes.length; i++) {
-          const node = nestedNodes[i];
-          str += `<${node.nodeName}`;
-          for (let j = 0; j < node.attrs.length; j++) {
-            const attr = node.attrs[j];
-            str += ` ${attr.key}="${attr.value}"`;
-          }
-          str += ">";
-        }
-        str += delta.insert;
-        for (let i = nestedNodes.length - 1; i >= 0; i--) {
-          str += `</${nestedNodes[i].nodeName}>`;
-        }
-        return str;
-      }).join("");
-    }
-    /**
-     * @return {string}
-     */
-    toJSON() {
-      return this.toString();
-    }
-    /**
-     * @param {UpdateEncoderV1 | UpdateEncoderV2} encoder
-     */
-    _write(encoder) {
-      encoder.writeTypeRef(YXmlTextRefID2);
-    }
-  };
-  var readYXmlText2 = (decoder) => new YXmlText2();
-  var AbstractStruct2 = class {
-    /**
-     * @param {ID} id
-     * @param {number} length
-     */
-    constructor(id3, length4) {
-      this.id = id3;
-      this.length = length4;
-    }
-    /**
-     * @type {boolean}
-     */
-    get deleted() {
-      throw methodUnimplemented2();
-    }
-    /**
-     * Merge this struct with the item to the right.
-     * This method is already assuming that `this.id.clock + this.length === this.id.clock`.
-     * Also this method does *not* remove right from StructStore!
-     * @param {AbstractStruct} right
-     * @return {boolean} whether this merged with right
-     */
-    mergeWith(right) {
-      return false;
-    }
-    /**
-     * @param {UpdateEncoderV1 | UpdateEncoderV2} encoder The encoder to write data to.
-     * @param {number} offset
-     * @param {number} encodingRef
-     */
-    write(encoder, offset, encodingRef) {
-      throw methodUnimplemented2();
-    }
-    /**
-     * @param {Transaction} transaction
-     * @param {number} offset
-     */
-    integrate(transaction, offset) {
-      throw methodUnimplemented2();
-    }
-  };
-  var structGCRefNumber2 = 0;
-  var GC2 = class extends AbstractStruct2 {
-    get deleted() {
-      return true;
-    }
-    delete() {
-    }
-    /**
-     * @param {GC} right
-     * @return {boolean}
-     */
-    mergeWith(right) {
-      if (this.constructor !== right.constructor) {
-        return false;
-      }
-      this.length += right.length;
-      return true;
-    }
-    /**
-     * @param {Transaction} transaction
-     * @param {number} offset
-     */
-    integrate(transaction, offset) {
-      if (offset > 0) {
-        this.id.clock += offset;
-        this.length -= offset;
-      }
-      addStruct2(transaction.doc.store, this);
-    }
-    /**
-     * @param {UpdateEncoderV1 | UpdateEncoderV2} encoder
-     * @param {number} offset
-     */
-    write(encoder, offset) {
-      encoder.writeInfo(structGCRefNumber2);
-      encoder.writeLen(this.length - offset);
-    }
-    /**
-     * @param {Transaction} transaction
-     * @param {StructStore} store
-     * @return {null | number}
-     */
-    getMissing(transaction, store) {
-      return null;
-    }
-  };
-  var ContentBinary2 = class _ContentBinary {
-    /**
-     * @param {Uint8Array} content
-     */
-    constructor(content) {
-      this.content = content;
-    }
-    /**
-     * @return {number}
-     */
-    getLength() {
-      return 1;
-    }
-    /**
-     * @return {Array<any>}
-     */
-    getContent() {
-      return [this.content];
-    }
-    /**
-     * @return {boolean}
-     */
-    isCountable() {
-      return true;
-    }
-    /**
-     * @return {ContentBinary}
-     */
-    copy() {
-      return new _ContentBinary(this.content);
-    }
-    /**
-     * @param {number} offset
-     * @return {ContentBinary}
-     */
-    splice(offset) {
-      throw methodUnimplemented2();
-    }
-    /**
-     * @param {ContentBinary} right
-     * @return {boolean}
-     */
-    mergeWith(right) {
-      return false;
-    }
-    /**
-     * @param {Transaction} transaction
-     * @param {Item} item
-     */
-    integrate(transaction, item) {
-    }
-    /**
-     * @param {Transaction} transaction
-     */
-    delete(transaction) {
-    }
-    /**
-     * @param {StructStore} store
-     */
-    gc(store) {
-    }
-    /**
-     * @param {UpdateEncoderV1 | UpdateEncoderV2} encoder
-     * @param {number} offset
-     */
-    write(encoder, offset) {
-      encoder.writeBuf(this.content);
-    }
-    /**
-     * @return {number}
-     */
-    getRef() {
-      return 3;
-    }
-  };
-  var readContentBinary2 = (decoder) => new ContentBinary2(decoder.readBuf());
-  var ContentDeleted2 = class _ContentDeleted {
-    /**
-     * @param {number} len
-     */
-    constructor(len) {
-      this.len = len;
-    }
-    /**
-     * @return {number}
-     */
-    getLength() {
-      return this.len;
-    }
-    /**
-     * @return {Array<any>}
-     */
-    getContent() {
-      return [];
-    }
-    /**
-     * @return {boolean}
-     */
-    isCountable() {
-      return false;
-    }
-    /**
-     * @return {ContentDeleted}
-     */
-    copy() {
-      return new _ContentDeleted(this.len);
-    }
-    /**
-     * @param {number} offset
-     * @return {ContentDeleted}
-     */
-    splice(offset) {
-      const right = new _ContentDeleted(this.len - offset);
-      this.len = offset;
-      return right;
-    }
-    /**
-     * @param {ContentDeleted} right
-     * @return {boolean}
-     */
-    mergeWith(right) {
-      this.len += right.len;
-      return true;
-    }
-    /**
-     * @param {Transaction} transaction
-     * @param {Item} item
-     */
-    integrate(transaction, item) {
-      addToDeleteSet2(transaction.deleteSet, item.id.client, item.id.clock, this.len);
-      item.markDeleted();
-    }
-    /**
-     * @param {Transaction} transaction
-     */
-    delete(transaction) {
-    }
-    /**
-     * @param {StructStore} store
-     */
-    gc(store) {
-    }
-    /**
-     * @param {UpdateEncoderV1 | UpdateEncoderV2} encoder
-     * @param {number} offset
-     */
-    write(encoder, offset) {
-      encoder.writeLen(this.len - offset);
-    }
-    /**
-     * @return {number}
-     */
-    getRef() {
-      return 1;
-    }
-  };
-  var readContentDeleted2 = (decoder) => new ContentDeleted2(decoder.readLen());
-  var createDocFromOpts2 = (guid, opts) => new Doc2({ guid, ...opts, shouldLoad: opts.shouldLoad || opts.autoLoad || false });
-  var ContentDoc2 = class _ContentDoc {
-    /**
-     * @param {Doc} doc
-     */
-    constructor(doc3) {
-      if (doc3._item) {
-        console.error("This document was already integrated as a sub-document. You should create a second instance instead with the same guid.");
-      }
-      this.doc = doc3;
-      const opts = {};
-      this.opts = opts;
-      if (!doc3.gc) {
-        opts.gc = false;
-      }
-      if (doc3.autoLoad) {
-        opts.autoLoad = true;
-      }
-      if (doc3.meta !== null) {
-        opts.meta = doc3.meta;
-      }
-    }
-    /**
-     * @return {number}
-     */
-    getLength() {
-      return 1;
-    }
-    /**
-     * @return {Array<any>}
-     */
-    getContent() {
-      return [this.doc];
-    }
-    /**
-     * @return {boolean}
-     */
-    isCountable() {
-      return true;
-    }
-    /**
-     * @return {ContentDoc}
-     */
-    copy() {
-      return new _ContentDoc(createDocFromOpts2(this.doc.guid, this.opts));
-    }
-    /**
-     * @param {number} offset
-     * @return {ContentDoc}
-     */
-    splice(offset) {
-      throw methodUnimplemented2();
-    }
-    /**
-     * @param {ContentDoc} right
-     * @return {boolean}
-     */
-    mergeWith(right) {
-      return false;
-    }
-    /**
-     * @param {Transaction} transaction
-     * @param {Item} item
-     */
-    integrate(transaction, item) {
-      this.doc._item = item;
-      transaction.subdocsAdded.add(this.doc);
-      if (this.doc.shouldLoad) {
-        transaction.subdocsLoaded.add(this.doc);
-      }
-    }
-    /**
-     * @param {Transaction} transaction
-     */
-    delete(transaction) {
-      if (transaction.subdocsAdded.has(this.doc)) {
-        transaction.subdocsAdded.delete(this.doc);
-      } else {
-        transaction.subdocsRemoved.add(this.doc);
-      }
-    }
-    /**
-     * @param {StructStore} store
-     */
-    gc(store) {
-    }
-    /**
-     * @param {UpdateEncoderV1 | UpdateEncoderV2} encoder
-     * @param {number} offset
-     */
-    write(encoder, offset) {
-      encoder.writeString(this.doc.guid);
-      encoder.writeAny(this.opts);
-    }
-    /**
-     * @return {number}
-     */
-    getRef() {
-      return 9;
-    }
-  };
-  var readContentDoc2 = (decoder) => new ContentDoc2(createDocFromOpts2(decoder.readString(), decoder.readAny()));
-  var ContentEmbed2 = class _ContentEmbed {
-    /**
-     * @param {Object} embed
-     */
-    constructor(embed) {
-      this.embed = embed;
-    }
-    /**
-     * @return {number}
-     */
-    getLength() {
-      return 1;
-    }
-    /**
-     * @return {Array<any>}
-     */
-    getContent() {
-      return [this.embed];
-    }
-    /**
-     * @return {boolean}
-     */
-    isCountable() {
-      return true;
-    }
-    /**
-     * @return {ContentEmbed}
-     */
-    copy() {
-      return new _ContentEmbed(this.embed);
-    }
-    /**
-     * @param {number} offset
-     * @return {ContentEmbed}
-     */
-    splice(offset) {
-      throw methodUnimplemented2();
-    }
-    /**
-     * @param {ContentEmbed} right
-     * @return {boolean}
-     */
-    mergeWith(right) {
-      return false;
-    }
-    /**
-     * @param {Transaction} transaction
-     * @param {Item} item
-     */
-    integrate(transaction, item) {
-    }
-    /**
-     * @param {Transaction} transaction
-     */
-    delete(transaction) {
-    }
-    /**
-     * @param {StructStore} store
-     */
-    gc(store) {
-    }
-    /**
-     * @param {UpdateEncoderV1 | UpdateEncoderV2} encoder
-     * @param {number} offset
-     */
-    write(encoder, offset) {
-      encoder.writeJSON(this.embed);
-    }
-    /**
-     * @return {number}
-     */
-    getRef() {
-      return 5;
-    }
-  };
-  var readContentEmbed2 = (decoder) => new ContentEmbed2(decoder.readJSON());
-  var ContentFormat2 = class _ContentFormat {
-    /**
-     * @param {string} key
-     * @param {Object} value
-     */
-    constructor(key, value) {
-      this.key = key;
-      this.value = value;
-    }
-    /**
-     * @return {number}
-     */
-    getLength() {
-      return 1;
-    }
-    /**
-     * @return {Array<any>}
-     */
-    getContent() {
-      return [];
-    }
-    /**
-     * @return {boolean}
-     */
-    isCountable() {
-      return false;
-    }
-    /**
-     * @return {ContentFormat}
-     */
-    copy() {
-      return new _ContentFormat(this.key, this.value);
-    }
-    /**
-     * @param {number} _offset
-     * @return {ContentFormat}
-     */
-    splice(_offset) {
-      throw methodUnimplemented2();
-    }
-    /**
-     * @param {ContentFormat} _right
-     * @return {boolean}
-     */
-    mergeWith(_right) {
-      return false;
-    }
-    /**
-     * @param {Transaction} _transaction
-     * @param {Item} item
-     */
-    integrate(_transaction, item) {
-      const p = (
-        /** @type {YText} */
-        item.parent
-      );
-      p._searchMarker = null;
-      p._hasFormatting = true;
-    }
-    /**
-     * @param {Transaction} transaction
-     */
-    delete(transaction) {
-    }
-    /**
-     * @param {StructStore} store
-     */
-    gc(store) {
-    }
-    /**
-     * @param {UpdateEncoderV1 | UpdateEncoderV2} encoder
-     * @param {number} offset
-     */
-    write(encoder, offset) {
-      encoder.writeKey(this.key);
-      encoder.writeJSON(this.value);
-    }
-    /**
-     * @return {number}
-     */
-    getRef() {
-      return 6;
-    }
-  };
-  var readContentFormat2 = (decoder) => new ContentFormat2(decoder.readKey(), decoder.readJSON());
-  var ContentJSON2 = class _ContentJSON {
-    /**
-     * @param {Array<any>} arr
-     */
-    constructor(arr) {
-      this.arr = arr;
-    }
-    /**
-     * @return {number}
-     */
-    getLength() {
-      return this.arr.length;
-    }
-    /**
-     * @return {Array<any>}
-     */
-    getContent() {
-      return this.arr;
-    }
-    /**
-     * @return {boolean}
-     */
-    isCountable() {
-      return true;
-    }
-    /**
-     * @return {ContentJSON}
-     */
-    copy() {
-      return new _ContentJSON(this.arr);
-    }
-    /**
-     * @param {number} offset
-     * @return {ContentJSON}
-     */
-    splice(offset) {
-      const right = new _ContentJSON(this.arr.slice(offset));
-      this.arr = this.arr.slice(0, offset);
-      return right;
-    }
-    /**
-     * @param {ContentJSON} right
-     * @return {boolean}
-     */
-    mergeWith(right) {
-      this.arr = this.arr.concat(right.arr);
-      return true;
-    }
-    /**
-     * @param {Transaction} transaction
-     * @param {Item} item
-     */
-    integrate(transaction, item) {
-    }
-    /**
-     * @param {Transaction} transaction
-     */
-    delete(transaction) {
-    }
-    /**
-     * @param {StructStore} store
-     */
-    gc(store) {
-    }
-    /**
-     * @param {UpdateEncoderV1 | UpdateEncoderV2} encoder
-     * @param {number} offset
-     */
-    write(encoder, offset) {
-      const len = this.arr.length;
-      encoder.writeLen(len - offset);
-      for (let i = offset; i < len; i++) {
-        const c = this.arr[i];
-        encoder.writeString(c === void 0 ? "undefined" : JSON.stringify(c));
-      }
-    }
-    /**
-     * @return {number}
-     */
-    getRef() {
-      return 2;
-    }
-  };
-  var readContentJSON2 = (decoder) => {
-    const len = decoder.readLen();
-    const cs = [];
-    for (let i = 0; i < len; i++) {
-      const c = decoder.readString();
-      if (c === "undefined") {
-        cs.push(void 0);
-      } else {
-        cs.push(JSON.parse(c));
-      }
-    }
-    return new ContentJSON2(cs);
-  };
-  var isDevMode2 = getVariable2("node_env") === "development";
-  var ContentAny2 = class _ContentAny {
-    /**
-     * @param {Array<any>} arr
-     */
-    constructor(arr) {
-      this.arr = arr;
-      isDevMode2 && deepFreeze2(arr);
-    }
-    /**
-     * @return {number}
-     */
-    getLength() {
-      return this.arr.length;
-    }
-    /**
-     * @return {Array<any>}
-     */
-    getContent() {
-      return this.arr;
-    }
-    /**
-     * @return {boolean}
-     */
-    isCountable() {
-      return true;
-    }
-    /**
-     * @return {ContentAny}
-     */
-    copy() {
-      return new _ContentAny(this.arr);
-    }
-    /**
-     * @param {number} offset
-     * @return {ContentAny}
-     */
-    splice(offset) {
-      const right = new _ContentAny(this.arr.slice(offset));
-      this.arr = this.arr.slice(0, offset);
-      return right;
-    }
-    /**
-     * @param {ContentAny} right
-     * @return {boolean}
-     */
-    mergeWith(right) {
-      this.arr = this.arr.concat(right.arr);
-      return true;
-    }
-    /**
-     * @param {Transaction} transaction
-     * @param {Item} item
-     */
-    integrate(transaction, item) {
-    }
-    /**
-     * @param {Transaction} transaction
-     */
-    delete(transaction) {
-    }
-    /**
-     * @param {StructStore} store
-     */
-    gc(store) {
-    }
-    /**
-     * @param {UpdateEncoderV1 | UpdateEncoderV2} encoder
-     * @param {number} offset
-     */
-    write(encoder, offset) {
-      const len = this.arr.length;
-      encoder.writeLen(len - offset);
-      for (let i = offset; i < len; i++) {
-        const c = this.arr[i];
-        encoder.writeAny(c);
-      }
-    }
-    /**
-     * @return {number}
-     */
-    getRef() {
-      return 8;
-    }
-  };
-  var readContentAny2 = (decoder) => {
-    const len = decoder.readLen();
-    const cs = [];
-    for (let i = 0; i < len; i++) {
-      cs.push(decoder.readAny());
-    }
-    return new ContentAny2(cs);
-  };
-  var ContentString2 = class _ContentString {
-    /**
-     * @param {string} str
-     */
-    constructor(str) {
-      this.str = str;
-    }
-    /**
-     * @return {number}
-     */
-    getLength() {
-      return this.str.length;
-    }
-    /**
-     * @return {Array<any>}
-     */
-    getContent() {
-      return this.str.split("");
-    }
-    /**
-     * @return {boolean}
-     */
-    isCountable() {
-      return true;
-    }
-    /**
-     * @return {ContentString}
-     */
-    copy() {
-      return new _ContentString(this.str);
-    }
-    /**
-     * @param {number} offset
-     * @return {ContentString}
-     */
-    splice(offset) {
-      const right = new _ContentString(this.str.slice(offset));
-      this.str = this.str.slice(0, offset);
-      const firstCharCode = this.str.charCodeAt(offset - 1);
-      if (firstCharCode >= 55296 && firstCharCode <= 56319) {
-        this.str = this.str.slice(0, offset - 1) + "\uFFFD";
-        right.str = "\uFFFD" + right.str.slice(1);
-      }
-      return right;
-    }
-    /**
-     * @param {ContentString} right
-     * @return {boolean}
-     */
-    mergeWith(right) {
-      this.str += right.str;
-      return true;
-    }
-    /**
-     * @param {Transaction} transaction
-     * @param {Item} item
-     */
-    integrate(transaction, item) {
-    }
-    /**
-     * @param {Transaction} transaction
-     */
-    delete(transaction) {
-    }
-    /**
-     * @param {StructStore} store
-     */
-    gc(store) {
-    }
-    /**
-     * @param {UpdateEncoderV1 | UpdateEncoderV2} encoder
-     * @param {number} offset
-     */
-    write(encoder, offset) {
-      encoder.writeString(offset === 0 ? this.str : this.str.slice(offset));
-    }
-    /**
-     * @return {number}
-     */
-    getRef() {
-      return 4;
-    }
-  };
-  var readContentString2 = (decoder) => new ContentString2(decoder.readString());
-  var typeRefs2 = [
-    readYArray2,
-    readYMap2,
-    readYText2,
-    readYXmlElement2,
-    readYXmlFragment2,
-    readYXmlHook2,
-    readYXmlText2
-  ];
-  var YArrayRefID2 = 0;
-  var YMapRefID2 = 1;
-  var YTextRefID2 = 2;
-  var YXmlElementRefID2 = 3;
-  var YXmlFragmentRefID2 = 4;
-  var YXmlHookRefID2 = 5;
-  var YXmlTextRefID2 = 6;
-  var ContentType2 = class _ContentType {
-    /**
-     * @param {AbstractType<any>} type
-     */
-    constructor(type) {
-      this.type = type;
-    }
-    /**
-     * @return {number}
-     */
-    getLength() {
-      return 1;
-    }
-    /**
-     * @return {Array<any>}
-     */
-    getContent() {
-      return [this.type];
-    }
-    /**
-     * @return {boolean}
-     */
-    isCountable() {
-      return true;
-    }
-    /**
-     * @return {ContentType}
-     */
-    copy() {
-      return new _ContentType(this.type._copy());
-    }
-    /**
-     * @param {number} offset
-     * @return {ContentType}
-     */
-    splice(offset) {
-      throw methodUnimplemented2();
-    }
-    /**
-     * @param {ContentType} right
-     * @return {boolean}
-     */
-    mergeWith(right) {
-      return false;
-    }
-    /**
-     * @param {Transaction} transaction
-     * @param {Item} item
-     */
-    integrate(transaction, item) {
-      this.type._integrate(transaction.doc, item);
-    }
-    /**
-     * @param {Transaction} transaction
-     */
-    delete(transaction) {
-      let item = this.type._start;
-      while (item !== null) {
-        if (!item.deleted) {
-          item.delete(transaction);
-        } else if (item.id.clock < (transaction.beforeState.get(item.id.client) || 0)) {
-          transaction._mergeStructs.push(item);
-        }
-        item = item.right;
-      }
-      this.type._map.forEach((item2) => {
-        if (!item2.deleted) {
-          item2.delete(transaction);
-        } else if (item2.id.clock < (transaction.beforeState.get(item2.id.client) || 0)) {
-          transaction._mergeStructs.push(item2);
-        }
-      });
-      transaction.changed.delete(this.type);
-    }
-    /**
-     * @param {StructStore} store
-     */
-    gc(store) {
-      let item = this.type._start;
-      while (item !== null) {
-        item.gc(store, true);
-        item = item.right;
-      }
-      this.type._start = null;
-      this.type._map.forEach(
-        /** @param {Item | null} item */
-        (item2) => {
-          while (item2 !== null) {
-            item2.gc(store, true);
-            item2 = item2.left;
-          }
-        }
-      );
-      this.type._map = /* @__PURE__ */ new Map();
-    }
-    /**
-     * @param {UpdateEncoderV1 | UpdateEncoderV2} encoder
-     * @param {number} offset
-     */
-    write(encoder, offset) {
-      this.type._write(encoder);
-    }
-    /**
-     * @return {number}
-     */
-    getRef() {
-      return 7;
-    }
-  };
-  var readContentType2 = (decoder) => new ContentType2(typeRefs2[decoder.readTypeRef()](decoder));
-  var splitItem2 = (transaction, leftItem, diff) => {
-    const { client, clock } = leftItem.id;
-    const rightItem = new Item2(
-      createID2(client, clock + diff),
-      leftItem,
-      createID2(client, clock + diff - 1),
-      leftItem.right,
-      leftItem.rightOrigin,
-      leftItem.parent,
-      leftItem.parentSub,
-      leftItem.content.splice(diff)
-    );
-    if (leftItem.deleted) {
-      rightItem.markDeleted();
-    }
-    if (leftItem.keep) {
-      rightItem.keep = true;
-    }
-    if (leftItem.redone !== null) {
-      rightItem.redone = createID2(leftItem.redone.client, leftItem.redone.clock + diff);
-    }
-    leftItem.right = rightItem;
-    if (rightItem.right !== null) {
-      rightItem.right.left = rightItem;
-    }
-    transaction._mergeStructs.push(rightItem);
-    if (rightItem.parentSub !== null && rightItem.right === null) {
-      rightItem.parent._map.set(rightItem.parentSub, rightItem);
-    }
-    leftItem.length = diff;
-    return rightItem;
-  };
-  var Item2 = class _Item extends AbstractStruct2 {
-    /**
-     * @param {ID} id
-     * @param {Item | null} left
-     * @param {ID | null} origin
-     * @param {Item | null} right
-     * @param {ID | null} rightOrigin
-     * @param {AbstractType<any>|ID|null} parent Is a type if integrated, is null if it is possible to copy parent from left or right, is ID before integration to search for it.
-     * @param {string | null} parentSub
-     * @param {AbstractContent} content
-     */
-    constructor(id3, left, origin, right, rightOrigin, parent, parentSub, content) {
-      super(id3, content.getLength());
-      this.origin = origin;
-      this.left = left;
-      this.right = right;
-      this.rightOrigin = rightOrigin;
-      this.parent = parent;
-      this.parentSub = parentSub;
-      this.redone = null;
-      this.content = content;
-      this.info = this.content.isCountable() ? BIT210 : 0;
-    }
-    /**
-     * This is used to mark the item as an indexed fast-search marker
-     *
-     * @type {boolean}
-     */
-    set marker(isMarked) {
-      if ((this.info & BIT42) > 0 !== isMarked) {
-        this.info ^= BIT42;
-      }
-    }
-    get marker() {
-      return (this.info & BIT42) > 0;
-    }
-    /**
-     * If true, do not garbage collect this Item.
-     */
-    get keep() {
-      return (this.info & BIT110) > 0;
-    }
-    set keep(doKeep) {
-      if (this.keep !== doKeep) {
-        this.info ^= BIT110;
-      }
-    }
-    get countable() {
-      return (this.info & BIT210) > 0;
-    }
-    /**
-     * Whether this item was deleted or not.
-     * @type {Boolean}
-     */
-    get deleted() {
-      return (this.info & BIT33) > 0;
-    }
-    set deleted(doDelete) {
-      if (this.deleted !== doDelete) {
-        this.info ^= BIT33;
-      }
-    }
-    markDeleted() {
-      this.info |= BIT33;
-    }
-    /**
-     * Return the creator clientID of the missing op or define missing items and return null.
-     *
-     * @param {Transaction} transaction
-     * @param {StructStore} store
-     * @return {null | number}
-     */
-    getMissing(transaction, store) {
-      if (this.origin && this.origin.client !== this.id.client && this.origin.clock >= getState2(store, this.origin.client)) {
-        return this.origin.client;
-      }
-      if (this.rightOrigin && this.rightOrigin.client !== this.id.client && this.rightOrigin.clock >= getState2(store, this.rightOrigin.client)) {
-        return this.rightOrigin.client;
-      }
-      if (this.parent && this.parent.constructor === ID2 && this.id.client !== this.parent.client && this.parent.clock >= getState2(store, this.parent.client)) {
-        return this.parent.client;
-      }
-      if (this.origin) {
-        this.left = getItemCleanEnd2(transaction, store, this.origin);
-        this.origin = this.left.lastId;
-      }
-      if (this.rightOrigin) {
-        this.right = getItemCleanStart2(transaction, this.rightOrigin);
-        this.rightOrigin = this.right.id;
-      }
-      if (this.left && this.left.constructor === GC2 || this.right && this.right.constructor === GC2) {
-        this.parent = null;
-      } else if (!this.parent) {
-        if (this.left && this.left.constructor === _Item) {
-          this.parent = this.left.parent;
-          this.parentSub = this.left.parentSub;
-        } else if (this.right && this.right.constructor === _Item) {
-          this.parent = this.right.parent;
-          this.parentSub = this.right.parentSub;
-        }
-      } else if (this.parent.constructor === ID2) {
-        const parentItem = getItem2(store, this.parent);
-        if (parentItem.constructor === GC2) {
-          this.parent = null;
-        } else {
-          this.parent = /** @type {ContentType} */
-          parentItem.content.type;
-        }
-      }
-      return null;
-    }
-    /**
-     * @param {Transaction} transaction
-     * @param {number} offset
-     */
-    integrate(transaction, offset) {
-      if (offset > 0) {
-        this.id.clock += offset;
-        this.left = getItemCleanEnd2(transaction, transaction.doc.store, createID2(this.id.client, this.id.clock - 1));
-        this.origin = this.left.lastId;
-        this.content = this.content.splice(offset);
-        this.length -= offset;
-      }
-      if (this.parent) {
-        if (!this.left && (!this.right || this.right.left !== null) || this.left && this.left.right !== this.right) {
-          let left = this.left;
-          let o;
-          if (left !== null) {
-            o = left.right;
-          } else if (this.parentSub !== null) {
-            o = /** @type {AbstractType<any>} */
-            this.parent._map.get(this.parentSub) || null;
-            while (o !== null && o.left !== null) {
-              o = o.left;
-            }
-          } else {
-            o = /** @type {AbstractType<any>} */
-            this.parent._start;
-          }
-          const conflictingItems = /* @__PURE__ */ new Set();
-          const itemsBeforeOrigin = /* @__PURE__ */ new Set();
-          while (o !== null && o !== this.right) {
-            itemsBeforeOrigin.add(o);
-            conflictingItems.add(o);
-            if (compareIDs2(this.origin, o.origin)) {
-              if (o.id.client < this.id.client) {
-                left = o;
-                conflictingItems.clear();
-              } else if (compareIDs2(this.rightOrigin, o.rightOrigin)) {
-                break;
-              }
-            } else if (o.origin !== null && itemsBeforeOrigin.has(getItem2(transaction.doc.store, o.origin))) {
-              if (!conflictingItems.has(getItem2(transaction.doc.store, o.origin))) {
-                left = o;
-                conflictingItems.clear();
-              }
-            } else {
-              break;
-            }
-            o = o.right;
-          }
-          this.left = left;
-        }
-        if (this.left !== null) {
-          const right = this.left.right;
-          this.right = right;
-          this.left.right = this;
-        } else {
-          let r;
-          if (this.parentSub !== null) {
-            r = /** @type {AbstractType<any>} */
-            this.parent._map.get(this.parentSub) || null;
-            while (r !== null && r.left !== null) {
-              r = r.left;
-            }
-          } else {
-            r = /** @type {AbstractType<any>} */
-            this.parent._start;
-            this.parent._start = this;
-          }
-          this.right = r;
-        }
-        if (this.right !== null) {
-          this.right.left = this;
-        } else if (this.parentSub !== null) {
-          this.parent._map.set(this.parentSub, this);
-          if (this.left !== null) {
-            this.left.delete(transaction);
-          }
-        }
-        if (this.parentSub === null && this.countable && !this.deleted) {
-          this.parent._length += this.length;
-        }
-        addStruct2(transaction.doc.store, this);
-        this.content.integrate(transaction, this);
-        addChangedTypeToTransaction2(
-          transaction,
-          /** @type {AbstractType<any>} */
-          this.parent,
-          this.parentSub
-        );
-        if (
-          /** @type {AbstractType<any>} */
-          this.parent._item !== null && /** @type {AbstractType<any>} */
-          this.parent._item.deleted || this.parentSub !== null && this.right !== null
-        ) {
-          this.delete(transaction);
-        }
-      } else {
-        new GC2(this.id, this.length).integrate(transaction, 0);
-      }
-    }
-    /**
-     * Returns the next non-deleted item
-     */
-    get next() {
-      let n = this.right;
-      while (n !== null && n.deleted) {
-        n = n.right;
-      }
-      return n;
-    }
-    /**
-     * Returns the previous non-deleted item
-     */
-    get prev() {
-      let n = this.left;
-      while (n !== null && n.deleted) {
-        n = n.left;
-      }
-      return n;
-    }
-    /**
-     * Computes the last content address of this Item.
-     */
-    get lastId() {
-      return this.length === 1 ? this.id : createID2(this.id.client, this.id.clock + this.length - 1);
-    }
-    /**
-     * Try to merge two items
-     *
-     * @param {Item} right
-     * @return {boolean}
-     */
-    mergeWith(right) {
-      if (this.constructor === right.constructor && compareIDs2(right.origin, this.lastId) && this.right === right && compareIDs2(this.rightOrigin, right.rightOrigin) && this.id.client === right.id.client && this.id.clock + this.length === right.id.clock && this.deleted === right.deleted && this.redone === null && right.redone === null && this.content.constructor === right.content.constructor && this.content.mergeWith(right.content)) {
-        const searchMarker = (
-          /** @type {AbstractType<any>} */
-          this.parent._searchMarker
-        );
-        if (searchMarker) {
-          searchMarker.forEach((marker) => {
-            if (marker.p === right) {
-              marker.p = this;
-              if (!this.deleted && this.countable) {
-                marker.index -= this.length;
-              }
-            }
-          });
-        }
-        if (right.keep) {
-          this.keep = true;
-        }
-        this.right = right.right;
-        if (this.right !== null) {
-          this.right.left = this;
-        }
-        this.length += right.length;
-        return true;
-      }
-      return false;
-    }
-    /**
-     * Mark this Item as deleted.
-     *
-     * @param {Transaction} transaction
-     */
-    delete(transaction) {
-      if (!this.deleted) {
-        const parent = (
-          /** @type {AbstractType<any>} */
-          this.parent
-        );
-        if (this.countable && this.parentSub === null) {
-          parent._length -= this.length;
-        }
-        this.markDeleted();
-        addToDeleteSet2(transaction.deleteSet, this.id.client, this.id.clock, this.length);
-        addChangedTypeToTransaction2(transaction, parent, this.parentSub);
-        this.content.delete(transaction);
-      }
-    }
-    /**
-     * @param {StructStore} store
-     * @param {boolean} parentGCd
-     */
-    gc(store, parentGCd) {
-      if (!this.deleted) {
-        throw unexpectedCase2();
-      }
-      this.content.gc(store);
-      if (parentGCd) {
-        replaceStruct2(store, this, new GC2(this.id, this.length));
-      } else {
-        this.content = new ContentDeleted2(this.length);
-      }
-    }
-    /**
-     * Transform the properties of this type to binary and write it to an
-     * BinaryEncoder.
-     *
-     * This is called when this Item is sent to a remote peer.
-     *
-     * @param {UpdateEncoderV1 | UpdateEncoderV2} encoder The encoder to write data to.
-     * @param {number} offset
-     */
-    write(encoder, offset) {
-      const origin = offset > 0 ? createID2(this.id.client, this.id.clock + offset - 1) : this.origin;
-      const rightOrigin = this.rightOrigin;
-      const parentSub = this.parentSub;
-      const info = this.content.getRef() & BITS52 | (origin === null ? 0 : BIT82) | // origin is defined
-      (rightOrigin === null ? 0 : BIT72) | // right origin is defined
-      (parentSub === null ? 0 : BIT62);
-      encoder.writeInfo(info);
-      if (origin !== null) {
-        encoder.writeLeftID(origin);
-      }
-      if (rightOrigin !== null) {
-        encoder.writeRightID(rightOrigin);
-      }
-      if (origin === null && rightOrigin === null) {
-        const parent = (
-          /** @type {AbstractType<any>} */
-          this.parent
-        );
-        if (parent._item !== void 0) {
-          const parentItem = parent._item;
-          if (parentItem === null) {
-            const ykey = findRootTypeKey2(parent);
-            encoder.writeParentInfo(true);
-            encoder.writeString(ykey);
-          } else {
-            encoder.writeParentInfo(false);
-            encoder.writeLeftID(parentItem.id);
-          }
-        } else if (parent.constructor === String) {
-          encoder.writeParentInfo(true);
-          encoder.writeString(parent);
-        } else if (parent.constructor === ID2) {
-          encoder.writeParentInfo(false);
-          encoder.writeLeftID(parent);
-        } else {
-          unexpectedCase2();
-        }
-        if (parentSub !== null) {
-          encoder.writeString(parentSub);
-        }
-      }
-      this.content.write(encoder, offset);
-    }
-  };
-  var readItemContent2 = (decoder, info) => contentRefs2[info & BITS52](decoder);
-  var contentRefs2 = [
-    () => {
-      unexpectedCase2();
-    },
-    // GC is not ItemContent
-    readContentDeleted2,
-    // 1
-    readContentJSON2,
-    // 2
-    readContentBinary2,
-    // 3
-    readContentString2,
-    // 4
-    readContentEmbed2,
-    // 5
-    readContentFormat2,
-    // 6
-    readContentType2,
-    // 7
-    readContentAny2,
-    // 8
-    readContentDoc2,
-    // 9
-    () => {
-      unexpectedCase2();
-    }
-    // 10 - Skip is not ItemContent
-  ];
-  var structSkipRefNumber2 = 10;
-  var Skip2 = class extends AbstractStruct2 {
-    get deleted() {
-      return true;
-    }
-    delete() {
-    }
-    /**
-     * @param {Skip} right
-     * @return {boolean}
-     */
-    mergeWith(right) {
-      if (this.constructor !== right.constructor) {
-        return false;
-      }
-      this.length += right.length;
-      return true;
-    }
-    /**
-     * @param {Transaction} transaction
-     * @param {number} offset
-     */
-    integrate(transaction, offset) {
-      unexpectedCase2();
-    }
-    /**
-     * @param {UpdateEncoderV1 | UpdateEncoderV2} encoder
-     * @param {number} offset
-     */
-    write(encoder, offset) {
-      encoder.writeInfo(structSkipRefNumber2);
-      writeVarUint2(encoder.restEncoder, this.length - offset);
-    }
-    /**
-     * @param {Transaction} transaction
-     * @param {StructStore} store
-     * @return {null | number}
-     */
-    getMissing(transaction, store) {
-      return null;
-    }
-  };
-  var glo2 = (
-    /** @type {any} */
-    typeof globalThis !== "undefined" ? globalThis : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : {}
-  );
-  var importIdentifier2 = "__ $YJS$ __";
-  if (glo2[importIdentifier2] === true) {
-    console.error("Yjs was already imported. This breaks constructor checks and will lead to issues! - https://github.com/yjs/yjs/issues/438");
-  }
-  glo2[importIdentifier2] = true;
-
-  // ../../node_modules/lib0/broadcastchannel.js
   var channels = /* @__PURE__ */ new Map();
   var LocalStoragePolyfill = class {
     /**
@@ -20000,22 +11510,22 @@ ${err.toString()}`);
     constructor(room) {
       this.room = room;
       this.onmessage = null;
-      this._onChange = (e) => e.key === room && this.onmessage !== null && this.onmessage({ data: fromBase642(e.newValue || "") });
-      onChange2(this._onChange);
+      this._onChange = (e) => e.key === room && this.onmessage !== null && this.onmessage({ data: fromBase64(e.newValue || "") });
+      onChange(this._onChange);
     }
     /**
      * @param {ArrayBuffer} buf
      */
     postMessage(buf) {
-      varStorage2.setItem(this.room, toBase642(createUint8ArrayFromArrayBuffer2(buf)));
+      varStorage.setItem(this.room, toBase64(createUint8ArrayFromArrayBuffer(buf)));
     }
     close() {
-      offChange2(this._onChange);
+      offChange(this._onChange);
     }
   };
   var BC = typeof BroadcastChannel === "undefined" ? LocalStoragePolyfill : BroadcastChannel;
-  var getChannel = (room) => setIfUndefined3(channels, room, () => {
-    const subs = create11();
+  var getChannel = (room) => setIfUndefined(channels, room, () => {
+    const subs = create2();
     const bc = new BC(room);
     bc.onmessage = (e) => subs.forEach((sub) => sub(e.data, "broadcastchannel"));
     return {
@@ -20042,23 +11552,36 @@ ${err.toString()}`);
     c.subs.forEach((sub) => sub(data, origin));
   };
 
-  // ../../node_modules/y-protocols/sync.js
+  // node_modules/y-protocols/sync.js
+  var sync_exports = {};
+  __export(sync_exports, {
+    messageYjsSyncStep1: () => messageYjsSyncStep1,
+    messageYjsSyncStep2: () => messageYjsSyncStep2,
+    messageYjsUpdate: () => messageYjsUpdate,
+    readSyncMessage: () => readSyncMessage,
+    readSyncStep1: () => readSyncStep1,
+    readSyncStep2: () => readSyncStep2,
+    readUpdate: () => readUpdate2,
+    writeSyncStep1: () => writeSyncStep1,
+    writeSyncStep2: () => writeSyncStep2,
+    writeUpdate: () => writeUpdate
+  });
   var messageYjsSyncStep1 = 0;
   var messageYjsSyncStep2 = 1;
   var messageYjsUpdate = 2;
-  var writeSyncStep1 = (encoder, doc3) => {
-    writeVarUint2(encoder, messageYjsSyncStep1);
-    const sv = encodeStateVector2(doc3);
-    writeVarUint8Array2(encoder, sv);
+  var writeSyncStep1 = (encoder, doc2) => {
+    writeVarUint(encoder, messageYjsSyncStep1);
+    const sv = encodeStateVector(doc2);
+    writeVarUint8Array(encoder, sv);
   };
-  var writeSyncStep2 = (encoder, doc3, encodedStateVector) => {
-    writeVarUint2(encoder, messageYjsSyncStep2);
-    writeVarUint8Array2(encoder, encodeStateAsUpdate2(doc3, encodedStateVector));
+  var writeSyncStep2 = (encoder, doc2, encodedStateVector) => {
+    writeVarUint(encoder, messageYjsSyncStep2);
+    writeVarUint8Array(encoder, encodeStateAsUpdate(doc2, encodedStateVector));
   };
-  var readSyncStep1 = (decoder, encoder, doc3) => writeSyncStep2(encoder, doc3, readVarUint8Array2(decoder));
-  var readSyncStep2 = (decoder, doc3, transactionOrigin, errorHandler) => {
+  var readSyncStep1 = (decoder, encoder, doc2) => writeSyncStep2(encoder, doc2, readVarUint8Array(decoder));
+  var readSyncStep2 = (decoder, doc2, transactionOrigin, errorHandler) => {
     try {
-      applyUpdate2(doc3, readVarUint8Array2(decoder), transactionOrigin);
+      applyUpdate(doc2, readVarUint8Array(decoder), transactionOrigin);
     } catch (error) {
       if (errorHandler != null) errorHandler(
         /** @type {Error} */
@@ -20068,21 +11591,21 @@ ${err.toString()}`);
     }
   };
   var writeUpdate = (encoder, update) => {
-    writeVarUint2(encoder, messageYjsUpdate);
-    writeVarUint8Array2(encoder, update);
+    writeVarUint(encoder, messageYjsUpdate);
+    writeVarUint8Array(encoder, update);
   };
   var readUpdate2 = readSyncStep2;
-  var readSyncMessage = (decoder, encoder, doc3, transactionOrigin, errorHandler) => {
-    const messageType = readVarUint2(decoder);
+  var readSyncMessage = (decoder, encoder, doc2, transactionOrigin, errorHandler) => {
+    const messageType = readVarUint(decoder);
     switch (messageType) {
       case messageYjsSyncStep1:
-        readSyncStep1(decoder, encoder, doc3);
+        readSyncStep1(decoder, encoder, doc2);
         break;
       case messageYjsSyncStep2:
-        readSyncStep2(decoder, doc3, transactionOrigin, errorHandler);
+        readSyncStep2(decoder, doc2, transactionOrigin, errorHandler);
         break;
       case messageYjsUpdate:
-        readUpdate2(decoder, doc3, transactionOrigin, errorHandler);
+        readUpdate2(decoder, doc2, transactionOrigin, errorHandler);
         break;
       default:
         throw new Error("Unknown message type");
@@ -20090,30 +11613,49 @@ ${err.toString()}`);
     return messageType;
   };
 
-  // ../../node_modules/y-protocols/auth.js
+  // node_modules/y-protocols/auth.js
+  var auth_exports = {};
+  __export(auth_exports, {
+    messagePermissionDenied: () => messagePermissionDenied,
+    readAuthMessage: () => readAuthMessage,
+    writePermissionDenied: () => writePermissionDenied
+  });
   var messagePermissionDenied = 0;
+  var writePermissionDenied = (encoder, reason) => {
+    writeVarUint(encoder, messagePermissionDenied);
+    writeVarString(encoder, reason);
+  };
   var readAuthMessage = (decoder, y, permissionDeniedHandler2) => {
-    switch (readVarUint2(decoder)) {
+    switch (readVarUint(decoder)) {
       case messagePermissionDenied:
-        permissionDeniedHandler2(y, readVarString2(decoder));
+        permissionDeniedHandler2(y, readVarString(decoder));
     }
   };
 
-  // ../../node_modules/y-protocols/awareness.js
+  // node_modules/y-protocols/awareness.js
+  var awareness_exports = {};
+  __export(awareness_exports, {
+    Awareness: () => Awareness,
+    applyAwarenessUpdate: () => applyAwarenessUpdate,
+    encodeAwarenessUpdate: () => encodeAwarenessUpdate,
+    modifyAwarenessUpdate: () => modifyAwarenessUpdate,
+    outdatedTimeout: () => outdatedTimeout,
+    removeAwarenessStates: () => removeAwarenessStates
+  });
   var outdatedTimeout = 3e4;
-  var Awareness = class extends Observable2 {
+  var Awareness = class extends Observable {
     /**
      * @param {Y.Doc} doc
      */
-    constructor(doc3) {
+    constructor(doc2) {
       super();
-      this.doc = doc3;
-      this.clientID = doc3.clientID;
+      this.doc = doc2;
+      this.clientID = doc2.clientID;
       this.states = /* @__PURE__ */ new Map();
       this.meta = /* @__PURE__ */ new Map();
       this._checkInterval = /** @type {any} */
       setInterval(() => {
-        const now = getUnixTime2();
+        const now = getUnixTime();
         if (this.getLocalState() !== null && outdatedTimeout / 2 <= now - /** @type {{lastUpdated:number}} */
         this.meta.get(this.clientID).lastUpdated) {
           this.setLocalState(this.getLocalState());
@@ -20127,605 +11669,8 @@ ${err.toString()}`);
         if (remove2.length > 0) {
           removeAwarenessStates(this, remove2, "timeout");
         }
-      }, floor2(outdatedTimeout / 10));
-      doc3.on("destroy", () => {
-        this.destroy();
-      });
-      this.setLocalState({});
-    }
-    destroy() {
-      this.emit("destroy", [this]);
-      this.setLocalState(null);
-      super.destroy();
-      clearInterval(this._checkInterval);
-    }
-    /**
-     * @return {Object<string,any>|null}
-     */
-    getLocalState() {
-      return this.states.get(this.clientID) || null;
-    }
-    /**
-     * @param {Object<string,any>|null} state
-     */
-    setLocalState(state) {
-      const clientID = this.clientID;
-      const currLocalMeta = this.meta.get(clientID);
-      const clock = currLocalMeta === void 0 ? 0 : currLocalMeta.clock + 1;
-      const prevState = this.states.get(clientID);
-      if (state === null) {
-        this.states.delete(clientID);
-      } else {
-        this.states.set(clientID, state);
-      }
-      this.meta.set(clientID, {
-        clock,
-        lastUpdated: getUnixTime2()
-      });
-      const added = [];
-      const updated = [];
-      const filteredUpdated = [];
-      const removed = [];
-      if (state === null) {
-        removed.push(clientID);
-      } else if (prevState == null) {
-        if (state != null) {
-          added.push(clientID);
-        }
-      } else {
-        updated.push(clientID);
-        if (!equalityDeep2(prevState, state)) {
-          filteredUpdated.push(clientID);
-        }
-      }
-      if (added.length > 0 || filteredUpdated.length > 0 || removed.length > 0) {
-        this.emit("change", [{ added, updated: filteredUpdated, removed }, "local"]);
-      }
-      this.emit("update", [{ added, updated, removed }, "local"]);
-    }
-    /**
-     * @param {string} field
-     * @param {any} value
-     */
-    setLocalStateField(field, value) {
-      const state = this.getLocalState();
-      if (state !== null) {
-        this.setLocalState({
-          ...state,
-          [field]: value
-        });
-      }
-    }
-    /**
-     * @return {Map<number,Object<string,any>>}
-     */
-    getStates() {
-      return this.states;
-    }
-  };
-  var removeAwarenessStates = (awareness, clients, origin) => {
-    const removed = [];
-    for (let i = 0; i < clients.length; i++) {
-      const clientID = clients[i];
-      if (awareness.states.has(clientID)) {
-        awareness.states.delete(clientID);
-        if (clientID === awareness.clientID) {
-          const curMeta = (
-            /** @type {MetaClientState} */
-            awareness.meta.get(clientID)
-          );
-          awareness.meta.set(clientID, {
-            clock: curMeta.clock + 1,
-            lastUpdated: getUnixTime2()
-          });
-        }
-        removed.push(clientID);
-      }
-    }
-    if (removed.length > 0) {
-      awareness.emit("change", [{ added: [], updated: [], removed }, origin]);
-      awareness.emit("update", [{ added: [], updated: [], removed }, origin]);
-    }
-  };
-  var encodeAwarenessUpdate = (awareness, clients, states = awareness.states) => {
-    const len = clients.length;
-    const encoder = createEncoder2();
-    writeVarUint2(encoder, len);
-    for (let i = 0; i < len; i++) {
-      const clientID = clients[i];
-      const state = states.get(clientID) || null;
-      const clock = (
-        /** @type {MetaClientState} */
-        awareness.meta.get(clientID).clock
-      );
-      writeVarUint2(encoder, clientID);
-      writeVarUint2(encoder, clock);
-      writeVarString2(encoder, JSON.stringify(state));
-    }
-    return toUint8Array2(encoder);
-  };
-  var applyAwarenessUpdate = (awareness, update, origin) => {
-    const decoder = createDecoder2(update);
-    const timestamp = getUnixTime2();
-    const added = [];
-    const updated = [];
-    const filteredUpdated = [];
-    const removed = [];
-    const len = readVarUint2(decoder);
-    for (let i = 0; i < len; i++) {
-      const clientID = readVarUint2(decoder);
-      let clock = readVarUint2(decoder);
-      const state = JSON.parse(readVarString2(decoder));
-      const clientMeta = awareness.meta.get(clientID);
-      const prevState = awareness.states.get(clientID);
-      const currClock = clientMeta === void 0 ? 0 : clientMeta.clock;
-      if (currClock < clock || currClock === clock && state === null && awareness.states.has(clientID)) {
-        if (state === null) {
-          if (clientID === awareness.clientID && awareness.getLocalState() != null) {
-            clock++;
-          } else {
-            awareness.states.delete(clientID);
-          }
-        } else {
-          awareness.states.set(clientID, state);
-        }
-        awareness.meta.set(clientID, {
-          clock,
-          lastUpdated: timestamp
-        });
-        if (clientMeta === void 0 && state !== null) {
-          added.push(clientID);
-        } else if (clientMeta !== void 0 && state === null) {
-          removed.push(clientID);
-        } else if (state !== null) {
-          if (!equalityDeep2(state, prevState)) {
-            filteredUpdated.push(clientID);
-          }
-          updated.push(clientID);
-        }
-      }
-    }
-    if (added.length > 0 || filteredUpdated.length > 0 || removed.length > 0) {
-      awareness.emit("change", [{
-        added,
-        updated: filteredUpdated,
-        removed
-      }, origin]);
-    }
-    if (added.length > 0 || updated.length > 0 || removed.length > 0) {
-      awareness.emit("update", [{
-        added,
-        updated,
-        removed
-      }, origin]);
-    }
-  };
-
-  // ../../node_modules/lib0/url.js
-  var encodeQueryParams = (params3) => map6(params3, (val, key) => `${encodeURIComponent(key)}=${encodeURIComponent(val)}`).join("&");
-
-  // ../../node_modules/y-websocket/src/y-websocket.js
-  var messageSync = 0;
-  var messageQueryAwareness = 3;
-  var messageAwareness = 1;
-  var messageAuth = 2;
-  var messageHandlers = [];
-  messageHandlers[messageSync] = (encoder, decoder, provider, emitSynced, _messageType) => {
-    writeVarUint2(encoder, messageSync);
-    const syncMessageType = readSyncMessage(
-      decoder,
-      encoder,
-      provider.doc,
-      provider
-    );
-    if (emitSynced && syncMessageType === messageYjsSyncStep2 && !provider.synced) {
-      provider.synced = true;
-    }
-  };
-  messageHandlers[messageQueryAwareness] = (encoder, _decoder, provider, _emitSynced, _messageType) => {
-    writeVarUint2(encoder, messageAwareness);
-    writeVarUint8Array2(
-      encoder,
-      encodeAwarenessUpdate(
-        provider.awareness,
-        Array.from(provider.awareness.getStates().keys())
-      )
-    );
-  };
-  messageHandlers[messageAwareness] = (_encoder, decoder, provider, _emitSynced, _messageType) => {
-    applyAwarenessUpdate(
-      provider.awareness,
-      readVarUint8Array2(decoder),
-      provider
-    );
-  };
-  messageHandlers[messageAuth] = (_encoder, decoder, provider, _emitSynced, _messageType) => {
-    readAuthMessage(
-      decoder,
-      provider.doc,
-      (_ydoc, reason) => permissionDeniedHandler(provider, reason)
-    );
-  };
-  var messageReconnectTimeout = 3e4;
-  var permissionDeniedHandler = (provider, reason) => console.warn(`Permission denied to access ${provider.url}.
-${reason}`);
-  var readMessage = (provider, buf, emitSynced) => {
-    const decoder = createDecoder2(buf);
-    const encoder = createEncoder2();
-    const messageType = readVarUint2(decoder);
-    const messageHandler = provider.messageHandlers[messageType];
-    if (
-      /** @type {any} */
-      messageHandler
-    ) {
-      messageHandler(encoder, decoder, provider, emitSynced, messageType);
-    } else {
-      console.error("Unable to compute message");
-    }
-    return encoder;
-  };
-  var defaultShouldReconnect = (event) => !(event.code >= 4400 && event.code < 4500);
-  var closeWebsocketConnection = (provider, ws, event) => {
-    if (ws !== null && ws === provider.ws) {
-      provider.emit("connection-close", [event, provider]);
-      provider.ws = null;
-      ws.onmessage = null;
-      ws.onopen = null;
-      ws.onclose = null;
-      ws.onerror = () => {
-      };
-      ws.close();
-      provider.wsconnecting = false;
-      if (provider.wsconnected) {
-        provider.wsconnected = false;
-        provider.synced = false;
-        removeAwarenessStates(
-          provider.awareness,
-          Array.from(provider.awareness.getStates().keys()).filter(
-            (client) => client !== provider.doc.clientID
-          ),
-          provider
-        );
-        provider.emit("status", [{
-          status: "disconnected"
-        }]);
-      }
-      provider.wsUnsuccessfulReconnects++;
-      let terminalClose = null;
-      if (event != null && !provider.shouldReconnect(event, provider)) {
-        provider.shouldConnect = false;
-        terminalClose = { code: event.code, reason: event.reason };
-      }
-      setTimeout(
-        setupWS,
-        min2(
-          pow2(2, provider.wsUnsuccessfulReconnects) * 100,
-          provider.maxBackoffTime
-        ),
-        provider
-      );
-      if (terminalClose !== null) {
-        provider.emit("closed", [terminalClose, provider]);
-      }
-    }
-  };
-  var setupWS = (provider) => {
-    if (provider.shouldConnect && provider.ws === null) {
-      const websocket = new provider._WS(provider.url, provider.protocols);
-      websocket.binaryType = "arraybuffer";
-      provider.ws = websocket;
-      provider.wsconnecting = true;
-      provider.wsconnected = false;
-      provider.synced = false;
-      websocket.onmessage = (event) => {
-        if (provider.ws !== websocket) return;
-        provider.wsLastMessageReceived = getUnixTime2();
-        const encoder = readMessage(provider, new Uint8Array(event.data), true);
-        if (length3(encoder) > 1) {
-          websocket.send(toUint8Array2(encoder));
-        }
-      };
-      websocket.onerror = (event) => {
-        if (provider.ws !== websocket) return;
-        provider.emit("connection-error", [event, provider]);
-      };
-      websocket.onclose = (event) => {
-        closeWebsocketConnection(provider, websocket, event);
-      };
-      websocket.onopen = () => {
-        if (provider.ws !== websocket) return;
-        provider.wsLastMessageReceived = getUnixTime2();
-        provider.wsconnecting = false;
-        provider.wsconnected = true;
-        provider.emit("status", [{
-          status: "connected"
-        }]);
-        const encoder = createEncoder2();
-        writeVarUint2(encoder, messageSync);
-        writeSyncStep1(encoder, provider.doc);
-        websocket.send(toUint8Array2(encoder));
-        if (provider.awareness.getLocalState() !== null) {
-          const encoderAwarenessState = createEncoder2();
-          writeVarUint2(encoderAwarenessState, messageAwareness);
-          writeVarUint8Array2(
-            encoderAwarenessState,
-            encodeAwarenessUpdate(provider.awareness, [
-              provider.doc.clientID
-            ])
-          );
-          websocket.send(toUint8Array2(encoderAwarenessState));
-        }
-      };
-      provider.emit("status", [{
-        status: "connecting"
-      }]);
-    }
-  };
-  var broadcastMessage = (provider, buf) => {
-    const ws = provider.ws;
-    if (provider.wsconnected && ws && ws.readyState === ws.OPEN) {
-      ws.send(buf);
-    }
-    if (provider.bcconnected) {
-      publish(provider.bcChannel, buf, provider);
-    }
-  };
-  var WebsocketProvider = class extends ObservableV22 {
-    /**
-     * @param {string} serverUrl
-     * @param {string} roomname
-     * @param {Y.Doc} doc
-     * @param {object} opts
-     * @param {boolean} [opts.connect]
-     * @param {awarenessProtocol.Awareness} [opts.awareness]
-     * @param {Object<string,string>} [opts.params] specify url parameters
-     * @param {Array<string>} [opts.protocols] specify websocket protocols
-     * @param {typeof WebSocket} [opts.WebSocketPolyfill] Optionall provide a WebSocket polyfill
-     * @param {number} [opts.resyncInterval] Request server state every `resyncInterval` milliseconds
-     * @param {number} [opts.maxBackoffTime] Maximum amount of time to wait before trying to reconnect (we try to reconnect using exponential backoff)
-     * @param {boolean} [opts.disableBc] Disable cross-tab BroadcastChannel communication
-     * @param {(event: CloseEvent, provider: WebsocketProvider) => boolean} [opts.shouldReconnect] Decide whether to reconnect after the server closed the connection. By default, close codes in the 4400-4499 range are permanent - we stop reconnecting and emit a `closed` event. This is never called for connections that were closed locally (e.g. via `provider.disconnect()`).
-     */
-    constructor(serverUrl, roomname, doc3, {
-      connect = true,
-      awareness = new Awareness(doc3),
-      params: params3 = {},
-      protocols = [],
-      WebSocketPolyfill = WebSocket,
-      resyncInterval = -1,
-      maxBackoffTime = 2500,
-      disableBc = false,
-      shouldReconnect = defaultShouldReconnect
-    } = {}) {
-      super();
-      while (serverUrl[serverUrl.length - 1] === "/") {
-        serverUrl = serverUrl.slice(0, serverUrl.length - 1);
-      }
-      this.serverUrl = serverUrl;
-      this.bcChannel = serverUrl + "/" + roomname;
-      this.maxBackoffTime = maxBackoffTime;
-      this.shouldReconnect = shouldReconnect;
-      this.params = params3;
-      this.protocols = protocols;
-      this.roomname = roomname;
-      this.doc = doc3;
-      this._WS = WebSocketPolyfill;
-      this.awareness = awareness;
-      this.wsconnected = false;
-      this.wsconnecting = false;
-      this.bcconnected = false;
-      this.disableBc = disableBc;
-      this.wsUnsuccessfulReconnects = 0;
-      this.messageHandlers = messageHandlers.slice();
-      this._synced = false;
-      this.ws = null;
-      this.wsLastMessageReceived = 0;
-      this.shouldConnect = connect;
-      this._resyncInterval = 0;
-      if (resyncInterval > 0) {
-        this._resyncInterval = /** @type {any} */
-        setInterval(() => {
-          if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-            const encoder = createEncoder2();
-            writeVarUint2(encoder, messageSync);
-            writeSyncStep1(encoder, doc3);
-            this.ws.send(toUint8Array2(encoder));
-          }
-        }, resyncInterval);
-      }
-      this._bcSubscriber = (data, origin) => {
-        if (origin !== this) {
-          const encoder = readMessage(this, new Uint8Array(data), false);
-          if (length3(encoder) > 1) {
-            publish(this.bcChannel, toUint8Array2(encoder), this);
-          }
-        }
-      };
-      this._updateHandler = (update, origin) => {
-        if (origin !== this) {
-          const encoder = createEncoder2();
-          writeVarUint2(encoder, messageSync);
-          writeUpdate(encoder, update);
-          broadcastMessage(this, toUint8Array2(encoder));
-        }
-      };
-      this.doc.on("update", this._updateHandler);
-      this._awarenessUpdateHandler = ({ added, updated, removed }, _origin) => {
-        const changedClients = added.concat(updated).concat(removed);
-        const encoder = createEncoder2();
-        writeVarUint2(encoder, messageAwareness);
-        writeVarUint8Array2(
-          encoder,
-          encodeAwarenessUpdate(awareness, changedClients)
-        );
-        broadcastMessage(this, toUint8Array2(encoder));
-      };
-      this._exitHandler = () => {
-        removeAwarenessStates(
-          this.awareness,
-          [doc3.clientID],
-          "app closed"
-        );
-      };
-      if (isNode2 && typeof process !== "undefined") {
-        process.on("exit", this._exitHandler);
-      }
-      awareness.on("update", this._awarenessUpdateHandler);
-      this._checkInterval = /** @type {any} */
-      setInterval(() => {
-        if (this.wsconnected && messageReconnectTimeout < getUnixTime2() - this.wsLastMessageReceived) {
-          closeWebsocketConnection(
-            this,
-            /** @type {WebSocket} */
-            this.ws,
-            null
-          );
-        }
-      }, messageReconnectTimeout / 10);
-      if (connect) {
-        this.connect();
-      }
-    }
-    get url() {
-      const encodedParams = encodeQueryParams(this.params);
-      return this.serverUrl + "/" + this.roomname + (encodedParams.length === 0 ? "" : "?" + encodedParams);
-    }
-    /**
-     * @type {boolean}
-     */
-    get synced() {
-      return this._synced;
-    }
-    set synced(state) {
-      if (this._synced !== state) {
-        this._synced = state;
-        if (state) {
-          this.wsUnsuccessfulReconnects = 0;
-        }
-        this.emit("synced", [state]);
-        this.emit("sync", [state]);
-      }
-    }
-    destroy() {
-      if (this._resyncInterval !== 0) {
-        clearInterval(this._resyncInterval);
-      }
-      clearInterval(this._checkInterval);
-      this.disconnect();
-      if (isNode2 && typeof process !== "undefined") {
-        process.off("exit", this._exitHandler);
-      }
-      this.awareness.off("update", this._awarenessUpdateHandler);
-      this.doc.off("update", this._updateHandler);
-      super.destroy();
-    }
-    connectBc() {
-      if (this.disableBc) {
-        return;
-      }
-      if (!this.bcconnected) {
-        subscribe(this.bcChannel, this._bcSubscriber);
-        this.bcconnected = true;
-      }
-      const encoderSync = createEncoder2();
-      writeVarUint2(encoderSync, messageSync);
-      writeSyncStep1(encoderSync, this.doc);
-      publish(this.bcChannel, toUint8Array2(encoderSync), this);
-      const encoderState = createEncoder2();
-      writeVarUint2(encoderState, messageSync);
-      writeSyncStep2(encoderState, this.doc);
-      publish(this.bcChannel, toUint8Array2(encoderState), this);
-      const encoderAwarenessQuery = createEncoder2();
-      writeVarUint2(encoderAwarenessQuery, messageQueryAwareness);
-      publish(
-        this.bcChannel,
-        toUint8Array2(encoderAwarenessQuery),
-        this
-      );
-      const encoderAwarenessState = createEncoder2();
-      writeVarUint2(encoderAwarenessState, messageAwareness);
-      writeVarUint8Array2(
-        encoderAwarenessState,
-        encodeAwarenessUpdate(this.awareness, [
-          this.doc.clientID
-        ])
-      );
-      publish(
-        this.bcChannel,
-        toUint8Array2(encoderAwarenessState),
-        this
-      );
-    }
-    disconnectBc() {
-      const encoder = createEncoder2();
-      writeVarUint2(encoder, messageAwareness);
-      writeVarUint8Array2(
-        encoder,
-        encodeAwarenessUpdate(this.awareness, [
-          this.doc.clientID
-        ], /* @__PURE__ */ new Map())
-      );
-      broadcastMessage(this, toUint8Array2(encoder));
-      if (this.bcconnected) {
-        unsubscribe(this.bcChannel, this._bcSubscriber);
-        this.bcconnected = false;
-      }
-    }
-    disconnect() {
-      this.shouldConnect = false;
-      this.disconnectBc();
-      if (this.ws !== null) {
-        closeWebsocketConnection(this, this.ws, null);
-      }
-    }
-    connect() {
-      this.shouldConnect = true;
-      if (!this.wsconnected && this.ws === null) {
-        setupWS(this);
-        this.connectBc();
-      }
-    }
-  };
-
-  // node_modules/y-protocols/awareness.js
-  var awareness_exports2 = {};
-  __export(awareness_exports2, {
-    Awareness: () => Awareness2,
-    applyAwarenessUpdate: () => applyAwarenessUpdate2,
-    encodeAwarenessUpdate: () => encodeAwarenessUpdate2,
-    modifyAwarenessUpdate: () => modifyAwarenessUpdate,
-    outdatedTimeout: () => outdatedTimeout2,
-    removeAwarenessStates: () => removeAwarenessStates2
-  });
-  var outdatedTimeout2 = 3e4;
-  var Awareness2 = class extends Observable {
-    /**
-     * @param {Y.Doc} doc
-     */
-    constructor(doc3) {
-      super();
-      this.doc = doc3;
-      this.clientID = doc3.clientID;
-      this.states = /* @__PURE__ */ new Map();
-      this.meta = /* @__PURE__ */ new Map();
-      this._checkInterval = /** @type {any} */
-      setInterval(() => {
-        const now = getUnixTime();
-        if (this.getLocalState() !== null && outdatedTimeout2 / 2 <= now - /** @type {{lastUpdated:number}} */
-        this.meta.get(this.clientID).lastUpdated) {
-          this.setLocalState(this.getLocalState());
-        }
-        const remove2 = [];
-        this.meta.forEach((meta, clientid) => {
-          if (clientid !== this.clientID && outdatedTimeout2 <= now - meta.lastUpdated && this.states.has(clientid)) {
-            remove2.push(clientid);
-          }
-        });
-        if (remove2.length > 0) {
-          removeAwarenessStates2(this, remove2, "timeout");
-        }
-      }, floor(outdatedTimeout2 / 10));
-      doc3.on("destroy", () => {
+      }, floor(outdatedTimeout / 10));
+      doc2.on("destroy", () => {
         this.destroy();
       });
       this.setLocalState({});
@@ -20800,7 +11745,7 @@ ${reason}`);
       return this.states;
     }
   };
-  var removeAwarenessStates2 = (awareness, clients, origin) => {
+  var removeAwarenessStates = (awareness, clients, origin) => {
     const removed = [];
     for (let i = 0; i < clients.length; i++) {
       const clientID = clients[i];
@@ -20824,7 +11769,7 @@ ${reason}`);
       awareness.emit("update", [{ added: [], updated: [], removed }, origin]);
     }
   };
-  var encodeAwarenessUpdate2 = (awareness, clients, states = awareness.states) => {
+  var encodeAwarenessUpdate = (awareness, clients, states = awareness.states) => {
     const len = clients.length;
     const encoder = createEncoder();
     writeVarUint(encoder, len);
@@ -20857,7 +11802,7 @@ ${reason}`);
     }
     return toUint8Array(encoder);
   };
-  var applyAwarenessUpdate2 = (awareness, update, origin) => {
+  var applyAwarenessUpdate = (awareness, update, origin) => {
     const decoder = createDecoder(update);
     const timestamp = getUnixTime();
     const added = [];
@@ -20914,83 +11859,389 @@ ${reason}`);
     }
   };
 
-  // node_modules/y-protocols/sync.js
-  var sync_exports2 = {};
-  __export(sync_exports2, {
-    messageYjsSyncStep1: () => messageYjsSyncStep12,
-    messageYjsSyncStep2: () => messageYjsSyncStep22,
-    messageYjsUpdate: () => messageYjsUpdate2,
-    readSyncMessage: () => readSyncMessage2,
-    readSyncStep1: () => readSyncStep12,
-    readSyncStep2: () => readSyncStep22,
-    readUpdate: () => readUpdate3,
-    writeSyncStep1: () => writeSyncStep12,
-    writeSyncStep2: () => writeSyncStep22,
-    writeUpdate: () => writeUpdate2
-  });
-  var messageYjsSyncStep12 = 0;
-  var messageYjsSyncStep22 = 1;
-  var messageYjsUpdate2 = 2;
-  var writeSyncStep12 = (encoder, doc3) => {
-    writeVarUint(encoder, messageYjsSyncStep12);
-    const sv = encodeStateVector(doc3);
-    writeVarUint8Array(encoder, sv);
-  };
-  var writeSyncStep22 = (encoder, doc3, encodedStateVector) => {
-    writeVarUint(encoder, messageYjsSyncStep22);
-    writeVarUint8Array(encoder, encodeStateAsUpdate(doc3, encodedStateVector));
-  };
-  var readSyncStep12 = (decoder, encoder, doc3) => writeSyncStep22(encoder, doc3, readVarUint8Array(decoder));
-  var readSyncStep22 = (decoder, doc3, transactionOrigin, errorHandler) => {
-    try {
-      applyUpdate(doc3, readVarUint8Array(decoder), transactionOrigin);
-    } catch (error) {
-      if (errorHandler != null) errorHandler(
-        /** @type {Error} */
-        error
-      );
-      console.error("Caught error while handling a Yjs update", error);
-    }
-  };
-  var writeUpdate2 = (encoder, update) => {
-    writeVarUint(encoder, messageYjsUpdate2);
-    writeVarUint8Array(encoder, update);
-  };
-  var readUpdate3 = readSyncStep22;
-  var readSyncMessage2 = (decoder, encoder, doc3, transactionOrigin, errorHandler) => {
-    const messageType = readVarUint(decoder);
-    switch (messageType) {
-      case messageYjsSyncStep12:
-        readSyncStep12(decoder, encoder, doc3);
-        break;
-      case messageYjsSyncStep22:
-        readSyncStep22(decoder, doc3, transactionOrigin, errorHandler);
-        break;
-      case messageYjsUpdate2:
-        readUpdate3(decoder, doc3, transactionOrigin, errorHandler);
-        break;
-      default:
-        throw new Error("Unknown message type");
-    }
-    return messageType;
-  };
+  // node_modules/lib0/url.js
+  var encodeQueryParams = (params2) => map3(params2, (val, key) => `${encodeURIComponent(key)}=${encodeURIComponent(val)}`).join("&");
 
-  // node_modules/y-protocols/auth.js
-  var auth_exports2 = {};
-  __export(auth_exports2, {
-    messagePermissionDenied: () => messagePermissionDenied2,
-    readAuthMessage: () => readAuthMessage2,
-    writePermissionDenied: () => writePermissionDenied
-  });
-  var messagePermissionDenied2 = 0;
-  var writePermissionDenied = (encoder, reason) => {
-    writeVarUint(encoder, messagePermissionDenied2);
-    writeVarString(encoder, reason);
+  // node_modules/y-websocket/src/y-websocket.js
+  var messageSync = 0;
+  var messageQueryAwareness = 3;
+  var messageAwareness = 1;
+  var messageAuth = 2;
+  var messageHandlers = [];
+  messageHandlers[messageSync] = (encoder, decoder, provider, emitSynced, _messageType) => {
+    writeVarUint(encoder, messageSync);
+    const syncMessageType = readSyncMessage(
+      decoder,
+      encoder,
+      provider.doc,
+      provider
+    );
+    if (emitSynced && syncMessageType === messageYjsSyncStep2 && !provider.synced) {
+      provider.synced = true;
+    }
   };
-  var readAuthMessage2 = (decoder, y, permissionDeniedHandler2) => {
-    switch (readVarUint(decoder)) {
-      case messagePermissionDenied2:
-        permissionDeniedHandler2(y, readVarString(decoder));
+  messageHandlers[messageQueryAwareness] = (encoder, _decoder, provider, _emitSynced, _messageType) => {
+    writeVarUint(encoder, messageAwareness);
+    writeVarUint8Array(
+      encoder,
+      encodeAwarenessUpdate(
+        provider.awareness,
+        Array.from(provider.awareness.getStates().keys())
+      )
+    );
+  };
+  messageHandlers[messageAwareness] = (_encoder, decoder, provider, _emitSynced, _messageType) => {
+    applyAwarenessUpdate(
+      provider.awareness,
+      readVarUint8Array(decoder),
+      provider
+    );
+  };
+  messageHandlers[messageAuth] = (_encoder, decoder, provider, _emitSynced, _messageType) => {
+    readAuthMessage(
+      decoder,
+      provider.doc,
+      (_ydoc, reason) => permissionDeniedHandler(provider, reason)
+    );
+  };
+  var messageReconnectTimeout = 3e4;
+  var permissionDeniedHandler = (provider, reason) => console.warn(`Permission denied to access ${provider.url}.
+${reason}`);
+  var readMessage = (provider, buf, emitSynced) => {
+    const decoder = createDecoder(buf);
+    const encoder = createEncoder();
+    const messageType = readVarUint(decoder);
+    const messageHandler = provider.messageHandlers[messageType];
+    if (
+      /** @type {any} */
+      messageHandler
+    ) {
+      messageHandler(encoder, decoder, provider, emitSynced, messageType);
+    } else {
+      console.error("Unable to compute message");
+    }
+    return encoder;
+  };
+  var defaultShouldReconnect = (event) => !(event.code >= 4400 && event.code < 4500);
+  var closeWebsocketConnection = (provider, ws, event) => {
+    if (ws !== null && ws === provider.ws) {
+      provider.emit("connection-close", [event, provider]);
+      provider.ws = null;
+      ws.onmessage = null;
+      ws.onopen = null;
+      ws.onclose = null;
+      ws.onerror = () => {
+      };
+      ws.close();
+      provider.wsconnecting = false;
+      if (provider.wsconnected) {
+        provider.wsconnected = false;
+        provider.synced = false;
+        removeAwarenessStates(
+          provider.awareness,
+          Array.from(provider.awareness.getStates().keys()).filter(
+            (client) => client !== provider.doc.clientID
+          ),
+          provider
+        );
+        provider.emit("status", [{
+          status: "disconnected"
+        }]);
+      }
+      provider.wsUnsuccessfulReconnects++;
+      let terminalClose = null;
+      if (event != null && !provider.shouldReconnect(event, provider)) {
+        provider.shouldConnect = false;
+        terminalClose = { code: event.code, reason: event.reason };
+      }
+      setTimeout(
+        setupWS,
+        min(
+          pow(2, provider.wsUnsuccessfulReconnects) * 100,
+          provider.maxBackoffTime
+        ),
+        provider
+      );
+      if (terminalClose !== null) {
+        provider.emit("closed", [terminalClose, provider]);
+      }
+    }
+  };
+  var setupWS = (provider) => {
+    if (provider.shouldConnect && provider.ws === null) {
+      const websocket = new provider._WS(provider.url, provider.protocols);
+      websocket.binaryType = "arraybuffer";
+      provider.ws = websocket;
+      provider.wsconnecting = true;
+      provider.wsconnected = false;
+      provider.synced = false;
+      websocket.onmessage = (event) => {
+        if (provider.ws !== websocket) return;
+        provider.wsLastMessageReceived = getUnixTime();
+        const encoder = readMessage(provider, new Uint8Array(event.data), true);
+        if (length(encoder) > 1) {
+          websocket.send(toUint8Array(encoder));
+        }
+      };
+      websocket.onerror = (event) => {
+        if (provider.ws !== websocket) return;
+        provider.emit("connection-error", [event, provider]);
+      };
+      websocket.onclose = (event) => {
+        closeWebsocketConnection(provider, websocket, event);
+      };
+      websocket.onopen = () => {
+        if (provider.ws !== websocket) return;
+        provider.wsLastMessageReceived = getUnixTime();
+        provider.wsconnecting = false;
+        provider.wsconnected = true;
+        provider.emit("status", [{
+          status: "connected"
+        }]);
+        const encoder = createEncoder();
+        writeVarUint(encoder, messageSync);
+        writeSyncStep1(encoder, provider.doc);
+        websocket.send(toUint8Array(encoder));
+        if (provider.awareness.getLocalState() !== null) {
+          const encoderAwarenessState = createEncoder();
+          writeVarUint(encoderAwarenessState, messageAwareness);
+          writeVarUint8Array(
+            encoderAwarenessState,
+            encodeAwarenessUpdate(provider.awareness, [
+              provider.doc.clientID
+            ])
+          );
+          websocket.send(toUint8Array(encoderAwarenessState));
+        }
+      };
+      provider.emit("status", [{
+        status: "connecting"
+      }]);
+    }
+  };
+  var broadcastMessage = (provider, buf) => {
+    const ws = provider.ws;
+    if (provider.wsconnected && ws && ws.readyState === ws.OPEN) {
+      ws.send(buf);
+    }
+    if (provider.bcconnected) {
+      publish(provider.bcChannel, buf, provider);
+    }
+  };
+  var WebsocketProvider = class extends ObservableV2 {
+    /**
+     * @param {string} serverUrl
+     * @param {string} roomname
+     * @param {Y.Doc} doc
+     * @param {object} opts
+     * @param {boolean} [opts.connect]
+     * @param {awarenessProtocol.Awareness} [opts.awareness]
+     * @param {Object<string,string>} [opts.params] specify url parameters
+     * @param {Array<string>} [opts.protocols] specify websocket protocols
+     * @param {typeof WebSocket} [opts.WebSocketPolyfill] Optionall provide a WebSocket polyfill
+     * @param {number} [opts.resyncInterval] Request server state every `resyncInterval` milliseconds
+     * @param {number} [opts.maxBackoffTime] Maximum amount of time to wait before trying to reconnect (we try to reconnect using exponential backoff)
+     * @param {boolean} [opts.disableBc] Disable cross-tab BroadcastChannel communication
+     * @param {(event: CloseEvent, provider: WebsocketProvider) => boolean} [opts.shouldReconnect] Decide whether to reconnect after the server closed the connection. By default, close codes in the 4400-4499 range are permanent - we stop reconnecting and emit a `closed` event. This is never called for connections that were closed locally (e.g. via `provider.disconnect()`).
+     */
+    constructor(serverUrl, roomname, doc2, {
+      connect = true,
+      awareness = new Awareness(doc2),
+      params: params2 = {},
+      protocols = [],
+      WebSocketPolyfill = WebSocket,
+      resyncInterval = -1,
+      maxBackoffTime = 2500,
+      disableBc = false,
+      shouldReconnect = defaultShouldReconnect
+    } = {}) {
+      super();
+      while (serverUrl[serverUrl.length - 1] === "/") {
+        serverUrl = serverUrl.slice(0, serverUrl.length - 1);
+      }
+      this.serverUrl = serverUrl;
+      this.bcChannel = serverUrl + "/" + roomname;
+      this.maxBackoffTime = maxBackoffTime;
+      this.shouldReconnect = shouldReconnect;
+      this.params = params2;
+      this.protocols = protocols;
+      this.roomname = roomname;
+      this.doc = doc2;
+      this._WS = WebSocketPolyfill;
+      this.awareness = awareness;
+      this.wsconnected = false;
+      this.wsconnecting = false;
+      this.bcconnected = false;
+      this.disableBc = disableBc;
+      this.wsUnsuccessfulReconnects = 0;
+      this.messageHandlers = messageHandlers.slice();
+      this._synced = false;
+      this.ws = null;
+      this.wsLastMessageReceived = 0;
+      this.shouldConnect = connect;
+      this._resyncInterval = 0;
+      if (resyncInterval > 0) {
+        this._resyncInterval = /** @type {any} */
+        setInterval(() => {
+          if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+            const encoder = createEncoder();
+            writeVarUint(encoder, messageSync);
+            writeSyncStep1(encoder, doc2);
+            this.ws.send(toUint8Array(encoder));
+          }
+        }, resyncInterval);
+      }
+      this._bcSubscriber = (data, origin) => {
+        if (origin !== this) {
+          const encoder = readMessage(this, new Uint8Array(data), false);
+          if (length(encoder) > 1) {
+            publish(this.bcChannel, toUint8Array(encoder), this);
+          }
+        }
+      };
+      this._updateHandler = (update, origin) => {
+        if (origin !== this) {
+          const encoder = createEncoder();
+          writeVarUint(encoder, messageSync);
+          writeUpdate(encoder, update);
+          broadcastMessage(this, toUint8Array(encoder));
+        }
+      };
+      this.doc.on("update", this._updateHandler);
+      this._awarenessUpdateHandler = ({ added, updated, removed }, _origin) => {
+        const changedClients = added.concat(updated).concat(removed);
+        const encoder = createEncoder();
+        writeVarUint(encoder, messageAwareness);
+        writeVarUint8Array(
+          encoder,
+          encodeAwarenessUpdate(awareness, changedClients)
+        );
+        broadcastMessage(this, toUint8Array(encoder));
+      };
+      this._exitHandler = () => {
+        removeAwarenessStates(
+          this.awareness,
+          [doc2.clientID],
+          "app closed"
+        );
+      };
+      if (isNode && typeof process !== "undefined") {
+        process.on("exit", this._exitHandler);
+      }
+      awareness.on("update", this._awarenessUpdateHandler);
+      this._checkInterval = /** @type {any} */
+      setInterval(() => {
+        if (this.wsconnected && messageReconnectTimeout < getUnixTime() - this.wsLastMessageReceived) {
+          closeWebsocketConnection(
+            this,
+            /** @type {WebSocket} */
+            this.ws,
+            null
+          );
+        }
+      }, messageReconnectTimeout / 10);
+      if (connect) {
+        this.connect();
+      }
+    }
+    get url() {
+      const encodedParams = encodeQueryParams(this.params);
+      return this.serverUrl + "/" + this.roomname + (encodedParams.length === 0 ? "" : "?" + encodedParams);
+    }
+    /**
+     * @type {boolean}
+     */
+    get synced() {
+      return this._synced;
+    }
+    set synced(state) {
+      if (this._synced !== state) {
+        this._synced = state;
+        if (state) {
+          this.wsUnsuccessfulReconnects = 0;
+        }
+        this.emit("synced", [state]);
+        this.emit("sync", [state]);
+      }
+    }
+    destroy() {
+      if (this._resyncInterval !== 0) {
+        clearInterval(this._resyncInterval);
+      }
+      clearInterval(this._checkInterval);
+      this.disconnect();
+      if (isNode && typeof process !== "undefined") {
+        process.off("exit", this._exitHandler);
+      }
+      this.awareness.off("update", this._awarenessUpdateHandler);
+      this.doc.off("update", this._updateHandler);
+      super.destroy();
+    }
+    connectBc() {
+      if (this.disableBc) {
+        return;
+      }
+      if (!this.bcconnected) {
+        subscribe(this.bcChannel, this._bcSubscriber);
+        this.bcconnected = true;
+      }
+      const encoderSync = createEncoder();
+      writeVarUint(encoderSync, messageSync);
+      writeSyncStep1(encoderSync, this.doc);
+      publish(this.bcChannel, toUint8Array(encoderSync), this);
+      const encoderState = createEncoder();
+      writeVarUint(encoderState, messageSync);
+      writeSyncStep2(encoderState, this.doc);
+      publish(this.bcChannel, toUint8Array(encoderState), this);
+      const encoderAwarenessQuery = createEncoder();
+      writeVarUint(encoderAwarenessQuery, messageQueryAwareness);
+      publish(
+        this.bcChannel,
+        toUint8Array(encoderAwarenessQuery),
+        this
+      );
+      const encoderAwarenessState = createEncoder();
+      writeVarUint(encoderAwarenessState, messageAwareness);
+      writeVarUint8Array(
+        encoderAwarenessState,
+        encodeAwarenessUpdate(this.awareness, [
+          this.doc.clientID
+        ])
+      );
+      publish(
+        this.bcChannel,
+        toUint8Array(encoderAwarenessState),
+        this
+      );
+    }
+    disconnectBc() {
+      const encoder = createEncoder();
+      writeVarUint(encoder, messageAwareness);
+      writeVarUint8Array(
+        encoder,
+        encodeAwarenessUpdate(this.awareness, [
+          this.doc.clientID
+        ], /* @__PURE__ */ new Map())
+      );
+      broadcastMessage(this, toUint8Array(encoder));
+      if (this.bcconnected) {
+        unsubscribe(this.bcChannel, this._bcSubscriber);
+        this.bcconnected = false;
+      }
+    }
+    disconnect() {
+      this.shouldConnect = false;
+      this.disconnectBc();
+      if (this.ws !== null) {
+        closeWebsocketConnection(this, this.ws, null);
+      }
+    }
+    connect() {
+      this.shouldConnect = true;
+      if (!this.wsconnected && this.ws === null) {
+        setupWS(this);
+        this.connectBc();
+      }
     }
   };
 
@@ -20999,7 +12250,7 @@ ${reason}`);
   __export(lib0_exports, {
     array: () => array_exports,
     binary: () => binary_exports,
-    broadcastchannel: () => broadcastchannel_exports2,
+    broadcastchannel: () => broadcastchannel_exports,
     buffer: () => buffer_exports,
     conditions: () => conditions_exports,
     decoding: () => decoding_exports,
@@ -21031,63 +12282,6 @@ ${reason}`);
     tree: () => tree_exports,
     websocket: () => websocket_exports
   });
-
-  // node_modules/lib0/broadcastchannel.js
-  var broadcastchannel_exports2 = {};
-  __export(broadcastchannel_exports2, {
-    publish: () => publish2,
-    subscribe: () => subscribe2,
-    unsubscribe: () => unsubscribe2
-  });
-  var channels2 = /* @__PURE__ */ new Map();
-  var LocalStoragePolyfill2 = class {
-    /**
-     * @param {string} room
-     */
-    constructor(room) {
-      this.room = room;
-      this.onmessage = null;
-      this._onChange = (e) => e.key === room && this.onmessage !== null && this.onmessage({ data: fromBase64(e.newValue || "") });
-      onChange(this._onChange);
-    }
-    /**
-     * @param {ArrayBuffer} buf
-     */
-    postMessage(buf) {
-      varStorage.setItem(this.room, toBase64(createUint8ArrayFromArrayBuffer(buf)));
-    }
-    close() {
-      offChange(this._onChange);
-    }
-  };
-  var BC2 = typeof BroadcastChannel === "undefined" ? LocalStoragePolyfill2 : BroadcastChannel;
-  var getChannel2 = (room) => setIfUndefined(channels2, room, () => {
-    const subs = create2();
-    const bc = new BC2(room);
-    bc.onmessage = (e) => subs.forEach((sub) => sub(e.data, "broadcastchannel"));
-    return {
-      bc,
-      subs
-    };
-  });
-  var subscribe2 = (room, f) => {
-    getChannel2(room).subs.add(f);
-    return f;
-  };
-  var unsubscribe2 = (room, f) => {
-    const channel = getChannel2(room);
-    const unsubscribed = channel.subs.delete(f);
-    if (unsubscribed && channel.subs.size === 0) {
-      channel.bc.close();
-      channels2.delete(room);
-    }
-    return unsubscribed;
-  };
-  var publish2 = (room, data, origin = null) => {
-    const c = getChannel2(room);
-    c.bc.postMessage(data);
-    c.subs.forEach((sub) => sub(data, origin));
-  };
 
   // node_modules/lib0/diff.js
   var diff_exports = {};
@@ -21367,31 +12561,31 @@ ${reason}`);
     /**
      * @param {K} id
      */
-    findNext(id3) {
-      const nextID = id3.clone();
+    findNext(id2) {
+      const nextID = id2.clone();
       nextID.clock += 1;
       return this.findWithLowerBound(nextID);
     }
     /**
      * @param {K} id
      */
-    findPrev(id3) {
-      const prevID = id3.clone();
+    findPrev(id2) {
+      const prevID = id2.clone();
       prevID.clock -= 1;
       return this.findWithUpperBound(prevID);
     }
     /**
      * @param {K} from
      */
-    findNodeWithLowerBound(from4) {
+    findNodeWithLowerBound(from3) {
       let o = this.root;
       if (o === null) {
         return null;
       } else {
         while (true) {
-          if (from4 === null || from4.lessThan(o.val._id) && o.left !== null) {
+          if (from3 === null || from3.lessThan(o.val._id) && o.left !== null) {
             o = o.left;
-          } else if (from4 !== null && o.val._id.lessThan(from4)) {
+          } else if (from3 !== null && o.val._id.lessThan(from3)) {
             if (o.right !== null) {
               o = o.right;
             } else {
@@ -21443,8 +12637,8 @@ ${reason}`);
      * @param {K} from
      * @return {V}
      */
-    findWithLowerBound(from4) {
-      const n = this.findNodeWithLowerBound(from4);
+    findWithLowerBound(from3) {
+      const n = this.findNodeWithLowerBound(from3);
       return n == null ? null : n.val;
     }
     /**
@@ -21460,12 +12654,12 @@ ${reason}`);
      * @param {V} from
      * @param {function(V):void} f
      */
-    iterate(from4, to, f) {
+    iterate(from3, to, f) {
       let o;
-      if (from4 === null) {
+      if (from3 === null) {
         o = this.findSmallestNode();
       } else {
-        o = this.findNodeWithLowerBound(from4);
+        o = this.findNodeWithLowerBound(from3);
       }
       while (o !== null && (to === null || // eslint-disable-line no-unmodified-loop-condition
       o.val._id.lessThan(to) || o.val._id.equals(to))) {
@@ -21477,8 +12671,8 @@ ${reason}`);
      * @param {K} id
      * @return {V|null}
      */
-    find(id3) {
-      const n = this.findNode(id3);
+    find(id2) {
+      const n = this.findNode(id2);
       if (n !== null) {
         return n.val;
       } else {
@@ -21489,7 +12683,7 @@ ${reason}`);
      * @param {K} id
      * @return {N<V>|null}
      */
-    findNode(id3) {
+    findNode(id2) {
       let o = this.root;
       if (o === null) {
         return null;
@@ -21498,9 +12692,9 @@ ${reason}`);
           if (o === null) {
             return null;
           }
-          if (id3.lessThan(o.val._id)) {
+          if (id2.lessThan(o.val._id)) {
             o = o.left;
-          } else if (o.val._id.lessThan(id3)) {
+          } else if (o.val._id.lessThan(id2)) {
             o = o.right;
           } else {
             return o;
@@ -21511,8 +12705,8 @@ ${reason}`);
     /**
      * @param {K} id
      */
-    delete(id3) {
-      let d = this.findNode(id3);
+    delete(id2) {
+      let d = this.findNode(id2);
       if (d == null) {
         return;
       }
@@ -21790,9 +12984,9 @@ ${reason}`);
       }
     }
   };
-  // Expose Y and YWebsocket globally for yjs-client.js and other consumers
-  var glo = (typeof globalThis !== "undefined" ? globalThis : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : {});
-  glo.Y = yjs_exports;
-  glo.YWebsocket = WebsocketProvider;
+
+  // src/y-deps-entry.js
+  globalThis.Y = yjs_exports;
+  globalThis.YWebsocket = { WebsocketProvider };
   return __toCommonJS(y_deps_entry_exports);
 })();

@@ -64,21 +64,17 @@ test.describe('Chat Functionality', () => {
     await expect(page.locator('#poll-pop')).toBeVisible();
 
     // Fill poll
-    await page.fill('#poll-pop .field[placeholder="Oylama sorusu"]', 'Hangi mekanik daha iyi?');
-    await page.fill('#poll-pop .field[placeholder="Seçenek"]', 'Mekanik A');
-    await page.click('#poll-pop .btn:has-text("Ekle")');
-    await page.fill('#poll-pop .field[placeholder="Seçenek"]', 'Mekanik B');
-    await page.click('#poll-pop .btn:has-text("Ekle")');
-
-    // Create poll
-    await page.click('#poll-pop .btn.primary:has-text("Oylama oluştur")');
+    await page.fill('#poll-q', 'Hangi mekanik daha iyi?');
+    await page.click('#poll-pop button:has-text("Oylamayi baslat")');
 
     // Should appear in chat
     await expect(page.locator('.poll:has-text("Hangi mekanik daha iyi?")')).toBeVisible({ timeout: 3000 });
 
     // Vote
-    await page.click('.poll .popt:has-text("Mekanik A")');
-    await expect(page.locator('.poll .popt.on:has-text("Mekanik A")')).toBeVisible();
+    const approvalOption = page.locator('.poll .popt').first();
+    await approvalOption.click();
+    await expect(approvalOption).toHaveClass(/on/);
+    await expect(approvalOption.locator('.pc')).toContainText('1 oy');
   });
 
   test('should reply to messages', async ({ page }) => {
@@ -92,7 +88,7 @@ test.describe('Chat Functionality', () => {
     // Reply to it
     const msg = page.locator('.msg:has-text("İlk mesaj")').first();
     await msg.hover();
-    await msg.locator('button:has-text("Yanıtla")').click();
+    await msg.locator('button:has-text("yanitla")').click();
 
     // Should show reply bar
     await expect(page.locator('#replybar')).toBeVisible();

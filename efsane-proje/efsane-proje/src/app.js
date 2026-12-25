@@ -639,43 +639,10 @@ async function boot() {
     S.settings = null;
   }
 
-  
-  // Initialize global workshops early (needed for invite token processing)
+  // Initialize global workshops
   loadGlobalWorkshops();
   setupLocalStorageSync();
   startGlobalWorkshopsListener();
-
-  // Process invite token early if user is already logged in and workshops are loaded
-  async function processInviteToken(retryCount = 0) {
-    const storedInviteToken = ls.get('atolye-invite');
-    if (!storedInviteToken) return;
-
-    // Wait for workshops to be loaded (max 5 seconds)
-    let attempts = 0;
-    while ((!S.workshops || S.workshops.length === 0) && attempts < 50) {
-      await new Promise(r => setTimeout(r, 100));
-      attempts++;
-    }
-
-    if (!S.workshops || S.workshops.length === 0) {
-      // No workshops loaded - try to force reload
-      if (retryCount < 2) {
-        log("⚠️ Workshops not loaded, retrying...");
-        await loadGlobalWorkshops();
-        startGlobalWorkshopsListener();
-        await new Promise(r => setTimeout(r, 500));
-        return processInviteToken(retryCount + 1);
-      } else {
-        warn("🔍 No workshops loaded after retries");
-        toast("Atölyeler yüklenemedi. Lobi yenilemeyi deneyin.");
-        ls.del('atolye-invite');
-        return;
-      }
-    }
-
-    // No invite token system - directly process if user has a stored workshop ID
-    // Since we removed invite tokens, we don't process invite tokens anymore
-    ls.del('atolye-invite');
 
   // Listen to settings changes
   // onSnapshot fires immediately with current document, so no initial route() call needed
@@ -696,11 +663,6 @@ async function boot() {
       fileInput.name = "nw-file";
     }
   }, 0);
-
-  // Initialize global workshops
-  loadGlobalWorkshops();
-  setupLocalStorageSync();
-  startGlobalWorkshopsListener();
 }
 
 function generateUserId(username) {
@@ -862,7 +824,9 @@ async function createWorkshop(gameName) {
   }
 
   // Add to global workshops (local cache)
-  S.workshops.push(workshopData);
+  const workshopIndex = S.workshops.findIndex(w => w.id === workshopId);
+  if (workshopIndex === -1) S.workshops.push(workshopData);
+  else S.workshops[workshopIndex] = workshopData;
 
   // Also add to user's local workshops for backward compatibility
   addWorkshopToUser({ id: workshopId, game: workshopData.game, createdAt: now });
@@ -1109,6 +1073,8 @@ async function route() {
   if (lockGameEl) lockGameEl.textContent = st.game || "Oyun Atolyesi";
   $("game-name").textContent = st.game || "Oyun Atolyesi";
   if (document.activeElement !== $("st-game")) $("st-game").value = st.game || "";
+  const workshop = S.workshops.find(w => w.id === S.currentWorkshop);
+  $("inv-link-value").textContent = workshop?.inviteToken || "";
 
   // Check if collaborative mode is enabled for this workshop
   S.collabEnabled = st.collabEnabled === true;
@@ -1116,6 +1082,7 @@ async function route() {
   if (S.collabEnabled) {
     // Initialize yjs collaboration
     await initYjsCollaboration();
+    if (S.collabEnabled) mountNewNoteEditor();
   } else {
     // Use existing Firebase listeners
     initFirebaseListeners();
@@ -1137,8 +1104,8 @@ async function initYjsCollaboration() {
   try {
     await S.yjsClient.connect();
     log("🔍 yjs client connected, status:", S.yjsClient.status);
-  } catch (error) {
-    error("yjs connection failed:", error);
+  } catch (err) {
+    error("yjs connection failed:", err);
     toast("İşbirlikli mod başlatılamadı. Varsayılan moda dönülüyor.");
     S.collabEnabled = false;
     initFirebaseListeners();
@@ -1150,7 +1117,7 @@ async function initYjsCollaboration() {
   await S.yjsStore.init();
 
   // Run migration if needed (first time enabling collab mode)
-  if (!st.migrations?.yjs_v1) {
+  if (!S.settings?.migrations?.yjs_v1) {
     await migrateToYjs();
   }
 
@@ -1552,9 +1519,6 @@ addSafeListener($("f-login"), "submit", async e => {
   S.canWrite = true;
   log("🔍 S.meId set", S.meId);
 
-  // Load user's workshops from localStorage
-  loadUserWorkshops();
-
   // Process invite token after login if present
   const storedInviteToken = ls.get('atolye-invite');
   if (storedInviteToken) {
@@ -1670,9 +1634,12 @@ addSafeListener($("f-join-workshop"), "submit", async e => {
   const code = $("jw-code").value.trim();
   const err = $("jw-err");
   if (!code) { err.textContent = "Davet kodu girin."; return; }
-  // Navigate to URL with invite parameter
-  const link = location.origin + location.pathname + "?invite=" + encodeURIComponent(code);
-  window.location.href = link;
+  const workshop = S.workshops.find(w => w.inviteToken && String(w.inviteToken).toLowerCase() === code.toLowerCase() && !w.isDeleted);
+  if (!workshop) { err.textContent = "Geçersiz davet kodu."; return; }
+  await joinWorkshop(workshop.id);
+  const modal = $("join-workshop-modal");
+  if (modal) modal.close();
+  $("jw-code").value = "";
 });
 
 addSafeListener($("btn-open-lobby"), "click", () => {
@@ -2547,6 +2514,34 @@ addSafeListener($("f-game"), "submit", async e => {
   if (await write(() => S.db.doc("team/settings").update({ game: $("st-game").value.trim() }))) toast("Oyun adi kaydedildi");
 }, {}, 'f-game-submit');
 
+addSafeListener($("btn-generate-invite"), "click", async () => {
+  const workshop = S.workshops.find(w => w.id === S.currentWorkshop && !w.isDeleted);
+  if (!workshop) { toast("Önce bir atölye açın."); return; }
+  const inviteToken = crypto.randomUUID().replace(/-/g, "").slice(0, 12);
+  if (await write(() => S.db.collection("workshops").doc(workshop.id).update({ inviteToken }))) {
+    $("inv-link-value").textContent = inviteToken;
+  }
+}, {}, 'generate-invite');
+addSafeListener($("btn-copy-invite"), "click", async () => {
+  const inviteToken = $("inv-link-value").textContent.trim();
+  if (!inviteToken) { toast("Önce davet kodu oluşturun."); return; }
+  try {
+    await navigator.clipboard.writeText(inviteToken);
+    toast("Davet kodu kopyalandı.");
+  } catch (e) {
+    warn("Invite copy failed:", e);
+    toast("Kod kopyalanamadı. Kodu seçip kopyalayın.");
+  }
+}, {}, 'copy-invite');
+addSafeListener($("btn-apply-invite"), "click", async () => {
+  const input = $("invite-code-input");
+  const code = input.value.trim();
+  const workshop = S.workshops.find(w => w.inviteToken && String(w.inviteToken).toLowerCase() === code.toLowerCase() && !w.isDeleted);
+  if (!workshop) { toast("Geçersiz davet kodu."); return; }
+  await joinWorkshop(workshop.id);
+  input.value = "";
+  $("pop-settings").hidden = true;
+}, {}, 'apply-invite');
 
 /* collaborative mode toggle */
 addSafeListener($("collab-toggle"), "change", async () => {
@@ -2586,7 +2581,7 @@ addSafeListener($("btn-logout"), "click", () => {
 }, {}, 'btn-logout-click');
 
 addSafeListener($("btn-publish"), "click", () => {
-  alert("Yerel build'i guncellemek icin:\n1. 'dist/index.html' dosyasini olustur: 'node build.js'\n2. Yerel sunucuda test et: 'npx serve dist -p 55450'\n3. GitHub Pages'e deploy: 'git push origin main'");
+  alert("Yerel yayin paketini olusturmak icin 'npm run build' komutunu calistirin.");
 }, {}, 'btn-publish-click');
 
 // Kullanici Listesi butonu - event delegation ile (buton DOM'da olmasa bile calisir)
@@ -2802,14 +2797,10 @@ addSafeListener($("f-new"), "submit", async e => {
   const now = Date.now(), btn = $("nw-submit");
   btn.disabled = true;
 
-  // Get body content - either from textarea (non-collab) or TipTap editor (collab)
-  let bodyContent = "";
-  if (S.collabEnabled && S.simpleEditors.has('new')) {
-    const editor = S.simpleEditors.get('new');
-    bodyContent = editor.getContent();
-  } else {
-    bodyContent = $("nw-body").value.trim();
-  }
+  const editor = S.simpleEditors.get('new');
+  const bodyContent = S.collabEnabled && editor
+    ? editor.yXmlFragment.toJSON()
+    : $("nw-body").value.trim();
 
   let ok = false;
   if (S.collabEnabled && S.yjsStore) {
@@ -2850,7 +2841,7 @@ addSafeListener($("f-new"), "submit", async e => {
       S.simpleEditors.delete('new');
       // Create a fresh editor for the next note
       setSafeTimeout(() => {
-        const mountEl = $("nw-editor");
+        const mountEl = $("nw-body");
         if (mountEl) {
           const editor = new SimpleEditor('new', S.yjsClient, S.yjsStore, mountEl, 'Fikrini, mekaniğini, hikâye parçasını yaz…');
           editor.mount();
@@ -2863,6 +2854,15 @@ addSafeListener($("f-new"), "submit", async e => {
     S.newImages = []; S.newVideos = []; renderNewThumbs(); toast("Not eklendi");
   }
 });
+
+function mountNewNoteEditor() {
+  if (!S.yjsClient || !S.yjsStore || S.simpleEditors.has('new')) return;
+  const mountEl = $("nw-body");
+  if (!mountEl) return;
+  const editor = new SimpleEditor('new', S.yjsClient, S.yjsStore, mountEl, 'Fikrini, mekaniğini, hikâye parçasını yaz…');
+  editor.mount();
+  S.simpleEditors.set('new', editor);
+}
 
 /* ---------- filters ---------- */
 /* starred open notes live in their own tab and leave the work desk; starred finished notes stay in Bitenler */
@@ -3456,10 +3456,6 @@ addSafeListener(document, "keydown", e => {
   const lb = document.querySelector(".lightbox");
   if (lb) lb.remove(); else if (S.openId) closeSheet();
 }, {}, 'global-escape');
-  renderNewKinds();
-  // Force show login screen as last resort
-  show("s-login");
-}
 
 function openSheet(id) {
   const n = S.notes.find(x => x.id === id); if (!n) return;

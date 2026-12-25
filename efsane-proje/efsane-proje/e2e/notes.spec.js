@@ -30,7 +30,7 @@ test.describe('Notes CRUD', () => {
   test('should create a new note', async ({ page }) => {
     // Fill note form
     await page.fill('#nw-title', 'Test Not Başlığı');
-    await page.fill('#nw-editor', 'Bu bir test notudur. Mekanik detayları burada.');
+    await page.fill('#nw-body', 'Bu bir test notudur. Mekanik detayları burada.');
 
     // Select kind (Fikir)
     await page.click('#nw-kinds .chip:has-text("Fikir")');
@@ -43,11 +43,11 @@ test.describe('Notes CRUD', () => {
   });
 
   test('should create notes of different kinds', async ({ page }) => {
-    const kinds = ['Fikir', 'Mekanik', 'Hikâye', 'Sanat & Ses', 'Görev', 'Hata', 'Videolar'];
+    const kinds = ['Fikir', 'Mekanik', 'Hikâye', 'Sanat & Ses', 'Gorev', 'Hata', 'Videolar'];
 
     for (const kind of kinds) {
       await page.fill('#nw-title', `${kind} Notu`);
-      await page.fill('#nw-editor', `${kind} türünde test içeriği`);
+      await page.fill('#nw-body', `${kind} türünde test içeriği`);
       await page.click(`#nw-kinds .chip:has-text("${kind}")`);
       await page.click('#nw-submit');
       await expect(page.locator(`.card:has-text("${kind} Notu")`)).toBeVisible({ timeout: 3000 });
@@ -57,13 +57,13 @@ test.describe('Notes CRUD', () => {
   test('should filter notes by kind', async ({ page }) => {
     // Create notes of different kinds
     await page.fill('#nw-title', 'Fikir Notu');
-    await page.fill('#nw-editor', 'Fikir içeriği');
+    await page.fill('#nw-body', 'Fikir içeriği');
     await page.click('#nw-kinds .chip:has-text("Fikir")');
     await page.click('#nw-submit');
     await expect(page.locator('.card:has-text("Fikir Notu")')).toBeVisible({ timeout: 3000 });
 
     await page.fill('#nw-title', 'Mekanik Notu');
-    await page.fill('#nw-editor', 'Mekanik içeriği');
+    await page.fill('#nw-body', 'Mekanik içeriği');
     await page.click('#nw-kinds .chip:has-text("Mekanik")');
     await page.click('#nw-submit');
     await expect(page.locator('.card:has-text("Mekanik Notu")')).toBeVisible({ timeout: 3000 });
@@ -74,13 +74,13 @@ test.describe('Notes CRUD', () => {
     await expect(page.locator('.card:has-text("Mekanik Notu")')).toBeHidden();
 
     // Clear filter
-    await page.click('#flt-kinds .chip[aria-pressed="true"]');
+    await page.click('#flt-kinds .chip:has-text("Hepsi")');
     await expect(page.locator('.card:has-text("Mekanik Notu")')).toBeVisible();
   });
 
   test('should search notes', async ({ page }) => {
     await page.fill('#nw-title', 'Arama Test Notu');
-    await page.fill('#nw-editor', 'Benzersiz arama kelimesi: XYZ123');
+    await page.fill('#nw-body', 'Benzersiz arama kelimesi: XYZ123');
     await page.click('#nw-kinds .chip:has-text("Fikir")');
     await page.click('#nw-submit');
     await expect(page.locator('.card:has-text("Arama Test Notu")')).toBeVisible({ timeout: 3000 });
@@ -96,7 +96,7 @@ test.describe('Notes CRUD', () => {
 
   test('should star/unstar notes', async ({ page }) => {
     await page.fill('#nw-title', 'Yıldızlı Not');
-    await page.fill('#nw-editor', 'Yıldızlanacak not');
+    await page.fill('#nw-body', 'Yıldızlanacak not');
     await page.click('#nw-kinds .chip:has-text("Fikir")');
     await page.click('#nw-submit');
     await expect(page.locator('.card:has-text("Yıldızlı Not")')).toBeVisible({ timeout: 3000 });

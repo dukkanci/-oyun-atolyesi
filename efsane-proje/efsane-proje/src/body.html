@@ -188,7 +188,7 @@
           <form id="f-publish" style="display:grid;gap:8px">
             <span class="label">Artifact'ı güncelle</span>
             <p class="hint">Yerel geliştirme için: <code>node build.js</code> → <code>dist/index.html</code> oluşur.</p>
-            <button class="btn" type="button" id="btn-publish" onclick="publishArtifact()">Artifact'ı Güncelle</button>
+            <button class="btn" type="button" id="btn-publish">Artifact'ı Güncelle</button>
           </form>
         </div>
       </div>
@@ -201,7 +201,7 @@
       <form class="panel" id="f-new">
         <h2>Yeni not</h2>
         <input class="field" id="nw-title" placeholder="Başlık" maxlength="120" required>
-        <div class="field" id="nw-editor" data-placeholder="Fikrini, mekaniği, hikâye parçasını yaz…" style="min-height:120px"></div>
+        <textarea class="field" id="nw-body" rows="5" placeholder="Fikrini, mekaniği, hikâye parçasını yaz…" style="min-height:120px"></textarea>
         <div class="up">
           <div class="thumbs" id="nw-thumbs"></div>
           <label class="btn" for="nw-file" id="nw-filebtn">Görsel / video ekle<input type="file" id="nw-file" accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm" multiple hidden></label>
@@ -227,11 +227,11 @@
 
     <main class="main">
       <div class="tabs" role="tablist">
-        <button type="button" role="tab" id="tab-active" aria-selected="true" onclick="setView('active')">Çalışma masası <span class="n" id="n-active"></span></button>
-        <button type="button" role="tab" id="tab-star" aria-selected="false" onclick="setView('star')">★ Yıldızlılar <span class="n" id="n-star"></span></button>
-        <button type="button" role="tab" id="tab-done" aria-selected="false" onclick="setView('done')">✓ Bitenler <span class="n" id="n-done"></span></button>
-        <button type="button" role="tab" id="tab-chat" aria-selected="false" onclick="setView('chat')">Sohbet <span class="n unread" id="n-chat" title="Okunmamış mesaj" hidden></span></button>
-        <button type="button" role="tab" id="tab-upd" aria-selected="false" onclick="setView('upd')">Güncellemeler <span class="n unread" id="n-upd" title="Yeni güncelleme" hidden></span></button>
+        <button type="button" role="tab" id="tab-active" aria-selected="true">Çalışma masası <span class="n" id="n-active"></span></button>
+        <button type="button" role="tab" id="tab-star" aria-selected="false">★ Yıldızlılar <span class="n" id="n-star"></span></button>
+        <button type="button" role="tab" id="tab-done" aria-selected="false">✓ Bitenler <span class="n" id="n-done"></span></button>
+        <button type="button" role="tab" id="tab-chat" aria-selected="false">Sohbet <span class="n unread" id="n-chat" title="Okunmamış mesaj" hidden></span></button>
+        <button type="button" role="tab" id="tab-upd" aria-selected="false">Güncellemeler <span class="n unread" id="n-upd" title="Yeni güncelleme" hidden></span></button>
       </div>
       <div class="donesum" id="donesum" hidden></div>
       <div class="mainbar" id="mainbar">

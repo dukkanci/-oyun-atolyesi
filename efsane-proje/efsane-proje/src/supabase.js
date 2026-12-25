@@ -13,26 +13,36 @@
     return crypto.randomUUID();
   }
 
-  function toSnakeCase(obj) {
+  function toSnakeCase(obj, preserveMapDepth) {
     if (!obj || typeof obj !== 'object') return obj;
     var result = {};
     for (var k in obj) {
       if (!obj.hasOwnProperty(k)) continue;
-      var snakeKey = k.replace(/[A-Z]/g, function(letter) { return '_' + letter.toLowerCase(); });
+      var snakeKey = preserveMapDepth ? k : k.replace(/[A-Z]/g, function(letter) { return '_' + letter.toLowerCase(); });
       var val = obj[k];
-      result[snakeKey] = (val && typeof val === 'object' && !Array.isArray(val)) ? toSnakeCase(val) : val;
+      var nestedMapDepth = preserveMapDepth > 1 ? preserveMapDepth - 1 : 0;
+      if (!preserveMapDepth) {
+        if (k === 'rvotes') nestedMapDepth = 2;
+        else if (['members', 'migrations', 'pv', 'votes', 'working'].indexOf(k) !== -1) nestedMapDepth = 1;
+      }
+      result[snakeKey] = (val && typeof val === 'object' && !Array.isArray(val)) ? toSnakeCase(val, nestedMapDepth) : val;
     }
     return result;
   }
 
-  function fromSnakeCase(obj) {
+  function fromSnakeCase(obj, preserveMapDepth) {
     if (!obj || typeof obj !== 'object') return obj;
     var result = {};
     for (var k in obj) {
       if (!obj.hasOwnProperty(k)) continue;
-      var camelKey = k.replace(/_([a-z])/g, function(_, letter) { return letter.toUpperCase(); });
+      var camelKey = preserveMapDepth ? k.replace(/^user([A-Z])/, function(_, letter) { return 'user_' + letter.toLowerCase(); }) : k.replace(/_([a-z])/g, function(_, letter) { return letter.toUpperCase(); });
       var val = obj[k];
-      result[camelKey] = (val && typeof val === 'object' && !Array.isArray(val)) ? fromSnakeCase(val) : val;
+      var nestedMapDepth = preserveMapDepth > 1 ? preserveMapDepth - 1 : 0;
+      if (!preserveMapDepth) {
+        if (k === 'rvotes') nestedMapDepth = 2;
+        else if (['members', 'migrations', 'pv', 'votes', 'working'].indexOf(k) !== -1) nestedMapDepth = 1;
+      }
+      result[camelKey] = (val && typeof val === 'object' && !Array.isArray(val)) ? fromSnakeCase(val, nestedMapDepth) : val;
     }
     return result;
   }

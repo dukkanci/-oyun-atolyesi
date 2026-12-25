@@ -44,13 +44,13 @@ for (const viewport of viewports) {
     test('should display note form', async ({ page }) => {
       await expect(page.locator('#f-new')).toBeVisible();
       await expect(page.locator('#nw-title')).toBeVisible();
-      await expect(page.locator('#nw-editor')).toBeVisible();
+      await expect(page.locator('#nw-body')).toBeVisible();
     });
 
     test('should display note cards grid', async ({ page }) => {
       // Create a note first
       await page.fill('#nw-title', 'Responsive Test Note');
-      await page.fill('#nw-editor', 'Test content for responsive layout');
+      await page.fill('#nw-body', 'Test content for responsive layout');
       await page.click('#nw-kinds .chip:has-text("Fikir")');
       await page.click('#nw-submit');
       await expect(page.locator('.card:has-text("Responsive Test Note")')).toBeVisible({ timeout: 3000 });

@@ -7,6 +7,9 @@ import * as syncProtocol from 'y-protocols/sync.js';
 import * as authProtocol from 'y-protocols/auth.js';
 import * as lib0 from 'lib0';
 
+globalThis.Y = Y;
+globalThis.YWebsocket = { WebsocketProvider };
+
 // Re-export everything as a single UMD global
 export {
   Y,
