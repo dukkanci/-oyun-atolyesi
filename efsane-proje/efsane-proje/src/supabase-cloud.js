@@ -294,6 +294,14 @@
       return assertResult(result);
     }
 
+    async function removeWorkshopMember(workshopId, memberId) {
+      const result = await client.rpc('remove_workshop_member', {
+        target_workshop_id: workshopId,
+        target_member_id: memberId
+      });
+      return assertResult(result);
+    }
+
     function exportLocalData() {
       return window.localStorageBackend ? window.localStorageBackend.exportData() : { collections: {}, assets: {} };
     }
@@ -427,6 +435,7 @@
       createWorkshop: createWorkshop,
       joinByInviteCode: joinByInviteCode,
       leaveWorkshop: leaveWorkshop,
+      removeWorkshopMember: removeWorkshopMember,
       hasLocalData: hasLocalData,
       migrateLocalData: migrateLocalData
     };
@@ -450,10 +459,15 @@
             const snapshot = await database.collection('users').doc(id).get();
             profiles[id] = snapshot.exists
               ? snapshot.data()
-              : { id: id, name: id === session.user.id ? localStorage.getItem('atolye-username') || 'Sen' : 'Arkadaşın' };
+              : {
+                id: id,
+                name: id === session.user.id
+                  ? localStorage.getItem('atolye-username') || 'Sen'
+                  : 'Arkadaşın ' + String(id).slice(0, 8)
+              };
           } catch (error) {
             console.warn('Kullanıcı profili yüklenemedi:', id, error);
-            profiles[id] = { id: id, name: 'Arkadaşın' };
+            profiles[id] = { id: id, name: 'Arkadaşın ' + String(id).slice(0, 8) };
           }
         }
         return profiles;

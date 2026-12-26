@@ -240,6 +240,70 @@ revoke all on function public.leave_workshop(text) from public, anon;
 grant execute on function public.join_workshop_by_invite(text) to authenticated;
 grant execute on function public.leave_workshop(text) to authenticated;
 
+create or replace function public.remove_workshop_member(target_workshop_id text, target_member_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+set row_security = off
+as $$
+declare
+  caller_id uuid := auth.uid();
+  target_data jsonb;
+  current_members jsonb;
+  next_members jsonb;
+  next_member_count integer;
+  changed_at bigint := floor(extract(epoch from clock_timestamp()) * 1000);
+begin
+  if caller_id is null then
+    raise exception 'Authentication is required to remove a workshop member.';
+  end if;
+
+  select d.data
+    into target_data
+  from public.app_documents d
+  where d.collection_name = 'workshops'
+    and d.doc_id = target_workshop_id
+    and d.workshop_id = target_workshop_id
+  for update;
+
+  if target_data is null then
+    return null;
+  end if;
+
+  current_members := coalesce(target_data->'members', '{}'::jsonb);
+  if target_data->>'createdBy' is distinct from caller_id::text
+     or not (current_members ? caller_id::text) then
+    raise exception 'Only the workshop creator can remove members.' using errcode = '42501';
+  end if;
+  if target_member_id is null or target_member_id = caller_id then
+    raise exception 'The workshop creator cannot be removed.' using errcode = 'P0001';
+  end if;
+  if not (current_members ? target_member_id::text) then
+    raise exception 'workshop_member_not_found' using errcode = 'P0002';
+  end if;
+
+  next_members := current_members - target_member_id::text;
+  target_data := jsonb_set(target_data, '{members}', next_members, true);
+  select count(*)::integer into next_member_count from jsonb_object_keys(next_members);
+  target_data := jsonb_set(target_data, '{memberCount}', to_jsonb(next_member_count), true);
+  target_data := jsonb_set(target_data, '{updatedAt}', to_jsonb(changed_at), true);
+  target_data := jsonb_set(target_data, '{updatedBy}', to_jsonb(caller_id::text), true);
+
+  perform set_config('app.allow_workshop_membership_update', 'on', true);
+  update public.app_documents
+    set data = target_data, updated_at = now()
+    where collection_name = 'workshops'
+      and workshop_id = target_workshop_id
+      and doc_id = target_workshop_id;
+
+  return jsonb_build_object('id', target_workshop_id, 'data', target_data);
+end;
+$$;
+
+revoke all on function public.remove_workshop_member(text, uuid) from public, anon;
+grant execute on function public.remove_workshop_member(text, uuid) to authenticated;
+
 insert into storage.buckets (id, name, public)
 values ('workshop-assets', 'workshop-assets', false)
 on conflict (id) do update set public = false;

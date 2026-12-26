@@ -64,6 +64,15 @@ function createBackend(workshopId = 'ws-current', legacyData, legacyUserId) {
           error: null
         };
       }
+      if (name === 'remove_workshop_member') {
+        return {
+          data: {
+            id: args.target_workshop_id,
+            data: { members: { 'auth-user-1': { name: 'Creator' } }, memberCount: 1 }
+          },
+          error: null
+        };
+      }
       return {
         data: {
           id: 'ws-invited',
@@ -138,6 +147,20 @@ describe('Supabase cloud adapter', () => {
       workshop_data: data
     }]]);
     expect(workshop.members).toEqual({ 'auth-user-1': { joinedAt: 123, lastSeen: 123 } });
+  });
+
+  it('removes a workshop member through the membership RPC', async () => {
+    const { state, window } = createBackend();
+    await window.supabaseBackendReady;
+    const db = await window.claude.use('db');
+
+    const workshop = await db.removeWorkshopMember('ws-current', 'auth-user-2');
+
+    expect(state.rpcCalls).toEqual([['remove_workshop_member', {
+      target_workshop_id: 'ws-current',
+      target_member_id: 'auth-user-2'
+    }]]);
+    expect(workshop.data.memberCount).toBe(1);
   });
 
   it('scopes collection reads and writes to the active workshop', async () => {

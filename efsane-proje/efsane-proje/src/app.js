@@ -1023,6 +1023,14 @@ async function switchWorkshop(workshopId) {
   S.currentWorkshop = workshopId;
   ls.set("atolye-current-workshop", workshopId);
   const workshop = S.workshops.find(item => item.id === workshopId);
+  if (S.db && S.meId && S.username) {
+    try {
+      await S.db.doc("users/" + S.meId).set({ id: S.meId, name: S.username, updatedAt: Date.now() });
+    } catch (e) {
+      warn("Workshop profile save failed:", e);
+      toast("Kullanıcı adınız üye listesine kaydedilemedi.");
+    }
+  }
   const migrationMarker = "oyun-atolyesi-supabase-data-migration-v1";
   if (S.db?.hasLocalData && S.db.hasLocalData() && !ls.get(migrationMarker)) {
     const shouldMigrate = confirm("Bu cihazdaki eski not, sohbet ve dosyalar seçtiğiniz atölyenin üyeleriyle paylaşılacak. Aktarılsın mı?");
@@ -2740,35 +2748,19 @@ addSafeListener(document, "click", e => {
 }, {}, 'btn-user-list-delegate');
 
 function showUserListModal() {
-  // Mevcut kullanicilari topla
-  const users = [];
-
-  // Mevcut kullanici
-  if (S.meId) {
-    users.push({
-      id: S.meId,
-      name: S.username || "Sen",
-      isCurrent: true
-    });
-  }
-
-  // Diger kullanicilar (profiles'den)
-  for (const [id, profile] of Object.entries(S.profiles)) {
-    if (id !== S.meId) {
-      users.push({
-        id,
-        name: profile.name || "Arkadasin",
-        isCurrent: false
-      });
-    }
-  }
-
-  // LocalStorage'dan bilinen kullanicilari da ekle (profiles'de olmayabilir)
-  const storedUsername = ls.get(LS_USERNAME);
-  const storedMeId = ls.get("atolye-meid");
+  const workshop = S.workshops.find(item => item.id === S.currentWorkshop);
+  const members = workshop && workshop.members || {};
+  const isCreator = !!workshop && workshop.createdBy === S.meId;
+  const users = Object.keys(members).map(id => ({
+    id,
+    name: id === S.meId
+      ? S.username || "Sen"
+      : S.profiles[id]?.name || "Arkadaşın " + String(id).slice(0, 8),
+    isCurrent: id === S.meId
+  }));
 
   // Modal olustur
-  const modal = document.createElement("div");
+  const modal = document.createElement("dialog");
   modal.className = "modal-overlay";
   modal.innerHTML = `
     <div class="modal">
@@ -2778,11 +2770,11 @@ function showUserListModal() {
       </div>
       <div class="modal-body">
         ${users.length === 0
-          ? '<p class="empty">Henuz kullanici yok.</p>'
+          ? '<p class="empty">Atölye üyesi bulunamadı.</p>'
           : users.map(u => `
-            <div class="user-item" data-id="${u.id}">
+            <div class="user-item" data-id="${escapeHtml(u.id)}">
               <span class="user-name">${escapeHtml(u.name)}${u.isCurrent ? ' (Sen)' : ''}</span>
-              ${!u.isCurrent ? `<button class="btn danger btn-sm user-remove" data-id="${u.id}" title="Kullaniciyi cikar">Cikar</button>` : ''}
+              ${isCreator && !u.isCurrent ? `<button class="btn danger btn-sm user-remove" data-id="${escapeHtml(u.id)}" title="Kullaniciyi cikar">Cikar</button>` : ''}
             </div>
           `).join('')}
         </div>
@@ -2791,70 +2783,75 @@ function showUserListModal() {
   `;
 
   document.body.appendChild(modal);
+  modal.showModal();
+
+  const closeModal = () => {
+    if (modal.open) modal.close();
+    modal.remove();
+    clearListeners('modal-close-btn');
+    clearListeners('modal-close-overlay');
+    clearListeners('user-list-esc');
+  };
 
   // Kapatma olaylari
-  addSafeListener(modal.querySelector(".modal-close"), "click", () => {
-    clearListeners('modal-close-btn');
-    clearListeners('modal-close-overlay');
-    clearListeners('user-list-esc');
-    modal.remove();
-  }, {}, 'modal-close-btn');
-  addSafeListener(modal, "click", (e) => { if (e.target === modal) {
-    clearListeners('modal-close-btn');
-    clearListeners('modal-close-overlay');
-    clearListeners('user-list-esc');
-    modal.remove();
-  } }, {}, 'modal-close-overlay');
+  addSafeListener(modal.querySelector(".modal-close"), "click", closeModal, {}, 'modal-close-btn');
+  addSafeListener(modal, "click", e => { if (e.target === modal) closeModal(); }, {}, 'modal-close-overlay');
+  addSafeListener(modal, "cancel", e => { e.preventDefault(); closeModal(); }, {}, 'user-list-esc');
 
   // Cikarma butonlari
   modal.querySelectorAll(".user-remove").forEach(btn => {
     addSafeListener(btn, "click", async (e) => {
       const userId = e.target.dataset.id;
       if (confirm("Bu kullaniciyi cikarmak istediginizden emin misiniz?")) {
-        await removeUser(userId);
-        clearListeners('modal-close-btn');
-        clearListeners('modal-close-overlay');
-        clearListeners('user-list-esc');
-        modal.remove();
-        showUserListModal(); // Listeyi yenile
+        btn.disabled = true;
+        if (await removeWorkshopMember(userId)) {
+          closeModal();
+          showUserListModal();
+        } else {
+          btn.disabled = false;
+        }
       }
     }, {}, 'user-remove-' + btn.dataset.id);
   });
-
-  // ESC tusu ile kapatma
-  const handleEsc = (e) => {
-    if (e.key === "Escape") {
-      modal.remove();
-      clearListeners('user-list-esc');
-    }
-  };
-  addSafeListener(document, "keydown", handleEsc, {}, 'user-list-esc');
 }
 
-async function removeUser(userId) {
+async function removeWorkshopMember(userId) {
   try {
-    // LocalStorage'dan sil
-    if (S.meId === userId) {
-      ls.del(LS_USERNAME);
-      ls.del("atolye-meid");
-      S.meId = null;
-      S.username = null;
-      S.canWrite = false;
+    const workshop = S.workshops.find(item => item.id === S.currentWorkshop);
+    if (!workshop || workshop.createdBy !== S.meId || userId === S.meId) {
+      throw new Error("Yalnızca atölye kurucusu diğer üyeleri çıkarabilir.");
     }
 
-    // Profiles'den sil
+    let updatedData;
+    if (S.db.removeWorkshopMember) {
+      const result = await S.db.removeWorkshopMember(S.currentWorkshop, userId);
+      if (!result || !result.data) throw new Error("Atölye üyesi çıkarılamadı; atölye bulunamadı.");
+      updatedData = result.data;
+    } else {
+      const members = { ...workshop.members };
+      if (!members[userId]) throw new Error("Atölye üyesi bulunamadı.");
+      delete members[userId];
+      updatedData = {
+        members: members,
+        memberCount: Object.keys(members).length,
+        updatedAt: Date.now()
+      };
+      await S.db.doc("workshops/" + S.currentWorkshop).update({
+        members: updatedData.members,
+        memberCount: updatedData.memberCount,
+        updatedAt: updatedData.updatedAt
+      });
+    }
+
+    Object.assign(workshop, updatedData);
     delete S.profiles[userId];
-
-    // Firestore'dan sil
-    await S.db.doc("users/" + userId).delete().catch(() => {});
-
-    // Pings tablosundan da sil
-    await S.db.doc("pings/" + userId).delete().catch(() => {});
-
-    toast("Kullanici cikarildi");
+    renderLobby();
+    toast("Kullanıcı atölyeden çıkarıldı.");
+    return true;
   } catch (e) {
-    error("Kullanici cikarma hatasi:", e);
-    toast("Kullanici cikarilamadi: " + e.message);
+    error("Atölye üyesi çıkarma hatası:", e);
+    toast("Kullanıcı çıkarılamadı: " + e.message);
+    return false;
   }
 }
 
@@ -3098,6 +3095,8 @@ async function render() {
     for (const u of S.updates || []) ids.add(u.a);
     if (S.settings && S.settings.progress && S.settings.progress.by) ids.add(S.settings.progress.by);
     if (S.settings && S.settings.createdBy) ids.add(S.settings.createdBy);
+    const currentWorkshop = S.workshops.find(workshop => workshop.id === S.currentWorkshop);
+    for (const id of Object.keys(currentWorkshop && currentWorkshop.members || {})) ids.add(id);
     ids.delete(undefined); ids.delete(null);
     if (S.user && ids.size) S.profiles = await S.user.profiles([...ids]);
     computeColors(); S.lastIds = ids; /* watchPings(); */ renderAvList(); renderPeople(ids); renderNewKinds(); renderFilters(); renderCards(); renderEvents(); renderSheetLive(); renderChat(false); renderChatBadge(); renderUpd();

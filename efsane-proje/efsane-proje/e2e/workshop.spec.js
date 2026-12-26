@@ -75,6 +75,36 @@ test.describe('Workshop Management', () => {
     await expect(modal).not.toHaveAttribute('open', '');
   });
 
+  test('should list workshop members in a closable dialog', async ({ page }) => {
+    await page.click('#btn-create-workshop');
+    await page.fill('#cw-game', 'Üye Listesi Test Atölyesi');
+    await page.click('#create-workshop-modal button[type="submit"]');
+    await expect(page.locator('#s-app')).toBeVisible({ timeout: 5000 });
+    await page.click('#btn-settings');
+    await expect(page.locator('#pop-settings')).toBeVisible();
+
+    await page.evaluate(() => {
+      const workshop = S.workshops.find(item => item.id === S.currentWorkshop);
+      workshop.members['friend-user-12345678'] = { joinedAt: Date.now(), lastSeen: Date.now() };
+      workshop.memberCount = Object.keys(workshop.members).length;
+    });
+
+    const dialog = page.locator('dialog.modal-overlay[open]');
+    await page.click('#btn-user-list');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('.user-item')).toHaveCount(2);
+    await expect(dialog.locator('.user-name').filter({ hasText: 'Arkadaşın friend-' })).toBeVisible();
+    await expect(dialog.locator('.user-remove')).toHaveCount(1);
+
+    await dialog.locator('.modal-close').click();
+    await expect(dialog).not.toBeVisible();
+    await page.click('#btn-settings');
+    await page.click('#btn-user-list');
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).not.toBeVisible();
+  });
+
   test('should show workshop in lobby list', async ({ page }) => {
     await page.click('#btn-create-workshop');
     await page.fill('#cw-game', 'Lobi Test Atölyesi');
