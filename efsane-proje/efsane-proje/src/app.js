@@ -815,8 +815,11 @@ async function findWorkshopByInviteCode(code) {
 }
 
 async function createWorkshop(gameName) {
-  const meId = S.meId;
+  const authUser = await S.user?.me();
+  const meId = authUser?.id || S.meId;
   if (!meId) return null;
+  S.meId = meId;
+  ls.set("atolye-meid", meId);
 
   const workshopId = "ws_" + Date.now() + "_" + Math.random().toString(36).substring(2, 8);
   const now = Date.now();
