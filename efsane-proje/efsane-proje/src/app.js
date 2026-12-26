@@ -848,7 +848,11 @@ async function createWorkshop(gameName) {
   // Save to the shared backend first (must succeed for global visibility).
   if (S.db) {
     try {
-      await S.db.collection("workshops").doc(workshopId).set(workshopData);
+      if (typeof S.db.createWorkshop === "function") {
+        Object.assign(workshopData, await S.db.createWorkshop(workshopId, workshopData));
+      } else {
+        await S.db.collection("workshops").doc(workshopId).set(workshopData);
+      }
       log("🔍 Workshop created in shared backend:", workshopId);
     } catch (e) {
       warn("Shared backend workshop create error:", e);

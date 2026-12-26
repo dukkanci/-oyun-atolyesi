@@ -54,6 +54,16 @@ function createBackend(workshopId = 'ws-current', legacyData, legacyUserId) {
     from() { return queryBuilder(); },
     async rpc(name, args) {
       state.rpcCalls.push([name, args]);
+      if (name === 'create_workshop') {
+        return {
+          data: Object.assign({}, args.workshop_data, {
+            id: args.target_workshop_id,
+            members: { 'auth-user-1': { joinedAt: 123, lastSeen: 123 } },
+            memberCount: 1
+          }),
+          error: null
+        };
+      }
       return {
         data: {
           id: 'ws-invited',
@@ -110,6 +120,24 @@ describe('Supabase cloud adapter', () => {
     expect(state.rpcCalls).toEqual([['join_workshop_by_invite', { invite_code: 'abcd' }]]);
     expect(workshop.id).toBe('ws-invited');
     expect(workshop.members['auth-user-1']).toEqual({});
+  });
+
+  it('creates a workshop through the authenticated RPC', async () => {
+    const { state, window } = createBackend();
+    await window.supabaseBackendReady;
+    const db = await window.claude.use('db');
+    const data = {
+      id: 'ws-new',
+      members: { 'stale-local-id': { joinedAt: 1, lastSeen: 1 } }
+    };
+
+    const workshop = await db.createWorkshop('ws-new', data);
+
+    expect(state.rpcCalls).toEqual([['create_workshop', {
+      target_workshop_id: 'ws-new',
+      workshop_data: data
+    }]]);
+    expect(workshop.members).toEqual({ 'auth-user-1': { joinedAt: 123, lastSeen: 123 } });
   });
 
   it('scopes collection reads and writes to the active workshop', async () => {

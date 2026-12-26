@@ -104,6 +104,14 @@
       assertResult(result);
     }
 
+    async function createWorkshop(id, data) {
+      const result = await client.rpc('create_workshop', {
+        target_workshop_id: id,
+        workshop_data: clone(data)
+      });
+      return assertResult(result);
+    }
+
     async function refreshCollection(collection, onNext, onError, active) {
       try {
         const rows = await queryRows(collection.name);
@@ -416,6 +424,7 @@
         const parts = path.split('/');
         return new DocRef(parts[0], parts[1]);
       },
+      createWorkshop: createWorkshop,
       joinByInviteCode: joinByInviteCode,
       leaveWorkshop: leaveWorkshop,
       hasLocalData: hasLocalData,
