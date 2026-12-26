@@ -10,6 +10,7 @@ function createBackend(workshopId = 'ws-current', legacyData, legacyUserId) {
     rpcCalls: [],
     upserts: [],
     inserts: [],
+    subscriptions: [],
     rows: [
       { collection_name: 'notes', workshop_id: 'ws-current', doc_id: 'note-1', data: { id: 'note-1' } },
       { collection_name: 'notes', workshop_id: 'ws-other', doc_id: 'note-2', data: { id: 'note-2' } }
@@ -73,6 +74,29 @@ function createBackend(workshopId = 'ws-current', legacyData, legacyUserId) {
           error: null
         };
       }
+      if (name === 'list_public_workshops') {
+        return {
+          data: [{
+            workshop_id: 'ws-public',
+            game: 'Public Workshop',
+            created_at_ms: 123,
+            member_count: 2,
+            max_members: 20,
+            is_creator: false,
+            is_member: false
+          }],
+          error: null
+        };
+      }
+      if (name === 'join_workshop_by_invite_for_lobby') {
+        return {
+          data: {
+            id: args.target_workshop_id,
+            data: { inviteToken: 'ABCD', members: { 'auth-user-1': {} } }
+          },
+          error: null
+        };
+      }
       return {
         data: {
           id: 'ws-invited',
@@ -83,7 +107,7 @@ function createBackend(workshopId = 'ws-current', legacyData, legacyUserId) {
     },
     channel() {
       return {
-        on() { return this; },
+        on(event, options) { state.subscriptions.push(options); return this; },
         subscribe() { return this; }
       };
     },
@@ -129,6 +153,54 @@ describe('Supabase cloud adapter', () => {
     expect(state.rpcCalls).toEqual([['join_workshop_by_invite', { invite_code: 'abcd' }]]);
     expect(workshop.id).toBe('ws-invited');
     expect(workshop.members['auth-user-1']).toEqual({});
+  });
+
+  it('lists only safe public workshop metadata from Supabase', async () => {
+    const { state, window } = createBackend(null);
+    await window.supabaseBackendReady;
+    const db = await window.claude.use('db');
+
+    const snapshot = await db.collection('workshops').get();
+
+    expect(state.rpcCalls).toContainEqual(['list_public_workshops', undefined]);
+    expect(snapshot.docs[0].data()).toEqual({
+      id: 'ws-public',
+      game: 'Public Workshop',
+      createdAt: 123,
+      memberCount: 2,
+      maxMembers: 20,
+      isCreator: false,
+      isMember: false
+    });
+    expect(snapshot.docs[0].data().inviteToken).toBeUndefined();
+  });
+
+  it('subscribes to the safe realtime lobby directory', async () => {
+    const { state, window } = createBackend();
+    await window.supabaseBackendReady;
+    const db = await window.claude.use('db');
+
+    db.collection('workshops').onSnapshot(() => {});
+
+    expect(state.subscriptions).toContainEqual({
+      event: '*',
+      schema: 'public',
+      table: 'workshop_lobbies'
+    });
+  });
+
+  it('redeems a lobby code only for the selected workshop', async () => {
+    const { state, window } = createBackend();
+    await window.supabaseBackendReady;
+    const db = await window.claude.use('db');
+
+    const workshop = await db.joinByInviteCode('abcd', 'ws-selected');
+
+    expect(state.rpcCalls).toEqual([['join_workshop_by_invite_for_lobby', {
+      invite_code: 'abcd',
+      target_workshop_id: 'ws-selected'
+    }]]);
+    expect(workshop.id).toBe('ws-selected');
   });
 
   it('creates a workshop through the authenticated RPC', async () => {

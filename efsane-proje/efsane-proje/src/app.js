@@ -664,6 +664,7 @@ function generateUserId(username) {
 const GLOBAL_WORKSHOPS_KEY = "atolye-global-workshops";
 const WORKSHOPS_KEY = "atolye-workshops"; // Legacy per-user key (kept for backward compatibility)
 const MAX_MEMBERS_DEFAULT = 999;
+let selectedLobbyWorkshopId = null;
 
 // Legacy function for loading user's workshops from localStorage (backward compatibility)
 function loadUserWorkshops() {
@@ -694,28 +695,8 @@ function loadGlobalWorkshops() {
     }
   }
 
-  log("🔍 Shared backend available, loading workshops via listener...");
-  let firstLoad = true;
-
-  const loadAndListen = () => {
-    S.db.collection("workshops")
-      .onSnapshot(snapshot => {
-        const workshops = snapshot.docs
-          .map(d => ({ id: d.id, ...d.data() }))
-          .filter(w => w.isDeleted !== true);
-        S.workshops = workshops;
-        renderLobby();
-        if (firstLoad) {
-          log("🔍 Loaded", S.workshops.length, "global workshops");
-          firstLoad = false;
-        }
-      }, err => {
-        warn("Workshops listener error:", err);
-        toast("Atölyeler yüklenemedi. Bağlantıyı kontrol edin.");
-      });
-  };
-
-  loadAndListen();
+  log("🔍 Shared backend available, loading the public workshop directory...");
+  startGlobalWorkshopsListener();
 }
 
 function saveGlobalWorkshops(workshops) {
@@ -754,8 +735,8 @@ function addWorkshopToUser(workshop) {
 function startGlobalWorkshopsListener() {
   if (S.globalWorkshopsUnsub || !S.db) return;
 
-  // Single listener: full scan (no index needed), real-time updates
-  log("🔄 Loading all workshops (no index required)...");
+  // Read safe lobby metadata and receive directory-table updates in real time.
+  log("🔄 Loading the public workshop directory...");
   let firstLoad = true;
 
   S.globalWorkshopsUnsub = S.db.collection("workshops")
@@ -775,15 +756,16 @@ function startGlobalWorkshopsListener() {
     });
 }
 
-async function findWorkshopByInviteCode(code) {
+async function findWorkshopByInviteCode(code, targetWorkshopId) {
   const normalizedCode = String(code || "").trim();
   if (!normalizedCode) return null;
 
   const isMatch = workshop => workshop.inviteToken &&
     String(workshop.inviteToken).trim().toLowerCase() === normalizedCode.toLowerCase() &&
-    !workshop.isDeleted;
+    !workshop.isDeleted &&
+    (!targetWorkshopId || workshop.id === targetWorkshopId);
   if (S.db && S.db.joinByInviteCode) {
-    const workshop = await S.db.joinByInviteCode(normalizedCode);
+    const workshop = await S.db.joinByInviteCode(normalizedCode, targetWorkshopId);
     if (!workshop || !isMatch(workshop)) return null;
     const index = S.workshops.findIndex(item => item.id === workshop.id);
     if (index === -1) S.workshops.push(workshop);
@@ -834,6 +816,7 @@ async function createWorkshop(gameName) {
   const workshopData = {
     id: workshopId,
     game: gameName || "Oyun Atölyesi",
+    inviteToken: crypto.randomUUID().replace(/-/g, "").slice(0, 12),
     settings: newSettings,
     createdBy: meId,
     createdAt: now,
@@ -978,7 +961,7 @@ async function deleteWorkshop(workshopId) {
   const ws = S.workshops.find(w => w.id === workshopId);
   if (!ws) return;
 
-  const isCreator = ws.createdBy === S.meId;
+  const isCreator = ws.isCreator === true || ws.createdBy === S.meId;
   const isAdmin = S.isAdmin;
   if (!isCreator && !isAdmin) { toast("Bu atölyeyi silme yetkiniz yok"); return; }
 
@@ -1088,6 +1071,25 @@ async function switchWorkshop(workshopId) {
   route();
 }
 
+function openJoinWorkshopModal(workshop) {
+  selectedLobbyWorkshopId = workshop ? workshop.id : null;
+  const title = $("join-workshop-title");
+  const name = $("jw-workshop-name");
+  const modal = $("join-workshop-modal");
+  if (!modal) return;
+  if (title) title.textContent = workshop ? "Atölyeyi Davet Koduyla Aç" : "Davet Kodu ile Katıl";
+  if (name) {
+    name.hidden = !workshop;
+    name.textContent = workshop ? "Atölye: " + workshop.game : "";
+  }
+  $("jw-err").textContent = "";
+  modal.showModal();
+  setSafeTimeout(() => {
+    const input = $("jw-code");
+    if (input) input.focus();
+  }, 100);
+}
+
 function renderLobby() {
   const box = $("lobby-workshops");
   if (!box) return;
@@ -1102,10 +1104,8 @@ function renderLobby() {
 
   box.innerHTML = '';
   for (const ws of activeWorkshops) {
-    const isMember = ws.members && ws.members[S.meId];
-    const isCreator = ws.createdBy === S.meId;
-    const isAdmin = S.isAdmin;
-    const canDelete = isCreator || isAdmin;
+    const isMember = ws.isMember === true || Boolean(ws.members && ws.members[S.meId]);
+    const isCreator = ws.isCreator === true || ws.createdBy === S.meId;
     const isFull = ws.memberCount >= (ws.maxMembers || MAX_MEMBERS_DEFAULT);
 
     const item = h("div", { class: "workshop-item" },
@@ -1118,9 +1118,17 @@ function renderLobby() {
         )
       ),
       h("div", { class: "workshop-actions" },
-        !isMember && !isFull ? h("button", { class: "btn primary", type: "button", onclick: () => joinWorkshop(ws.id) }, "Katıl") : null,
-        isMember ? h("button", { class: "btn", type: "button", onclick: () => switchWorkshop(ws.id) }, "Aç") : null,
-        canDelete ? h("button", { class: "btn danger", type: "button", onclick: () => { if (confirm("Bu atölyeyi silmek istediğinizden emin misiniz?")) deleteWorkshop(ws.id); } }, "Sil") : null
+        h("button", {
+          class: "btn primary",
+          type: "button",
+          disabled: isFull && !isMember,
+          onclick: () => openJoinWorkshopModal(ws)
+        }, isFull && !isMember ? "Atölye Dolu" : "Davet Kodu ile Aç"),
+        isCreator ? h("button", {
+          class: "btn danger",
+          type: "button",
+          onclick: () => { if (confirm("Bu atölyeyi silmek istediğinizden emin misiniz?")) deleteWorkshop(ws.id); }
+        }, "Sil") : null
       )
     );
     box.appendChild(item);
@@ -1744,29 +1752,21 @@ addSafeListener($("f-create-workshop"), "submit", async e => {
 });
 
 addSafeListener($("btn-join-workshop"), "click", () => {
-  const modal = $("join-workshop-modal");
-  if (modal) {
-    modal.showModal();
-    setSafeTimeout(() => {
-      const input = $("jw-code");
-      if (input) input.focus();
-    }, 100);
-  }
+  openJoinWorkshopModal(null);
 });
 
 addSafeListener($("btn-cancel-join"), "click", () => {
   const modal = $("join-workshop-modal");
   if (modal) modal.close();
+  selectedLobbyWorkshopId = null;
 });
 
 addSafeListener($("btn-refresh-lobby"), "click", () => {
-  // Force re-fetch: unsubscribe existing listener first
   if (S.globalWorkshopsUnsub) {
     S.globalWorkshopsUnsub();
     S.globalWorkshopsUnsub = null;
   }
   loadGlobalWorkshops();
-  startGlobalWorkshopsListener();
   toast("Lobi yenilendi!");
 });
 
@@ -1774,10 +1774,11 @@ addSafeListener($("f-join-workshop"), "submit", async e => {
   e.preventDefault();
   const code = $("jw-code").value.trim();
   const err = $("jw-err");
+  const targetWorkshopId = selectedLobbyWorkshopId;
   if (!code) { err.textContent = "Davet kodu girin."; return; }
   let workshop;
   try {
-    workshop = await findWorkshopByInviteCode(code);
+    workshop = await findWorkshopByInviteCode(code, targetWorkshopId);
   } catch (e) {
     warn("Invite lookup failed:", e);
     err.textContent = e.message === "workshop_full"
@@ -1785,11 +1786,17 @@ addSafeListener($("f-join-workshop"), "submit", async e => {
       : "Davet kodu doğrulanamadı. Bağlantınızı kontrol edip tekrar deneyin.";
     return;
   }
-  if (!workshop) { err.textContent = "Geçersiz davet kodu."; return; }
+  if (!workshop) {
+    err.textContent = targetWorkshopId
+      ? "Bu atölye için davet kodu geçersiz."
+      : "Geçersiz davet kodu.";
+    return;
+  }
   if (!await joinWorkshop(workshop.id)) return;
   const modal = $("join-workshop-modal");
   if (modal) modal.close();
   $("jw-code").value = "";
+  selectedLobbyWorkshopId = null;
 });
 
 addSafeListener($("btn-open-lobby"), "click", () => {
@@ -2650,11 +2657,15 @@ addSafeListener($("f-upd"), "submit", async e => {
 });
 
 /* ---------- settings ---------- */
-// Davet token sistemi kaldırıldı - herkes katılabilir
+// Every workshop has an invite token; entering from the public lobby requires it.
 
 addSafeListener($("btn-settings"), "click", () => {
   const pop = $("pop-settings"); pop.hidden = !pop.hidden;
   $("btn-settings").setAttribute("aria-expanded", String(!pop.hidden));
+  if (!pop.hidden) {
+    const workshop = S.workshops.find(item => item.id === S.currentWorkshop);
+    $("inv-link-value").textContent = workshop?.inviteToken || "";
+  }
 }, {}, 'btn-settings-click');
 addSafeListener(document, "click", e => {
   if (!e.target.closest(".menu")) { $("pop-settings").hidden = true; $("btn-settings").setAttribute("aria-expanded", "false"); }

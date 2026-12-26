@@ -4,12 +4,13 @@
 2. Atölye oluşturmayı oturumdaki Supabase kullanıcısına bağlayan RPC ve RLS öncesi üyelik eşlemesini kurmak için `migrations/20261226_fix_workshop_insert_identity.sql` dosyasını da çalıştırın. Bu ek migration güvenle tekrar çalıştırılabilir.
 3. Davet koduyla katılma ve atölyeden ayrılma işlemlerindeki üye sayımı düzeltmesi için `migrations/20261226_fix_invite_membership_counts.sql` dosyasını çalıştırın.
 4. Atölye kurucusunun üyeleri listeden çıkarabilmesi için `migrations/20261226_remove_workshop_member.sql` dosyasını çalıştırın.
-5. **Authentication** ayarlarında anonim girişleri etkinleştirin. Uygulama, her tarayıcı için ayrı bir anonim kullanıcı oluşturur; kullanıcı adı yalnızca görünen addır.
-6. GitHub deposunda **Settings → Secrets and variables → Actions → Variables** bölümüne şu public değerleri ekleyin:
+5. Herkese açık lobi listesini, güvenli lobi özetlerini ve gerçek zamanlı güncellemeleri etkinleştirmek için `migrations/20261226_public_workshop_lobbies.sql` dosyasını çalıştırın. Davet kodu olmayan mevcut atölyelere kod üretilir; her lobiye girmek için o atölyenin kodu gerekir.
+6. **Authentication** ayarlarında anonim girişleri etkinleştirin. Uygulama, her tarayıcı için ayrı bir anonim kullanıcı oluşturur; kullanıcı adı yalnızca görünen addır.
+7. GitHub deposunda **Settings → Secrets and variables → Actions → Variables** bölümüne şu public değerleri ekleyin:
    - `SUPABASE_URL` — Supabase Project URL
    - `SUPABASE_ANON_KEY` — Project API bölümündeki public anon/publishable key
-7. Değişiklikleri `main` dalına alınca GitHub Pages workflow'u uygulamayı yayımlar. Değerler eklenmemişse workflow dağıtımı durdurur.
+8. Değişiklikleri `main` dalına alınca GitHub Pages workflow'u uygulamayı yayımlar. Değerler eklenmemişse workflow dağıtımı durdurur.
 
-`service_role` anahtarını kullanmayın; tarayıcıya veya repoya koymayın. Atölye kayıtları ve Storage dosyaları yalnızca atölye üyelerine açıktır. Var olan tarayıcıdaki atölye listesi oturum sahibiyle taşınır. Eski not, sohbet ve dosyalar ilk atölye açılışında ayrıca onay istenerek seçilen atölyeye aktarılır; reddedilirse yerel kopya korunur.
+`service_role` anahtarını kullanmayın; tarayıcıya veya repoya koymayın. Lobiler herkese açık ad, üye sayısı ve oluşturulma tarihiyle listelenir; üye kimlikleri, davet kodları ve atölye içerikleri listede açığa çıkmaz. Atölye kayıtları ve Storage dosyaları yalnızca üyelerine açıktır ve Supabase'de saklanır. Tarayıcı verileri silinirse yeni anonim oturumla lobiler yeniden yüklenebilir; atölyeye ve içeriğine erişmek için davet koduyla tekrar katılmak gerekir. Eski not, sohbet ve dosyalar ilk atölye açılışında ayrıca onay istenerek seçilen atölyeye aktarılır; reddedilirse yerel kopya korunur.
 
 Anonim kimlik tarayıcı oturumunda saklanır. Oturumu kapatıp yeni anonim kimlik oluşturulduğunda, üyeliği geri almak için atölye davet koduyla yeniden katılmak gerekir.

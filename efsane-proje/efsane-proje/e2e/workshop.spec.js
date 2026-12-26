@@ -111,9 +111,12 @@ test.describe('Workshop Management', () => {
     await page.click('#create-workshop-modal button[type="submit"]');
     await expect(page.locator('#s-app')).toBeVisible({ timeout: 5000 });
 
-    // Return to the lobby by logging back in
     await page.click('#btn-settings');
     await expect(page.locator('#pop-settings')).toBeVisible();
+    const inviteCode = (await page.locator('#inv-link-value').textContent()).trim();
+    expect(inviteCode).toBeTruthy();
+
+    // Return to the lobby by logging back in.
     await page.click('#btn-logout');
     await page.fill('#lg-username', 'workshopuser');
     await page.click('#f-login button[type="submit"]');
@@ -123,9 +126,19 @@ test.describe('Workshop Management', () => {
     await expect(workshopName).toHaveCount(1);
     await expect(workshopName).toHaveText('Lobi Test Atölyesi');
 
-    // Verify it's in the list by checking localStorage
-    const workshops = await page.evaluate(() => JSON.parse(localStorage.getItem('atolye-workshops') || '[]'));
-    expect(workshops.some(w => w.game === 'Lobi Test Atölyesi')).toBeTruthy();
+    const workshop = page.locator('#lobby-workshops .workshop-item');
+    await workshop.getByRole('button', { name: 'Davet Kodu ile Aç' }).click();
+    await expect(page.locator('#join-workshop-modal')).toBeVisible();
+    await expect(page.locator('#jw-workshop-name')).toHaveText('Atölye: Lobi Test Atölyesi');
+    await page.fill('#jw-code', 'wrong-code');
+    await page.click('#f-join-workshop button[type="submit"]');
+    await expect(page.locator('#jw-err')).toHaveText('Bu atölye için davet kodu geçersiz.');
+    await expect(page.locator('#s-app')).toBeHidden();
+
+    await page.fill('#jw-code', inviteCode);
+    await page.click('#f-join-workshop button[type="submit"]');
+    await expect(page.locator('#s-app')).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('#game-name')).toContainText('Lobi Test Atölyesi');
   });
 
   test('should join workshop via invite code', async ({ page }) => {

@@ -108,10 +108,11 @@
     <dialog id="join-workshop-modal" class="modal-overlay">
       <div class="modal">
         <div class="modal-header">
-          <h3>Davet Kodu ile Katıl</h3>
+          <h3 id="join-workshop-title">Davet Kodu ile Katıl</h3>
           <button class="modal-close" aria-label="Kapat">×</button>
         </div>
         <form id="f-join-workshop" style="display:grid;gap:8px" method="dialog">
+          <p id="jw-workshop-name" hidden></p>
           <label class="label" for="jw-code">Davet Kodu</label>
           <input class="field" id="jw-code" name="jw-code" maxlength="60" required placeholder="ör. a1b2c3d4e5f6">
           <p class="err" id="jw-err"></p>

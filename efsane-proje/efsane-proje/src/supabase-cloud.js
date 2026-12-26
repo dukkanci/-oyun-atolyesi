@@ -67,6 +67,22 @@
     const legacyUserId = localStorage.getItem('atolye-meid');
 
     async function queryRows(collectionName, docId) {
+      if (collectionName === 'workshops' && !docId) {
+        const result = await client.rpc('list_public_workshops');
+        return (assertResult(result) || []).map(workshop => ({
+          doc_id: workshop.workshop_id,
+          data: {
+            id: workshop.workshop_id,
+            game: workshop.game,
+            createdAt: workshop.created_at_ms,
+            memberCount: workshop.member_count,
+            maxMembers: workshop.max_members,
+            isCreator: workshop.is_creator,
+            isMember: workshop.is_member
+          }
+        }));
+      }
+
       let query = client.from('app_documents')
         .select('doc_id,data')
         .eq('collection_name', collectionName);
@@ -193,12 +209,13 @@
 
       onSnapshot(onNext, onError) {
         const active = { value: true };
+        const isWorkshopDirectory = this.name === 'workshops';
         const channel = client.channel('documents:' + this.name + ':' + crypto.randomUUID())
           .on('postgres_changes', {
             event: '*',
             schema: 'public',
-            table: 'app_documents',
-            filter: 'collection_name=eq.' + this.name
+            table: isWorkshopDirectory ? 'workshop_lobbies' : 'app_documents',
+            ...(isWorkshopDirectory ? {} : { filter: 'collection_name=eq.' + this.name })
           }, () => refreshCollection(this, onNext, onError, active))
           .subscribe(status => {
             if (status === 'SUBSCRIBED') refreshCollection(this, onNext, onError, active);
@@ -282,8 +299,11 @@
       }
     }
 
-    async function joinByInviteCode(code) {
-      const result = await client.rpc('join_workshop_by_invite', { invite_code: String(code).trim() });
+    async function joinByInviteCode(code, targetWorkshopId) {
+      const rpcName = targetWorkshopId ? 'join_workshop_by_invite_for_lobby' : 'join_workshop_by_invite';
+      const args = { invite_code: String(code).trim() };
+      if (targetWorkshopId) args.target_workshop_id = targetWorkshopId;
+      const result = await client.rpc(rpcName, args);
       const data = assertResult(result);
       if (!data) return null;
       return Object.assign({}, clone(data.data), { id: data.id });
