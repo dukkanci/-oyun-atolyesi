@@ -125,6 +125,8 @@ declare
   current_members jsonb;
   next_members jsonb;
   member_limit integer;
+  current_member_count integer;
+  next_member_count integer;
   joined_at bigint := floor(extract(epoch from clock_timestamp()) * 1000);
 begin
   if caller_id is null then
@@ -151,7 +153,8 @@ begin
   current_members := coalesce(target_data->'members', '{}'::jsonb);
   if not (current_members ? caller_id::text) then
     member_limit := greatest(coalesce(nullif(target_data->>'maxMembers', '')::integer, 999), 1);
-    if jsonb_object_length(current_members) >= member_limit then
+    select count(*)::integer into current_member_count from jsonb_object_keys(current_members);
+    if current_member_count >= member_limit then
       raise exception 'workshop_full' using errcode = 'P0001';
     end if;
     next_members := current_members || jsonb_build_object(
@@ -159,7 +162,8 @@ begin
       jsonb_build_object('joinedAt', joined_at, 'lastSeen', joined_at)
     );
     target_data := jsonb_set(target_data, '{members}', next_members, true);
-    target_data := jsonb_set(target_data, '{memberCount}', to_jsonb(jsonb_object_length(next_members)), true);
+    select count(*)::integer into next_member_count from jsonb_object_keys(next_members);
+    target_data := jsonb_set(target_data, '{memberCount}', to_jsonb(next_member_count), true);
     target_data := jsonb_set(target_data, '{updatedAt}', to_jsonb(joined_at), true);
     perform set_config('app.allow_workshop_membership_update', 'on', true);
     update public.app_documents
@@ -185,6 +189,8 @@ declare
   target_data jsonb;
   current_members jsonb;
   next_members jsonb;
+  current_member_count integer;
+  next_member_count integer;
   changed_at bigint := floor(extract(epoch from clock_timestamp()) * 1000);
 begin
   if caller_id is null then
@@ -207,13 +213,15 @@ begin
   if not (current_members ? caller_id::text) then
     raise exception 'You are not a member of this workshop.';
   end if;
-  if jsonb_object_length(current_members) <= 1 then
+  select count(*)::integer into current_member_count from jsonb_object_keys(current_members);
+  if current_member_count <= 1 then
     raise exception 'last_member_cannot_leave' using errcode = 'P0001';
   end if;
 
   next_members := current_members - caller_id::text;
   target_data := jsonb_set(target_data, '{members}', next_members, true);
-  target_data := jsonb_set(target_data, '{memberCount}', to_jsonb(jsonb_object_length(next_members)), true);
+  select count(*)::integer into next_member_count from jsonb_object_keys(next_members);
+  target_data := jsonb_set(target_data, '{memberCount}', to_jsonb(next_member_count), true);
   target_data := jsonb_set(target_data, '{updatedAt}', to_jsonb(changed_at), true);
 
   perform set_config('app.allow_workshop_membership_update', 'on', true);
