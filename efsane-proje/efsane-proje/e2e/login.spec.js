@@ -66,6 +66,11 @@ test.describe('Login Flow', () => {
     await page.fill('#lg-email', 'guestname@example.test');
     await page.click('#f-login button[type="submit"]');
     await page.waitForSelector('#s-welcome:not([hidden])', { timeout: 5000 });
+    const welcomeButtons = await page.locator('#s-welcome .gate-card > button').evaluateAll(buttons =>
+      buttons.map(button => button.id)
+    );
+    expect(welcomeButtons.indexOf('btn-account-register-welcome'))
+      .toBe(welcomeButtons.indexOf('btn-open-lobby') + 1);
     await page.click('#btn-account-register-welcome');
 
     await expect(page.locator('#f-register')).toBeVisible();
