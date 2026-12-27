@@ -34,6 +34,7 @@ const S = {
   /** @type {Object|null} */ user: null,
   /** @type {string|null} */ meId: null,
   /** @type {string|null} */ accountType: null,
+  /** @type {boolean} */ isGlobalAdmin: false,
   /** @type {boolean} */ canWrite: true,
   /** @type {TeamSettings|undefined} */ settings: undefined,
   /** @type {Note[]} */ notes: [],
@@ -601,6 +602,7 @@ async function boot() {
         S.meId = authUser?.id || null;
         S.username = profile.username || ls.get(LS_USERNAME) || "Misafir";
         S.accountType = profile.accountType || "guest";
+        S.isGlobalAdmin = profile.isAdmin === true;
         S.canWrite = true;
         ls.set(LS_USERNAME, S.username);
         ls.set("atolye-meid", S.meId);
@@ -618,11 +620,13 @@ async function boot() {
       S.meId = storedMeId || generateUserId(storedUsername);
       S.username = storedUsername;
       S.accountType = "guest";
+      S.isGlobalAdmin = false;
       S.canWrite = true;
     } else {
       S.meId = null;
       S.username = null;
       S.accountType = null;
+      S.isGlobalAdmin = false;
       S.canWrite = false;
     }
   }
@@ -891,9 +895,32 @@ async function joinWorkshop(workshopId) {
     await switchWorkshop(workshopId);
     return true;
   }
-  if (ws.memberCount >= (ws.maxMembers || MAX_MEMBERS_DEFAULT)) {
+  if (!S.isGlobalAdmin && ws.memberCount >= (ws.maxMembers || MAX_MEMBERS_DEFAULT)) {
     toast("Atölye dolu!");
     return false;
+  }
+
+  if (S.isGlobalAdmin) {
+    if (!S.db?.joinWorkshopAsAdmin) {
+      toast("Yönetici atölye erişimi kullanılamıyor. Sayfayı yenileyip tekrar deneyin.");
+      return false;
+    }
+    try {
+      const workshop = await S.db.joinWorkshopAsAdmin(workshopId);
+      if (!workshop) {
+        toast("Atölye bulunamadı veya açma yetkiniz yok.");
+        return false;
+      }
+      const index = S.workshops.findIndex(item => item.id === workshopId);
+      if (index === -1) S.workshops.push(workshop);
+      else S.workshops[index] = workshop;
+      await switchWorkshop(workshopId);
+      return true;
+    } catch (e) {
+      warn("Admin workshop access failed:", e);
+      toast("Atölye açılamadı. Yönetici yetkisi veya bağlantıyı kontrol edin.");
+      return false;
+    }
   }
 
   const now = Date.now();
@@ -984,28 +1011,46 @@ async function deleteWorkshop(workshopId) {
   if (!ws) return;
 
   const isCreator = ws.isCreator === true || ws.createdBy === S.meId;
-  const isAdmin = S.isAdmin;
+  const isAdmin = S.isGlobalAdmin || S.isAdmin;
   if (!isCreator && !isAdmin) { toast("Bu atölyeyi silme yetkiniz yok"); return; }
 
-  if (!confirm("Bu atölye ve tüm içeriği silinecek. Emin misiniz?")) return;
+  if (!confirm("Atölye lobi listesinden kaldırılacak ve artık açılamayacak. Emin misiniz?")) return;
 
-  ws.isDeleted = true;
-  ws.updatedAt = Date.now();
-
-  if (S.db) {
+  if (S.isGlobalAdmin) {
+    if (!S.db?.deleteWorkshopAsAdmin) {
+      toast("Yönetici silme işlemi kullanılamıyor. Sayfayı yenileyip tekrar deneyin.");
+      return;
+    }
     try {
-      await S.db.collection("workshops").doc(workshopId).update({
-        isDeleted: true,
-        updatedAt: ws.updatedAt
-      });
+      const result = await S.db.deleteWorkshopAsAdmin(workshopId);
+      if (!result) throw new Error("Workshop not found.");
       log("🔍 Workshop deleted in shared backend:", workshopId);
     } catch (e) {
-      warn("Shared backend delete error:", e);
-      saveGlobalWorkshops(S.workshops);
+      warn("Admin workshop delete failed:", e);
+      toast("Atölye silinemedi. Yönetici yetkisi veya bağlantıyı kontrol edin.");
+      return;
     }
   } else {
-    saveGlobalWorkshops(S.workshops);
+    ws.isDeleted = true;
+    ws.updatedAt = Date.now();
+    if (S.db) {
+      try {
+        await S.db.collection("workshops").doc(workshopId).update({
+          isDeleted: true,
+          updatedAt: ws.updatedAt
+        });
+        log("🔍 Workshop deleted in shared backend:", workshopId);
+      } catch (e) {
+        warn("Shared backend delete error:", e);
+        toast("Atölye silinemedi. Bağlantınızı kontrol edip tekrar deneyin.");
+        return;
+      }
+    } else {
+      saveGlobalWorkshops(S.workshops);
+    }
   }
+  ws.isDeleted = true;
+  ws.updatedAt = Date.now();
 
   // Clean up workshop-specific localStorage
   const settingsKey = `supabase_doc_workshop_${workshopId}_settings`;
@@ -1128,7 +1173,7 @@ function renderLobby() {
   for (const ws of activeWorkshops) {
     const isMember = ws.isMember === true || Boolean(ws.members && ws.members[S.meId]);
     const isCreator = ws.isCreator === true || ws.createdBy === S.meId;
-    const isFull = ws.memberCount >= (ws.maxMembers || MAX_MEMBERS_DEFAULT);
+    const isFull = !S.isGlobalAdmin && ws.memberCount >= (ws.maxMembers || MAX_MEMBERS_DEFAULT);
 
     const item = h("div", { class: "workshop-item" },
       h("div", { class: "workshop-info" },
@@ -1144,12 +1189,12 @@ function renderLobby() {
           class: "btn primary",
           type: "button",
           disabled: isFull && !isMember,
-          onclick: () => openJoinWorkshopModal(ws)
-        }, isFull && !isMember ? "Atölye Dolu" : "Davet Kodu ile Aç"),
-        isCreator ? h("button", {
+          onclick: () => S.isGlobalAdmin ? joinWorkshop(ws.id) : openJoinWorkshopModal(ws)
+        }, isFull && !isMember ? "Atölye Dolu" : S.isGlobalAdmin ? "Yönetici Olarak Aç" : "Davet Kodu ile Aç"),
+        (isCreator || S.isGlobalAdmin) ? h("button", {
           class: "btn danger",
           type: "button",
-          onclick: () => { if (confirm("Bu atölyeyi silmek istediğinizden emin misiniz?")) deleteWorkshop(ws.id); }
+          onclick: () => deleteWorkshop(ws.id)
         }, "Sil") : null
       )
     );
@@ -1676,6 +1721,7 @@ addSafeListener($("f-login"), "submit", async e => {
     }
     S.username = profile.username;
     S.accountType = profile.accountType || "permanent";
+    S.isGlobalAdmin = profile.isAdmin === true;
     S.canWrite = true;
     ls.set(LS_USERNAME, S.username);
     ls.set("atolye-meid", S.meId);
@@ -1700,6 +1746,10 @@ addSafeListener($("f-register"), "submit", async e => {
   if (!email) { err.textContent = "E-posta adresinizi girin."; return; }
   if (username.length < 3) { err.textContent = "Kullanıcı adı en az 3 karakter olmalı."; return; }
   if (!/^[\p{L}\p{N}_-]+$/u.test(username)) { err.textContent = "Kullanıcı adı sadece harf, rakam, _ ve - içerebilir."; return; }
+  if (username.toLowerCase() === "admin07onur" && S.username?.toLowerCase() !== "admin07onur") {
+    err.textContent = "Bu kullanıcı adı mevcut yönetici hesabına ayrılmıştır.";
+    return;
+  }
   if (password.length < 8) { err.textContent = "Şifre en az 8 karakter olmalı."; return; }
   if (password !== confirm) { err.textContent = "Şifreler eşleşmiyor."; return; }
   err.textContent = "";
@@ -1717,6 +1767,7 @@ addSafeListener($("f-register"), "submit", async e => {
     }
     S.username = profile.username;
     S.accountType = profile.accountType || "permanent";
+    S.isGlobalAdmin = profile.isAdmin === true;
     S.canWrite = true;
     ls.set(LS_USERNAME, S.username);
     ls.set("atolye-meid", S.meId);
@@ -1731,6 +1782,8 @@ addSafeListener($("f-register"), "submit", async e => {
       ? "E-posta ile kayıt şu anda kapalı. Lütfen daha sonra tekrar deneyin."
       : /username_taken/i.test(message)
         ? "Bu kullanıcı adı zaten alınmış."
+        : /reserved_username/i.test(message)
+          ? "Bu kullanıcı adı yönetici hesabına ayrılmış ve yeni hesaplara verilemez."
         : /email_exists|already been registered|user already registered/i.test(message)
           ? "Bu e-posta zaten bir hesaba bağlı. Giriş yapmayı deneyin."
           : /invalid_username/i.test(message)
@@ -1748,6 +1801,7 @@ async function logout() {
       S.meId = authUser?.id || null;
       S.username = username;
       S.accountType = "guest";
+      S.isGlobalAdmin = false;
       S.canWrite = true;
       ls.set(LS_USERNAME, S.username);
       ls.set("atolye-meid", S.meId);
@@ -1757,6 +1811,7 @@ async function logout() {
       S.meId = null;
       S.username = null;
       S.accountType = null;
+      S.isGlobalAdmin = false;
       S.canWrite = false;
     }
   } catch (e) {

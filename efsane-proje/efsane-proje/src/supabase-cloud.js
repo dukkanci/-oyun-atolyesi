@@ -309,6 +309,22 @@
       return Object.assign({}, clone(data.data), { id: data.id });
     }
 
+    async function joinWorkshopAsAdmin(workshopId) {
+      const result = await client.rpc('admin_join_workshop', {
+        target_workshop_id: workshopId
+      });
+      const data = assertResult(result);
+      if (!data) return null;
+      return Object.assign({}, clone(data.data), { id: data.id });
+    }
+
+    async function deleteWorkshopAsAdmin(workshopId) {
+      const result = await client.rpc('admin_delete_workshop', {
+        target_workshop_id: workshopId
+      });
+      return assertResult(result);
+    }
+
     async function leaveWorkshop(workshopId) {
       const result = await client.rpc('leave_workshop', { target_workshop_id: workshopId });
       return assertResult(result);
@@ -454,6 +470,8 @@
       },
       createWorkshop: createWorkshop,
       joinByInviteCode: joinByInviteCode,
+      joinWorkshopAsAdmin: joinWorkshopAsAdmin,
+      deleteWorkshopAsAdmin: deleteWorkshopAsAdmin,
       leaveWorkshop: leaveWorkshop,
       removeWorkshopMember: removeWorkshopMember,
       hasLocalData: hasLocalData,

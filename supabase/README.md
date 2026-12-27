@@ -7,6 +7,7 @@
 5. Herkese açık lobi listesini, güvenli lobi özetlerini ve gerçek zamanlı güncellemeleri etkinleştirmek için `migrations/20261226_public_workshop_lobbies.sql` dosyasını çalıştırın. Davet kodu olmayan mevcut atölyelere kod üretilir; her lobiye girmek için o atölyenin kodu gerekir.
 6. Kullanıcı adı hesaplarını ve sunucu tarafında benzersiz rastgele kullanıcı adlarını etkinleştirmek için `migrations/20261227_username_accounts.sql` dosyasını SQL Editor’da çalıştırın.
 7. E-posta adreslerinin kullanıcı adı üzerinden bulunmasını sağlayan eski RPC'yi kaldırmak için `migrations/20261227_email_login_privacy.sql` dosyasını da çalıştırın. Uygulama e-postayı sadece Supabase Auth ile girişte kullanır; e-posta adresleri kullanıcıya açık RPC ile sorgulanamaz.
+8. `admin07onur` hesabına tüm atölyeleri açma ve silme yetkisi vermek için `migrations/20261227_admin_workshop_management.sql` dosyasını çalıştırın. Önceki uygulama sürümünde bu kullanıcı adıyla kalıcı hesabı oluşturun (veya mevcut olduğundan emin olun), ardından migration'ı yeni uygulama sürümünü yayımlamadan önce çalıştırın. Migration mevcut hesabı yönetici olarak kaydeder ve adı başkalarının almasını engeller.
 8. **Authentication** ayarlarında:
    - Anonymous Sign-Ins seçeneğini etkinleştirin.
    - Email sağlayıcısını etkinleştirin.

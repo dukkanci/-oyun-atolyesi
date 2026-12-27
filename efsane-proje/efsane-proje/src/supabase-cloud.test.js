@@ -76,7 +76,7 @@ function createBackend(workshopId = 'ws-current', legacyData, legacyUserId) {
       if (name === 'get_my_account') {
         const username = state.claimedUsername || 'GizemliKurt42';
         return {
-          data: { username, accountType: state.claimedUsername ? 'permanent' : 'guest' },
+          data: { username, accountType: state.claimedUsername ? 'permanent' : 'guest', isAdmin: false },
           error: null
         };
       }
@@ -128,6 +128,18 @@ function createBackend(workshopId = 'ws-current', legacyData, legacyUserId) {
           },
           error: null
         };
+      }
+      if (name === 'admin_join_workshop') {
+        return {
+          data: {
+            id: args.target_workshop_id,
+            data: { game: 'Admin Workshop', members: { 'auth-user-1': {} } }
+          },
+          error: null
+        };
+      }
+      if (name === 'admin_delete_workshop') {
+        return { data: { id: args.target_workshop_id, data: { isDeleted: true } }, error: null };
       }
       return {
         data: {
@@ -233,6 +245,28 @@ describe('Supabase cloud adapter', () => {
       target_workshop_id: 'ws-selected'
     }]]);
     expect(workshop.id).toBe('ws-selected');
+  });
+
+  it('uses protected RPCs for global-admin workshop access and deletion', async () => {
+    const { state, window } = createBackend();
+    await window.supabaseBackendReady;
+    const db = await window.claude.use('db');
+
+    const workshop = await db.joinWorkshopAsAdmin('ws-private');
+    const deleted = await db.deleteWorkshopAsAdmin('ws-private');
+
+    expect(state.rpcCalls).toContainEqual(['admin_join_workshop', {
+      target_workshop_id: 'ws-private'
+    }]);
+    expect(workshop).toEqual({
+      id: 'ws-private',
+      game: 'Admin Workshop',
+      members: { 'auth-user-1': {} }
+    });
+    expect(state.rpcCalls).toContainEqual(['admin_delete_workshop', {
+      target_workshop_id: 'ws-private'
+    }]);
+    expect(deleted.data.isDeleted).toBe(true);
   });
 
   it('creates a workshop through the authenticated RPC', async () => {
