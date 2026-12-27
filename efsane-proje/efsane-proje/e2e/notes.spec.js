@@ -42,6 +42,50 @@ test.describe('Notes CRUD', () => {
     await expect(page.locator('.card:has-text("Test Not Başlığı")')).toBeVisible({ timeout: 5000 });
   });
 
+  test('should preview and render uploaded images and videos', async ({ page }) => {
+    const videoBytes = await page.evaluate(async () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 64;
+      canvas.height = 64;
+      const context = canvas.getContext('2d');
+      const stream = canvas.captureStream(2);
+      const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+      const chunks = [];
+      recorder.addEventListener('dataavailable', event => {
+        if (event.data.size) chunks.push(event.data);
+      });
+      const stopped = new Promise(resolve => recorder.addEventListener('stop', resolve, { once: true }));
+      recorder.start();
+      context.fillStyle = '#4b79a1';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      await new Promise(resolve => setTimeout(resolve, 500));
+      recorder.stop();
+      await stopped;
+      stream.getTracks().forEach(track => track.stop());
+      return Array.from(new Uint8Array(await new Blob(chunks, { type: 'video/webm' }).arrayBuffer()));
+    });
+
+    await page.locator('#nw-file').setInputFiles([
+      {
+        name: 'media-test.png',
+        mimeType: 'image/png',
+        buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jkVQAAAAASUVORK5CYII=', 'base64')
+      },
+      { name: 'media-test.webm', mimeType: 'video/webm', buffer: Buffer.from(videoBytes) }
+    ]);
+    await expect(page.locator('#nw-thumbs img')).toHaveAttribute('src', /^data:image\/png;base64,/);
+    await expect(page.locator('#nw-thumbs video')).toHaveAttribute('src', /^data:video\/webm;base64,/);
+
+    await page.fill('#nw-title', 'Image and video media test');
+    await page.fill('#nw-body', 'Verify uploaded media renders through the asset URL adapter.');
+    await page.click('#nw-submit');
+
+    const card = page.locator('.card:has-text("Image and video media test")');
+    await expect(card.locator('img')).toHaveAttribute('src', /^data:image\/png;base64,/);
+    await card.click();
+    await expect(page.locator('#sh-gallery video')).toHaveAttribute('src', /^data:video\/webm;base64,/);
+  });
+
   test('should create notes of different kinds', async ({ page }) => {
     const kinds = ['Fikir', 'Mekanik', 'Hikâye', 'Sanat & Ses', 'Gorev', 'Hata', 'Videolar'];
 
