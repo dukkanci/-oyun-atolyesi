@@ -1716,7 +1716,9 @@ addSafeListener($("f-register"), "submit", async e => {
     route();
   } catch (e) {
     warn("Account registration failed:", e);
-    err.textContent = e.message && e.message.includes("username_taken")
+    err.textContent = e.message && e.message.includes("email_provider_disabled")
+      ? "Supabase Authentication'da Email sağlayıcısını ve Email kayıtlarını etkinleştirin."
+      : e.message && e.message.includes("username_taken")
       ? "Bu kullanıcı adı zaten alınmış."
       : e.message && e.message.includes("already been registered")
         ? "Bu kullanıcı adıyla hesap oluşturulamadı."
