@@ -11,6 +11,7 @@ function createBackend(workshopId = 'ws-current', legacyData, legacyUserId) {
     authUpdates: [],
     upserts: [],
     inserts: [],
+    signedUrlCalls: [],
     subscriptions: [],
     rows: [
       { collection_name: 'notes', workshop_id: 'ws-current', doc_id: 'note-1', data: { id: 'note-1' } },
@@ -65,6 +66,18 @@ function createBackend(workshopId = 'ws-current', legacyData, legacyUserId) {
       async signOut() { return { data: {}, error: null }; }
     },
     from() { return queryBuilder(); },
+    storage: {
+      from() {
+        return {
+          async createSignedUrl(path, expiresIn) {
+            state.signedUrlCalls.push([path, expiresIn]);
+            return { data: { signedUrl: 'https://storage.example.test/' + path + '?signed=1' }, error: null };
+          },
+          async remove() { return { data: [], error: null }; },
+          async upload() { return { data: { path: 'uploaded' }, error: null }; }
+        };
+      }
+    },
     async rpc(name, args) {
       state.rpcCalls.push([name, args]);
       if (name === 'ensure_random_username') {
@@ -267,6 +280,29 @@ describe('Supabase cloud adapter', () => {
       target_workshop_id: 'ws-private'
     }]);
     expect(deleted.data.isDeleted).toBe(true);
+  });
+
+  it('resolves private media to cached signed storage URLs and refreshes on demand', async () => {
+    const { state, window } = createBackend();
+    state.rows.push({
+      collection_name: 'assets',
+      workshop_id: 'ws-current',
+      doc_id: 'asset-1',
+      data: { id: 'asset-1', path: 'ws-current/asset-1' }
+    });
+    await window.supabaseBackendReady;
+    const assets = await window.claude.use('assets');
+
+    const [url, concurrentUrl] = await Promise.all([
+      assets.getUrl('asset-1'),
+      assets.getUrl('asset-1')
+    ]);
+    expect(concurrentUrl).toBe(url);
+    expect(await assets.getUrl('asset-1')).toBe(url);
+    expect(state.signedUrlCalls).toEqual([['ws-current/asset-1', 3600]]);
+
+    await assets.getUrl('asset-1', true);
+    expect(state.signedUrlCalls).toHaveLength(2);
   });
 
   it('creates a workshop through the authenticated RPC', async () => {

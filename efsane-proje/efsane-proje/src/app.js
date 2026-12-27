@@ -477,9 +477,9 @@ function avatar(id, cls) {
   const p = S.profiles[id], style = "box-shadow:0 0 0 2px " + ucol(id);
   const raw = S.settings && S.settings.avatars && S.settings.avatars[id];
   const pick = raw === "rotate" ? rotPick(id) : raw && AVATARS[AV_ALIAS[raw] || raw];
-  const custom = typeof raw === "string" && raw.startsWith("img:") ? imgUrl(raw.slice(4)) : null;
-  if (custom) {
-    return h("img", { class: "av " + (cls || ""), src: custom, alt: "", style, title: pick ? pick.label : null });
+  const customId = typeof raw === "string" && raw.startsWith("img:") ? raw.slice(4) : null;
+  if (customId) {
+    return assetElement("img", customId, { class: "av " + (cls || ""), alt: "", style, title: pick ? pick.label : null });
   }
   if (pick && pick.symbol) {
     return h("svg", { class: "av " + (cls || ""), style, "aria-hidden": "true", title: pick.label },
@@ -522,7 +522,7 @@ function renderAvList() {
     });
     const mine = typeof rawCur === "string" && rawCur.startsWith("img:");
     box.append(h("label", { class: "chip avpick", for: "av-file", "aria-pressed": String(mine), style: "cursor:pointer" },
-      mine ? h("img", { src: imgUrl(rawCur.slice(4)), alt: "" }) : null, mine ? "Kendi fotografin · degistir" : "Kendi fotografini yukle"), inp);
+      mine ? assetElement("img", rawCur.slice(4), { alt: "" }) : null, mine ? "Kendi fotografin · degistir" : "Kendi fotografini yukle"), inp);
   }
 }
 function showNoWrite() {
@@ -2266,15 +2266,15 @@ function renderChat(forceBottom) {
         !grouped && h("div", { class: "mh" }, nameEl(m.a), " ", h("span", { class: "mt" }, d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }))),
         m.re && m.re.id ? h("button", { type: "button", class: "mquote", style: "--qc:" + ucol(m.re.a), title: "Yanitlanan mesaja git", onclick: () => jumpTo(m.re.id) },
           h("b", {}, who(m.re.a)), " ", m.re.t || "…") : null,
-        (m.imgs || []).length ? h("div", { class: "mimgs" }, m.imgs.map(id => h("img", { src: imgUrl(id), alt: "", loading: "lazy",
+        (m.imgs || []).length ? h("div", { class: "mimgs" }, m.imgs.map(id => assetElement("img", id, { alt: "", loading: "lazy",
           onclick: () => lightbox(id),
           onload: () => { const l = $("chat-log"); if (l.scrollHeight - l.scrollTop - l.clientHeight < 400) l.scrollTop = l.scrollHeight; } }))) : null,
         (m.files || []).length ? h("div", { class: "mfiles" }, m.files.map(fl => fl.type && fl.type.startsWith("video/")
-          ? h("video", { src: imgUrl(fl.id), controls: true, preload: "metadata", playsinline: true })
-          : h("a", { class: "mfile", href: imgUrl(fl.id), target: "_blank", rel: "noopener", title: "Yeni sekmede ac" },
+          ? assetElement("video", fl.id, { controls: true, preload: "metadata", playsinline: true })
+          : assetElement("a", fl.id, { class: "mfile", target: "_blank", rel: "noopener", title: "Yeni sekmede ac" }, "href", "",
               h("span", { class: "fx" }, String(fl.name || "").split(".").pop().slice(0, 4) || "dosya"),
               h("span", { class: "fn" }, fl.name || "dosya"), h("span", { class: "fs" }, fmtSize(fl.size || 0))))) : null,
-        m.voice && m.voice.id ? h("div", { class: "mvoice" }, h("audio", { src: imgUrl(m.voice.id), controls: true, preload: "metadata" }),
+        m.voice && m.voice.id ? h("div", { class: "mvoice" }, assetElement("audio", m.voice.id, { controls: true, preload: "metadata" }),
           h("span", { class: "fs" }, "🎤 " + fmtDur(m.voice.dur || 0))) : null,
         m.poll ? pollEl(m) : null,
         m.sticker && STICKERS[m.sticker] ? stickerEl(m.sticker) : null,
@@ -2307,7 +2307,7 @@ function renderChatAtt() {
       S.chatFiles = S.chatFiles.filter(x => x !== fl); renderChatAtt();
       if (S.assets) S.assets.delete(fl.id).catch(() => {});
     } }, "×")));
-  for (const id of S.chatImgs) box.append(h("div", { class: "thumb" }, h("img", { src: imgUrl(id), alt: "" }),
+  for (const id of S.chatImgs) box.append(h("div", { class: "thumb" }, assetElement("img", id, { alt: "" }),
     h("button", { type: "button", "aria-label": "Fotografi cikar", onclick: () => {
       S.chatImgs = S.chatImgs.filter(x => x !== id); renderChatAtt();
       if (S.assets) S.assets.delete(id).catch(() => {});
@@ -2517,7 +2517,7 @@ function renderEmojiPop() {
 }
 function customStickerEl(st, tag, extra) {
   return h(tag || "div", Object.assign({ class: "stk cst", style: "--sc:" + ucol(st.a) + ";--sb:var(--paper-2)" }, extra || {}),
-    h("img", { src: imgUrl(st.img), alt: "" }), st.label ? h("span", { class: "st" }, st.label) : null);
+    assetElement("img", st.img, { alt: "" }), st.label ? h("span", { class: "st" }, st.label) : null);
 }
 async function sendCustomSticker(st) {
   if (!S.meId) return;
@@ -2682,7 +2682,7 @@ function renderBuilds() {
         h("span", { class: "mt", style: "margin-left:auto" }, new Date(b.at).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }))),
       b.note ? h("div", { class: "aians" }, b.note) : null,
       files.length || link ? h("div", { class: "mfiles", style: "width:100%" },
-        files.map(fl => h("a", { class: "mfile", href: imgUrl(fl.id), target: "_blank", rel: "noopener", download: fl.name || "dosya", title: "Indir" },
+        files.map(fl => assetElement("a", fl.id, { class: "mfile", target: "_blank", rel: "noopener", download: fl.name || "dosya", title: "Indir" }, "href", "",
           h("span", { class: "fx" }, String(fl.name || "").split(".").pop().slice(0, 4) || "dosya"),
           h("span", { class: "fn" }, fl.name || "dosya"), h("span", { class: "fs" }, fmtSize(fl.size || 0)))),
         link ? h("a", { class: "mfile", href: link, target: "_blank", rel: "noopener noreferrer", title: "Baglantiyi ac" },
@@ -3049,6 +3049,39 @@ async function removeWorkshopMember(userId) {
 const IMG_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"];
 const VID_TYPES = ["video/mp4", "video/webm"];
 const imgUrl = id => "/_blob/" + id;
+function assetElement(tag, id, attrs = {}, urlAttribute = "src", suffix = "", ...kids) {
+  const el = h(tag, attrs, ...kids);
+  if (!S.assets || typeof S.assets.getUrl !== "function") {
+    el.setAttribute(urlAttribute, imgUrl(id) + suffix);
+    return el;
+  }
+
+  let requestId = 0;
+  let didRetry = false;
+  const resolveUrl = refresh => {
+    const currentRequest = ++requestId;
+    Promise.resolve()
+      .then(() => S.assets.getUrl(id, refresh))
+      .then(url => {
+        if (currentRequest === requestId) el.setAttribute(urlAttribute, url + suffix);
+      })
+      .catch(error => {
+        if (currentRequest !== requestId) return;
+        el.classList.add("asset-error");
+        el.title = "Medya yüklenemedi";
+        warn("Asset URL load failed:", id, error);
+      });
+  };
+  if (urlAttribute === "src") {
+    el.addEventListener("error", () => {
+      if (didRetry) return;
+      didRetry = true;
+      resolveUrl(true);
+    });
+  }
+  resolveUrl(false);
+  return el;
+}
 S.newImages = []; S.newVideos = []; S.uploading = 0;
 function mediaOk(n, m) {
   const im = (n.images || []).length, vd = (n.videos || []).length;
@@ -3058,8 +3091,8 @@ function cardMedia(n) {
   const im = n.images || [], vd = n.videos || [];
   if (!im.length && !vd.length) return null;
   const label = [im.length && im.length + " gorsel", vd.length && vd.length + " video"].filter(Boolean).join(" · ");
-  const el = im.length ? h("img", { src: imgUrl(im[0]), alt: "", loading: "lazy" })
-    : h("video", { src: imgUrl(vd[0]), controls: true, preload: "metadata", playsinline: true, onclick: e => e.stopPropagation() });
+  const el = im.length ? assetElement("img", im[0], { alt: "", loading: "lazy" })
+    : assetElement("video", vd[0], { controls: true, preload: "metadata", playsinline: true, onclick: e => e.stopPropagation() });
   return h("div", { class: "card-img" + (im.length ? "" : " vid"), onclick: im.length ? null : e => e.stopPropagation() }, el, h("span", { class: "imgn" }, label));
 }
 function assetErr(e) {
@@ -3084,17 +3117,17 @@ async function uploadMedia(files, errEl) {
   return out;
 }
 function lightbox(id) {
-  const lb = h("div", { class: "lightbox", role: "dialog", "aria-label": "Gorsel", onclick: () => lb.remove() }, h("img", { src: imgUrl(id), alt: "" }));
+  const lb = h("div", { class: "lightbox", role: "dialog", "aria-label": "Gorsel", onclick: () => lb.remove() }, assetElement("img", id, { alt: "" }));
   document.body.append(lb);
 }
 function renderNewThumbs() {
   const box = $("nw-thumbs"); box.replaceChildren();
-  for (const id of S.newImages) box.append(h("div", { class: "thumb" }, h("img", { src: imgUrl(id), alt: "" }),
+  for (const id of S.newImages) box.append(h("div", { class: "thumb" }, assetElement("img", id, { alt: "" }),
     h("button", { type: "button", "aria-label": "Gorseli cikar", onclick: () => {
       S.newImages = S.newImages.filter(x => x !== id); renderNewThumbs();
       if (S.assets) S.assets.delete(id).catch(() => {});
     } }, "×")));
-  for (const id of S.newVideos) box.append(h("div", { class: "thumb" }, h("video", { src: imgUrl(id) + "#t=0.1", muted: true, preload: "metadata" }),
+  for (const id of S.newVideos) box.append(h("div", { class: "thumb" }, assetElement("video", id, { muted: true, preload: "metadata" }, "src", "#t=0.1"),
     h("button", { type: "button", "aria-label": "Videoyu cikar", onclick: () => {
       S.newVideos = S.newVideos.filter(x => x !== id); renderNewThumbs();
       if (S.assets) S.assets.delete(id).catch(() => {});
@@ -4033,8 +4066,8 @@ function renderSheetLive() {
       if (ok && S.assets) S.assets.delete(mid).catch(() => {});
     }, {}, 'gallery-rm-' + field + '-' + mid);
     const el = field === "images"
-      ? h("img", { src: imgUrl(mid), alt: "", loading: "lazy", onclick: () => lightbox(mid) })
-      : h("video", { src: imgUrl(mid), controls: true, preload: "metadata", playsinline: true });
+      ? assetElement("img", mid, { alt: "", loading: "lazy", onclick: () => lightbox(mid) })
+      : assetElement("video", mid, { controls: true, preload: "metadata", playsinline: true });
     gal.append(h("figure", { class: field === "videos" ? "vid" : null }, el, rm));
   }
   const box = $("sh-replies"); box.replaceChildren();

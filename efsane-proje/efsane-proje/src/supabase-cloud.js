@@ -563,6 +563,7 @@
       }
     };
 
+    const signedUrlCache = new Map();
     const assets = {
       async upload(file, options) {
         const workshopId = currentWorkshopId();
@@ -598,12 +599,35 @@
         const removed = await client.storage.from('workshop-assets').remove([asset.path]);
         assertResult(removed);
         await database.collection('assets').doc(id).delete();
+        signedUrlCache.delete(String(id));
       },
-      async getUrl(id) {
-        const snapshot = await database.collection('assets').doc(id).get();
-        if (!snapshot.exists || !snapshot.data().path) throw new Error('Dosya bulunamadı veya atölye erişiminiz yok.');
-        const result = await client.storage.from('workshop-assets').createSignedUrl(snapshot.data().path, 3600);
-        return assertResult(result).signedUrl;
+      async getUrl(id, forceRefresh) {
+        const key = String(id);
+        const cached = signedUrlCache.get(key);
+        if (!forceRefresh && cached && (cached.promise || cached.expiresAt > Date.now() + 30000)) {
+          return cached.promise || cached.url;
+        }
+
+        const entry = { url: null, expiresAt: 0, promise: null };
+        entry.promise = (async function() {
+          const snapshot = await database.collection('assets').doc(id).get();
+          if (!snapshot.exists || !snapshot.data().path) throw new Error('Dosya bulunamadı veya atölye erişiminiz yok.');
+          const result = await client.storage.from('workshop-assets').createSignedUrl(snapshot.data().path, 3600);
+          return assertResult(result).signedUrl;
+        })();
+        signedUrlCache.set(key, entry);
+        try {
+          const url = await entry.promise;
+          if (signedUrlCache.get(key) === entry) {
+            entry.url = url;
+            entry.promise = null;
+            entry.expiresAt = Date.now() + 50 * 60 * 1000;
+          }
+          return url;
+        } catch (error) {
+          if (signedUrlCache.get(key) === entry) signedUrlCache.delete(key);
+          throw error;
+        }
       }
     };
 
