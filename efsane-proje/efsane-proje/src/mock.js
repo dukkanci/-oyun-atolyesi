@@ -247,7 +247,9 @@
       },
       profile() {
         const username = localStorage.getItem('atolye-username');
-        return Promise.resolve(username ? { username, accountType: 'permanent' } : null);
+        return Promise.resolve(username
+          ? { username, accountType: localStorage.getItem('atolye-account-email') ? 'permanent' : 'guest' }
+          : null);
       },
       ensureGuestProfile() {
         const existing = localStorage.getItem('atolye-username');
@@ -269,17 +271,21 @@
         localStorage.setItem('atolye-username', username);
         return Promise.resolve(username);
       },
-      login(username) {
-        if (!username) return Promise.reject(new Error('Kullanıcı adı veya şifre hatalı.'));
+      login(email) {
+        if (!email) return Promise.reject(new Error('E-posta veya şifre hatalı.'));
+        const username = String(email).split('@')[0];
         localStorage.setItem('atolye-username', username);
+        localStorage.setItem('atolye-account-email', email);
         return Promise.resolve({ username, accountType: 'permanent' });
       },
-      register(username) {
+      register(email, username) {
         if (!username) return Promise.reject(new Error('invalid_username'));
         localStorage.setItem('atolye-username', username);
+        localStorage.setItem('atolye-account-email', email);
         return Promise.resolve({ username, accountType: 'permanent' });
       },
       startGuestSession() {
+        localStorage.removeItem('atolye-account-email');
         return this.ensureGuestProfile();
       },
       signOut() {

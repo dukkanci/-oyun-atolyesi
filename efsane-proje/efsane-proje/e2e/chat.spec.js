@@ -6,7 +6,7 @@ test.describe('Chat Functionality', () => {
     await page.evaluate(() => localStorage.clear());
     await page.reload();
 
-    await page.fill('#lg-username', 'chatuser');
+    await page.fill('#lg-email', 'chatuser@example.test');
     await page.click('#f-login button[type="submit"]');
 
     // Wait for welcome or lobby

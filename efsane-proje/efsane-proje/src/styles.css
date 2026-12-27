@@ -152,8 +152,17 @@ textarea.field { resize: vertical; min-height: 120px; font-size: 16px; line-heig
 .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: 10px; background: var(--paper-2); }
 .auth-tab { border: 0; border-radius: 7px; padding: 9px 10px; background: transparent; color: var(--muted); font-weight: 800; cursor: pointer; transition: .18s ease; }
 .auth-tab.active { background: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
-.username-change { justify-self: start; border: 1px solid var(--line); color: var(--teal); transition: transform .18s ease, border-color .18s ease; }
-.username-change:active { transform: scale(.96); }
+.auth-hint { font-size: 13px; line-height: 1.45; }
+.auth-cancel { justify-self: center; }
+.username-actions { display: grid; justify-items: center; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(145deg, var(--paper-2), var(--paper)); }
+.username-caption { color: var(--muted); font: 600 11px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; }
+.username-change { justify-self: center; border: 1px solid color-mix(in srgb, var(--teal) 40%, var(--line)); background: color-mix(in srgb, var(--teal) 9%, var(--paper)); color: var(--teal); font-weight: 800; padding: 10px 16px; box-shadow: 0 3px 10px color-mix(in srgb, var(--teal) 12%, transparent); transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+.username-change:hover { background: color-mix(in srgb, var(--teal) 15%, var(--paper)); box-shadow: 0 5px 14px color-mix(in srgb, var(--teal) 18%, transparent); transform: translateY(-1px); }
+.username-change:active { transform: scale(.97); }
+.username-change-icon { font-size: 19px; line-height: 1; }
+.account-keep { background: linear-gradient(110deg, var(--teal), color-mix(in srgb, var(--teal) 76%, var(--accent))); color: var(--paper); border: 0; box-shadow: 0 5px 16px color-mix(in srgb, var(--teal) 24%, transparent); transition: transform .18s ease, box-shadow .18s ease; }
+.account-keep:hover { box-shadow: 0 7px 20px color-mix(in srgb, var(--teal) 32%, transparent); transform: translateY(-1px); }
+.account-login { color: var(--teal); }
 
 /* ---------- app ---------- */
 .top {
@@ -681,10 +690,13 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .lobby-user {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 12px;
   font-size: 14px;
   color: var(--muted);
 }
+.lobby-user button { padding: 6px 9px; font-size: 12px; }
 .lobby-content {
   display: flex;
   flex-direction: column;

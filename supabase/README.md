@@ -6,16 +6,17 @@
 4. Atölye kurucusunun üyeleri listeden çıkarabilmesi için `migrations/20261226_remove_workshop_member.sql` dosyasını çalıştırın.
 5. Herkese açık lobi listesini, güvenli lobi özetlerini ve gerçek zamanlı güncellemeleri etkinleştirmek için `migrations/20261226_public_workshop_lobbies.sql` dosyasını çalıştırın. Davet kodu olmayan mevcut atölyelere kod üretilir; her lobiye girmek için o atölyenin kodu gerekir.
 6. Kullanıcı adı hesaplarını ve sunucu tarafında benzersiz rastgele kullanıcı adlarını etkinleştirmek için `migrations/20261227_username_accounts.sql` dosyasını SQL Editor’da çalıştırın.
-7. **Authentication** ayarlarında:
+7. E-posta adreslerinin kullanıcı adı üzerinden bulunmasını sağlayan eski RPC'yi kaldırmak için `migrations/20261227_email_login_privacy.sql` dosyasını da çalıştırın. Uygulama e-postayı sadece Supabase Auth ile girişte kullanır; e-posta adresleri kullanıcıya açık RPC ile sorgulanamaz.
+8. **Authentication** ayarlarında:
    - Anonymous Sign-Ins seçeneğini etkinleştirin.
    - Email sağlayıcısını etkinleştirin.
    - Email signups seçeneğini etkinleştirin.
-   - Kullanıcı adı ve şifre kayıt akışı için e-posta doğrulamasını kapatın.
-   Uygulama kullanıcıya yalnızca kullanıcı adı ve şifre sorar; dahili kullanıcı kaydı gizli bir servis alanı e-postasıyla Supabase Auth’a bağlanır ve şifreler Supabase tarafından hashlenir.
-8. GitHub deposunda **Settings → Secrets and variables → Actions → Variables** bölümüne şu public değerleri ekleyin:
+   - E-posta ile hesap açılışının anında tamamlanması için e-posta doğrulamasını kapatın.
+   Uygulama misafir için anonim oturum açar. Kalıcı hesaba geçişte bu oturumu aynı kullanıcı kimliğiyle gerçek e-posta ve şifreye dönüştürür; e-posta tek hesaba, her hesap da tek kullanıcı adına bağlanır. Şifreleri Supabase Auth güvenli şekilde hashler.
+9. GitHub deposunda **Settings → Secrets and variables → Actions → Variables** bölümüne şu public değerleri ekleyin:
    - `SUPABASE_URL` — Supabase Project URL
    - `SUPABASE_ANON_KEY` — Project API bölümündeki public anon/publishable key
-9. Değişiklikleri `main` dalına alınca GitHub Pages workflow'u uygulamayı yayımlar. Değerler eklenmemişse workflow dağıtımı durdurur.
+10. Değişiklikleri `main` dalına alınca GitHub Pages workflow'u uygulamayı yayımlar. Değerler eklenmemişse workflow dağıtımı durdurur.
 
 `service_role` anahtarını kullanmayın; tarayıcıya veya repoya koymayın. Lobiler herkese açık ad, üye sayısı ve oluşturulma tarihiyle listelenir; üye kimlikleri, davet kodları ve atölye içerikleri listede açığa çıkmaz. Atölye kayıtları ve Storage dosyaları yalnızca üyelerine açıktır ve Supabase'de saklanır. Tarayıcı verileri silinirse yeni anonim oturumla lobiler yeniden yüklenebilir; atölyeye ve içeriğine erişmek için davet koduyla tekrar katılmak gerekir. Eski not, sohbet ve dosyalar ilk atölye açılışında ayrıca onay istenerek seçilen atölyeye aktarılır; reddedilirse yerel kopya korunur.
 

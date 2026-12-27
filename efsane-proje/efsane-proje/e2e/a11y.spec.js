@@ -83,7 +83,7 @@ test.describe('Accessibility', () => {
   }
 
   test('should have proper heading hierarchy', async ({ page }) => {
-    await page.fill('#lg-username', 'a11yuser');
+    await page.fill('#lg-email', 'a11yuser@example.test');
     await page.click('#f-login button[type="submit"]');
     await createWorkshopAndEnterApp(page, 'A11y Test');
 
@@ -97,7 +97,7 @@ test.describe('Accessibility', () => {
   });
 
   test('should have skip link for keyboard navigation', async ({ page }) => {
-    await page.fill('#lg-username', 'skipuser');
+    await page.fill('#lg-email', 'skipuser@example.test');
     await page.click('#f-login button[type="submit"]');
     await createWorkshopAndEnterApp(page, 'Skip Link Test');
 
@@ -107,7 +107,7 @@ test.describe('Accessibility', () => {
   });
 
   test('should have proper ARIA labels on interactive elements', async ({ page }) => {
-    await page.fill('#lg-username', 'ariauser');
+    await page.fill('#lg-email', 'ariauser@example.test');
     await page.click('#f-login button[type="submit"]');
     await createWorkshopAndEnterApp(page, 'ARIA Test');
 
@@ -121,7 +121,7 @@ test.describe('Accessibility', () => {
   });
 
   test('should support keyboard navigation', async ({ page }) => {
-    await page.fill('#lg-username', 'keyboarduser');
+    await page.fill('#lg-email', 'keyboarduser@example.test');
     await page.click('#f-login button[type="submit"]');
     await createWorkshopAndEnterApp(page, 'Keyboard Test');
 
@@ -138,7 +138,7 @@ test.describe('Accessibility', () => {
   });
 
   test('should have sufficient color contrast', async ({ page }) => {
-    await page.fill('#lg-username', 'contrastuser');
+    await page.fill('#lg-email', 'contrastuser@example.test');
     await page.click('#f-login button[type="submit"]');
     await createWorkshopAndEnterApp(page, 'Contrast Test');
 
@@ -157,7 +157,7 @@ test.describe('Accessibility', () => {
     await page.evaluate(() => localStorage.clear());
     await page.reload();
 
-    await page.fill('#lg-username', 'motionuser');
+    await page.fill('#lg-email', 'motionuser@example.test');
     await page.click('#f-login button[type="submit"]');
     await createWorkshopAndEnterApp(page, 'Motion Test');
 

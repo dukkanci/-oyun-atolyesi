@@ -7,7 +7,7 @@ test.describe('Workshop Management', () => {
     await page.reload();
 
     // Login first
-    await page.fill('#lg-username', 'workshopuser');
+    await page.fill('#lg-email', 'workshopuser@example.test');
     await page.click('#f-login button[type="submit"]');
 
     // Wait for welcome or lobby
@@ -118,7 +118,7 @@ test.describe('Workshop Management', () => {
 
     // Return to the lobby by logging back in.
     await page.click('#btn-logout');
-    await page.fill('#lg-username', 'workshopuser');
+    await page.fill('#lg-email', 'workshopuser@example.test');
     await page.click('#f-login button[type="submit"]');
     await page.click('#btn-open-lobby');
     await expect(page.locator('#s-lobby:not([hidden])')).toBeVisible({ timeout: 5000 });
@@ -161,7 +161,7 @@ test.describe('Workshop Management', () => {
 
     // Local-storage mode shares data only within the same browser profile.
     await page.click('#btn-logout');
-    await page.fill('#lg-username', 'inviteeuser');
+    await page.fill('#lg-email', 'inviteeuser@example.test');
     await page.click('#f-login button[type="submit"]');
     await page.waitForSelector('#s-welcome:not([hidden])', { timeout: 5000 });
     await page.click('#btn-open-lobby');

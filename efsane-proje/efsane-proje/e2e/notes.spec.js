@@ -7,7 +7,7 @@ test.describe('Notes CRUD', () => {
     await page.reload();
 
     // Login and create/join workshop
-    await page.fill('#lg-username', 'notesuser');
+    await page.fill('#lg-email', 'notesuser@example.test');
     await page.click('#f-login button[type="submit"]');
 
     // Wait for welcome or lobby

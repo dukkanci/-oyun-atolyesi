@@ -33,6 +33,7 @@ const S = {
   /** @type {Object|null} */ db: null,
   /** @type {Object|null} */ user: null,
   /** @type {string|null} */ meId: null,
+  /** @type {string|null} */ accountType: null,
   /** @type {boolean} */ canWrite: true,
   /** @type {TeamSettings|undefined} */ settings: undefined,
   /** @type {Note[]} */ notes: [],
@@ -599,6 +600,7 @@ async function boot() {
       if (profile) {
         S.meId = authUser?.id || null;
         S.username = profile.username || ls.get(LS_USERNAME) || "Misafir";
+        S.accountType = profile.accountType || "guest";
         S.canWrite = true;
         ls.set(LS_USERNAME, S.username);
         ls.set("atolye-meid", S.meId);
@@ -615,10 +617,12 @@ async function boot() {
     if (storedUsername) {
       S.meId = storedMeId || generateUserId(storedUsername);
       S.username = storedUsername;
+      S.accountType = "guest";
       S.canWrite = true;
     } else {
       S.meId = null;
       S.username = null;
+      S.accountType = null;
       S.canWrite = false;
     }
   }
@@ -1157,6 +1161,8 @@ function showLobby() {
   // Update username display
   const usernameEl = $("lobby-username");
   if (usernameEl) usernameEl.textContent = S.username || "Kullanıcı";
+  $("btn-account-register-lobby").hidden = S.accountType === "permanent";
+  $("btn-account-login-lobby").hidden = S.accountType === "permanent";
 
   // Render workshops
   renderLobby();
@@ -1166,6 +1172,8 @@ function showLobby() {
 function showWelcomeScreen() {
   const usernameEl = $("welcome-username");
   if (usernameEl) usernameEl.textContent = S.username || "Kullanıcı";
+  $("btn-account-register-welcome").hidden = S.accountType === "permanent";
+  $("btn-account-login-welcome").hidden = S.accountType === "permanent";
   S.welcomeShown = true;
   show("s-welcome");
 }
@@ -1647,28 +1655,27 @@ function updateCollabStatusUI(status) {
 
 addSafeListener($("f-login"), "submit", async e => {
   e.preventDefault();
-  const username = $("lg-username").value.trim();
+  const email = $("lg-email").value.trim();
   const password = $("lg-password").value;
   const err = $("lg-err");
-  if (!username) { err.textContent = "Kullanıcı adını girin."; return; }
-  if (!password && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
-    err.textContent = "Şifrenizi girin.";
-    return;
-  }
+  if (!email) { err.textContent = "E-posta adresinizi girin."; return; }
+  if (S.user?.login && !password) { err.textContent = "Şifrenizi girin."; return; }
   err.textContent = "";
   try {
     let profile;
     let authUser;
     if (S.user?.login) {
-      profile = await S.user.login(username, password);
+      profile = await S.user.login(email, password);
       authUser = await S.user.me();
       S.meId = authUser?.id || null;
     } else {
       authUser = await S.user?.me();
+      const username = email.split("@")[0];
       S.meId = authUser?.id || generateUserId(username);
-      profile = { username };
+      profile = { username, accountType: "guest" };
     }
     S.username = profile.username;
+    S.accountType = profile.accountType || "permanent";
     S.canWrite = true;
     ls.set(LS_USERNAME, S.username);
     ls.set("atolye-meid", S.meId);
@@ -1677,18 +1684,20 @@ addSafeListener($("f-login"), "submit", async e => {
     route();
   } catch (e) {
     warn("Account login failed:", e);
-    err.textContent = e.message && e.message.includes("Invalid login credentials")
-      ? "Kullanıcı adı veya şifre hatalı."
+    err.textContent = e.message && /invalid login credentials|invalid_credentials/i.test(e.message)
+      ? "E-posta veya şifre hatalı."
       : "Giriş yapılamadı. Bağlantınızı kontrol edip tekrar deneyin.";
   }
 });
 
 addSafeListener($("f-register"), "submit", async e => {
   e.preventDefault();
+  const email = $("rg-email").value.trim();
   const username = $("rg-username").value.trim();
   const password = $("rg-password").value;
   const confirm = $("rg-password-confirm").value;
   const err = $("rg-err");
+  if (!email) { err.textContent = "E-posta adresinizi girin."; return; }
   if (username.length < 3) { err.textContent = "Kullanıcı adı en az 3 karakter olmalı."; return; }
   if (!/^[\p{L}\p{N}_-]+$/u.test(username)) { err.textContent = "Kullanıcı adı sadece harf, rakam, _ ve - içerebilir."; return; }
   if (password.length < 8) { err.textContent = "Şifre en az 8 karakter olmalı."; return; }
@@ -1698,15 +1707,16 @@ addSafeListener($("f-register"), "submit", async e => {
     let profile;
     let authUser;
     if (S.user?.register) {
-      profile = await S.user.register(username, password);
+      profile = await S.user.register(email, username, password);
       authUser = await S.user.me();
       S.meId = authUser?.id || null;
     } else {
       authUser = await S.user?.me();
       S.meId = authUser?.id || generateUserId(username);
-      profile = { username };
+      profile = { username, accountType: "permanent" };
     }
     S.username = profile.username;
+    S.accountType = profile.accountType || "permanent";
     S.canWrite = true;
     ls.set(LS_USERNAME, S.username);
     ls.set("atolye-meid", S.meId);
@@ -1716,13 +1726,16 @@ addSafeListener($("f-register"), "submit", async e => {
     route();
   } catch (e) {
     warn("Account registration failed:", e);
-    err.textContent = e.message && e.message.includes("email_provider_disabled")
-      ? "Supabase Authentication'da Email sağlayıcısını ve Email kayıtlarını etkinleştirin."
-      : e.message && e.message.includes("username_taken")
-      ? "Bu kullanıcı adı zaten alınmış."
-      : e.message && e.message.includes("already been registered")
-        ? "Bu kullanıcı adıyla hesap oluşturulamadı."
-        : e.message || "Hesap oluşturulamadı.";
+    const message = String(e.message || "");
+    err.textContent = /email_provider_disabled|provider_disabled/i.test(message)
+      ? "E-posta ile kayıt şu anda kapalı. Lütfen daha sonra tekrar deneyin."
+      : /username_taken/i.test(message)
+        ? "Bu kullanıcı adı zaten alınmış."
+        : /email_exists|already been registered|user already registered/i.test(message)
+          ? "Bu e-posta zaten bir hesaba bağlı. Giriş yapmayı deneyin."
+          : /invalid_username/i.test(message)
+            ? "Kullanıcı adı 3-30 karakter olmalı; harf, rakam, _ veya - kullanın."
+            : "Hesap oluşturulamadı. E-posta adresinizi ve bağlantınızı kontrol edip tekrar deneyin.";
   }
 });
 
@@ -1734,6 +1747,7 @@ async function logout() {
       const authUser = await S.user.me();
       S.meId = authUser?.id || null;
       S.username = username;
+      S.accountType = "guest";
       S.canWrite = true;
       ls.set(LS_USERNAME, S.username);
       ls.set("atolye-meid", S.meId);
@@ -1742,6 +1756,7 @@ async function logout() {
       ls.del("atolye-meid");
       S.meId = null;
       S.username = null;
+      S.accountType = null;
       S.canWrite = false;
     }
   } catch (e) {
@@ -1763,22 +1778,42 @@ for (const id of ["btn-logout", "btn-logout-welcome", "btn-logout-lobby"]) {
   addSafeListener($(id), "click", logout, {}, "logout-" + id);
 }
 
+function setAccountFormMode(mode) {
+  const isRegister = mode === "register";
+  $("f-login").hidden = isRegister;
+  $("f-register").hidden = !isRegister;
+  $("auth-tab-login").classList.toggle("active", !isRegister);
+  $("auth-tab-register").classList.toggle("active", isRegister);
+  $("auth-tab-login").setAttribute("aria-selected", String(!isRegister));
+  $("auth-tab-register").setAttribute("aria-selected", String(isRegister));
+  if (isRegister) {
+    $("rg-username").value = S.username || "";
+    $("rg-email").focus();
+  } else {
+    $("lg-email").focus();
+  }
+}
+
+function openAccountForm(mode) {
+  show("s-login");
+  setAccountFormMode(mode);
+}
+
 addSafeListener($("auth-tab-login"), "click", () => {
-  $("f-login").hidden = false;
-  $("f-register").hidden = true;
-  $("auth-tab-login").classList.add("active");
-  $("auth-tab-register").classList.remove("active");
-  $("auth-tab-login").setAttribute("aria-selected", "true");
-  $("auth-tab-register").setAttribute("aria-selected", "false");
+  setAccountFormMode("login");
 });
 addSafeListener($("auth-tab-register"), "click", () => {
-  $("f-login").hidden = true;
-  $("f-register").hidden = false;
-  $("auth-tab-login").classList.remove("active");
-  $("auth-tab-register").classList.add("active");
-  $("auth-tab-login").setAttribute("aria-selected", "false");
-  $("auth-tab-register").setAttribute("aria-selected", "true");
+  setAccountFormMode("register");
 });
+for (const id of ["btn-account-register-welcome", "btn-account-register-lobby"]) {
+  addSafeListener($(id), "click", () => openAccountForm("register"));
+}
+for (const id of ["btn-account-login-welcome", "btn-account-login-lobby"]) {
+  addSafeListener($(id), "click", () => openAccountForm("login"));
+}
+for (const button of document.querySelectorAll(".auth-cancel")) {
+  addSafeListener(button, "click", route);
+}
 
 addSafeListener($("btn-change-username-welcome"), "click", async () => {
   try {

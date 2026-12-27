@@ -33,28 +33,33 @@
   <div class="gate-card">
     <div class="gate-mark"><span style="background:var(--k-fikir)"></span><span style="background:var(--k-mekanik)"></span><span style="background:var(--k-hikaye)"></span><span style="background:var(--k-sanat)"></span></div>
     <h1>Oyun Atölyesi</h1>
-    <p>Hesabınıza kullanıcı adı ve şifreyle giriş yapın veya yeni hesap oluşturun.</p>
+    <p>Misafir olarak hemen başlayın veya e-posta hesabınızla giriş yapın.</p>
     <div class="auth-tabs" role="tablist" aria-label="Kullanıcı işlemleri">
       <button class="auth-tab active" id="auth-tab-login" type="button" role="tab" aria-selected="true">Giriş Yap</button>
       <button class="auth-tab" id="auth-tab-register" type="button" role="tab" aria-selected="false">Hesap Oluştur</button>
     </div>
     <form id="f-login">
-      <label class="label" for="lg-username">Kullanıcı adı</label>
-      <input class="field" id="lg-username" required maxlength="30" placeholder="Kullanıcı adınız" autocomplete="username">
+      <label class="label" for="lg-email">E-posta</label>
+      <input class="field" id="lg-email" type="email" required maxlength="254" placeholder="ornek@mail.com" autocomplete="email">
       <label class="label" for="lg-password">Şifre</label>
       <input class="field" id="lg-password" type="password" minlength="8" maxlength="72" autocomplete="current-password">
       <p class="err" id="lg-err"></p>
       <button class="btn primary" type="submit">Giriş Yap</button>
+      <button class="btn ghost auth-cancel" type="button">Geri dön</button>
     </form>
     <form id="f-register" hidden>
+      <label class="label" for="rg-email">E-posta</label>
+      <input class="field" id="rg-email" type="email" required maxlength="254" placeholder="ornek@mail.com" autocomplete="email">
+      <p class="auth-hint">Bu e-posta tek bir kullanıcı adına bağlanır. E-postanız diğer kullanıcılara gösterilmez.</p>
       <label class="label" for="rg-username">Kullanıcı adı</label>
-      <input class="field" id="rg-username" required minlength="3" maxlength="30" placeholder="Kullanıcı adınız" autocomplete="username">
+      <input class="field" id="rg-username" required minlength="3" maxlength="30" placeholder="İstediğiniz adı yazın" autocomplete="username">
       <label class="label" for="rg-password">Şifre</label>
       <input class="field" id="rg-password" type="password" required minlength="8" maxlength="72" autocomplete="new-password">
       <label class="label" for="rg-password-confirm">Şifre tekrarı</label>
       <input class="field" id="rg-password-confirm" type="password" required minlength="8" maxlength="72" autocomplete="new-password">
       <p class="err" id="rg-err"></p>
       <button class="btn primary" type="submit">Hesap Oluştur</button>
+      <button class="btn ghost auth-cancel" type="button">Geri dön</button>
     </form>
   </div>
 </section>
@@ -65,7 +70,15 @@
     <div class="welcome-header">
       <h1>Hoş Geldiniz, <span id="welcome-username"></span>!</h1>
     </div>
-    <button class="btn ghost username-change" id="btn-change-username-welcome" type="button">Kullanıcı Adını Değiştir</button>
+    <div class="username-actions">
+      <span class="username-caption">Misafir kullanıcı adınız</span>
+      <button class="btn username-change" id="btn-change-username-welcome" type="button">
+        <span class="username-change-icon" aria-hidden="true">↻</span>
+        <span>Kullanıcı Adını Değiştir</span>
+      </button>
+    </div>
+    <button class="btn account-keep" id="btn-account-register-welcome" type="button">✉ E-posta ile hesabımı kalıcılaştır</button>
+    <button class="btn ghost account-login" id="btn-account-login-welcome" type="button">Zaten hesabım var · Giriş yap</button>
     <p class="welcome-desc">Atölyelerinizi görmek ve yönetmek için lobiyi açın.</p>
     <button class="btn primary" id="btn-open-lobby" type="button">Lobi Listele</button>
     <button class="btn ghost" id="btn-logout-welcome" type="button">Çıkış Yap</button>
@@ -87,7 +100,9 @@
       <h1>Oyun Atölyesi</h1>
       <div class="lobby-user">
         <span id="lobby-username"></span>
-        <button class="btn ghost" id="btn-change-username-lobby" type="button">Adı Değiştir</button>
+        <button class="btn username-change" id="btn-change-username-lobby" type="button"><span aria-hidden="true">↻</span> Adı Değiştir</button>
+        <button class="btn ghost account-register-lobby" id="btn-account-register-lobby" type="button">E-posta hesabı oluştur</button>
+        <button class="btn ghost account-login-lobby" id="btn-account-login-lobby" type="button">Giriş</button>
         <button class="btn ghost" id="btn-logout-lobby" type="button">Çıkış</button>
       </div>
     </div>

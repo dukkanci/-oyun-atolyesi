@@ -8,6 +8,7 @@ function createBackend(workshopId = 'ws-current', legacyData, legacyUserId) {
   const state = {
     filters: [],
     rpcCalls: [],
+    authUpdates: [],
     upserts: [],
     inserts: [],
     subscriptions: [],
@@ -50,9 +51,12 @@ function createBackend(workshopId = 'ws-current', legacyData, legacyUserId) {
       async getSession() { return { data: { session }, error: null }; },
       async getUser() { return { data: { user: session.user }, error: null }; },
       async signInAnonymously() { return { data: { session }, error: null }; },
-      async signUp({ email, password }) {
-        state.rpcCalls.push(['auth.signUp', { email, password }]);
-        return { data: { session, user: session.user }, error: null };
+      async updateUser(attributes) {
+        state.authUpdates.push({
+          email: attributes.email,
+          username: attributes.data.username
+        });
+        return { data: { user: session.user }, error: null };
       },
       async signInWithPassword({ email, password }) {
         state.rpcCalls.push(['auth.signInWithPassword', { email, password }]);
@@ -298,17 +302,25 @@ describe('Supabase cloud adapter', () => {
     expect(state.inserts[0].data.votes['auth-user-1']).toBe('yes');
   });
 
-  it('creates and restores a permanent username account through Supabase Auth', async () => {
+  it('converts the current guest to an email account and restores it by email', async () => {
     const { state, window } = createBackend();
     await window.supabaseBackendReady;
     const user = await window.claude.use('user');
 
-    const profile = await user.register('YeniOyuncu', 'guclu-sifre-123');
+    const profile = await user.register('oyuncu@example.test', 'YeniOyuncu', 'guclu-sifre-123');
     expect(profile.username).toBe('YeniOyuncu');
+    expect(state.authUpdates).toEqual([{
+      email: 'oyuncu@example.test',
+      username: 'YeniOyuncu'
+    }]);
     expect(state.rpcCalls).toContainEqual(['claim_permanent_username', { p_username: 'YeniOyuncu' }]);
 
-    const restored = await user.login('YeniOyuncu', 'guclu-sifre-123');
+    const restored = await user.login('oyuncu@example.test', 'guclu-sifre-123');
     expect(restored.accountType).toBe('permanent');
+    expect(state.rpcCalls).toContainEqual(['auth.signInWithPassword', {
+      email: 'oyuncu@example.test',
+      password: 'guclu-sifre-123'
+    }]);
   });
 
   it('allocates and changes server-side random usernames', async () => {

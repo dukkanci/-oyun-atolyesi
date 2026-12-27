@@ -7,15 +7,15 @@ test.describe('Login Flow', () => {
     await page.reload();
   });
 
-  test('should show login screen when no username stored', async ({ page }) => {
+  test('should show email login screen when no account session exists', async ({ page }) => {
     await expect(page.locator('#s-login')).toBeVisible();
-    await expect(page.locator('#lg-username')).toBeVisible();
+    await expect(page.locator('#lg-email')).toBeVisible();
     // Use specific selector for login form submit button
     await expect(page.locator('#f-login button[type="submit"]')).toContainText('Giriş Yap');
   });
 
-  test('should allow user to enter username and login', async ({ page }) => {
-    await page.fill('#lg-username', 'testuser');
+  test('should allow a guest to enter an email and continue', async ({ page }) => {
+    await page.fill('#lg-email', 'testuser@example.test');
     await page.click('#f-login button[type="submit"]');
 
     // Should show welcome screen or lobby
@@ -29,13 +29,13 @@ test.describe('Login Flow', () => {
     expect(storedUsername).toBe('testuser');
   });
 
-  test('should show error for empty username', async ({ page }) => {
+  test('should require an email address', async ({ page }) => {
     await page.click('#f-login button[type="submit"]');
     await expect(page.locator('#lg-err')).toBeVisible();
   });
 
   test('should persist login across page reloads', async ({ page }) => {
-    await page.fill('#lg-username', 'persistentuser');
+    await page.fill('#lg-email', 'persistentuser@example.test');
     await page.click('#f-login button[type="submit"]');
     await Promise.race([
       page.waitForSelector('#s-welcome:not([hidden])', { timeout: 5000 }),
@@ -54,11 +54,37 @@ test.describe('Login Flow', () => {
   });
 
   test('should logout from the welcome screen and return to login', async ({ page }) => {
-    await page.fill('#lg-username', 'logoutuser');
+    await page.fill('#lg-email', 'logoutuser@example.test');
     await page.click('#f-login button[type="submit"]');
     await page.waitForSelector('#s-welcome:not([hidden])', { timeout: 5000 });
     await page.click('#btn-logout-welcome');
 
     await expect(page.locator('#s-login')).toBeVisible({ timeout: 5000 });
+  });
+
+  test('should open email registration with the guest username prefilled', async ({ page }) => {
+    await page.fill('#lg-email', 'guestname@example.test');
+    await page.click('#f-login button[type="submit"]');
+    await page.waitForSelector('#s-welcome:not([hidden])', { timeout: 5000 });
+    await page.click('#btn-account-register-welcome');
+
+    await expect(page.locator('#f-register')).toBeVisible();
+    await expect(page.locator('#rg-email')).toHaveAttribute('type', 'email');
+    await expect(page.locator('#rg-username')).toHaveValue('guestname');
+    await expect(page.locator('#rg-username')).toBeEditable();
+  });
+
+  test('should reject mismatched registration passwords', async ({ page }) => {
+    await page.fill('#lg-email', 'guestname@example.test');
+    await page.click('#f-login button[type="submit"]');
+    await page.waitForSelector('#s-welcome:not([hidden])', { timeout: 5000 });
+    await page.click('#btn-account-register-welcome');
+    await page.fill('#rg-email', 'account@example.test');
+    await page.fill('#rg-username', 'customname');
+    await page.fill('#rg-password', 'first-password');
+    await page.fill('#rg-password-confirm', 'different-password');
+    await page.click('#f-register button[type="submit"]');
+
+    await expect(page.locator('#rg-err')).toHaveText('Şifreler eşleşmiyor.');
   });
 });

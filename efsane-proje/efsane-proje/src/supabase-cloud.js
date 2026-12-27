@@ -483,30 +483,25 @@
         const result = await client.rpc('change_random_username');
         return assertResult(result);
       },
-      async register(username, password) {
-        await client.auth.signOut();
+      async register(email, username, password) {
         const normalized = String(username).trim();
-        const syntheticEmail = 'u_' + crypto.randomUUID().replace(/-/g, '') + '@guest.local';
-        const result = await client.auth.signUp({
-          email: syntheticEmail,
+        const result = await client.auth.updateUser({
+          email: String(email).trim(),
           password: String(password),
-          options: { data: { username: normalized } }
+          data: { username: normalized }
         });
-        const signedUp = assertResult(result);
-        if (!signedUp.session || !signedUp.user) {
-          throw new Error('Hesap oluşturuldu; oturum açılabilmesi için önce projenizde e-posta doğrulaması ayarını kapatın.');
-        }
-        session = signedUp.session;
+        const updated = assertResult(result);
+        if (!updated.user) throw new Error('Supabase hesabı güncellenemedi.');
+        const sessionResult = await client.auth.getSession();
+        session = assertResult(sessionResult).session;
+        if (!session) throw new Error('Hesap oturumu korunamadı.');
         const claim = await client.rpc('claim_permanent_username', { p_username: normalized });
         assertResult(claim);
         return await this.profile();
       },
-      async login(username, password) {
-        const lookup = await client.rpc('get_account_login_email', { p_username: String(username).trim() });
-        const email = assertResult(lookup);
-        if (!email) throw new Error('Kullanıcı adı veya şifre hatalı.');
+      async login(email, password) {
         const result = await client.auth.signInWithPassword({
-          email: email,
+          email: String(email).trim(),
           password: String(password)
         });
         const signedIn = assertResult(result);
