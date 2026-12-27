@@ -471,6 +471,58 @@
         session = activeSession;
         return activeSession && activeSession.user ? { id: activeSession.user.id } : null;
       },
+      async profile() {
+        const result = await client.rpc('get_my_account');
+        return assertResult(result);
+      },
+      async ensureGuestProfile() {
+        const result = await client.rpc('ensure_random_username');
+        return assertResult(result);
+      },
+      async changeUsername() {
+        const result = await client.rpc('change_random_username');
+        return assertResult(result);
+      },
+      async register(username, password) {
+        await client.auth.signOut();
+        const normalized = String(username).trim();
+        const syntheticEmail = 'u_' + crypto.randomUUID().replace(/-/g, '') + '@guest.local';
+        const result = await client.auth.signUp({
+          email: syntheticEmail,
+          password: String(password),
+          options: { data: { username: normalized } }
+        });
+        const signedUp = assertResult(result);
+        if (!signedUp.session || !signedUp.user) {
+          throw new Error('Hesap oluşturuldu; oturum açılabilmesi için önce projenizde e-posta doğrulaması ayarını kapatın.');
+        }
+        session = signedUp.session;
+        const claim = await client.rpc('claim_permanent_username', { p_username: normalized });
+        assertResult(claim);
+        return await this.profile();
+      },
+      async login(username, password) {
+        const lookup = await client.rpc('get_account_login_email', { p_username: String(username).trim() });
+        const email = assertResult(lookup);
+        if (!email) throw new Error('Kullanıcı adı veya şifre hatalı.');
+        const result = await client.auth.signInWithPassword({
+          email: email,
+          password: String(password)
+        });
+        const signedIn = assertResult(result);
+        if (!signedIn.session) throw new Error('Oturum açılamadı.');
+        session = signedIn.session;
+        const profile = await this.profile();
+        if (!profile) throw new Error('Hesap profili bulunamadı.');
+        return profile;
+      },
+      async startGuestSession() {
+        await client.auth.signOut();
+        const signedIn = await client.auth.signInAnonymously();
+        session = assertResult(signedIn).session;
+        if (!session) throw new Error('Misafir oturumu başlatılamadı.');
+        return await this.ensureGuestProfile();
+      },
       async can() { return true; },
       async profiles(ids) {
         const profiles = {};

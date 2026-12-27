@@ -50,11 +50,39 @@ function createBackend(workshopId = 'ws-current', legacyData, legacyUserId) {
       async getSession() { return { data: { session }, error: null }; },
       async getUser() { return { data: { user: session.user }, error: null }; },
       async signInAnonymously() { return { data: { session }, error: null }; },
+      async signUp({ email, password }) {
+        state.rpcCalls.push(['auth.signUp', { email, password }]);
+        return { data: { session, user: session.user }, error: null };
+      },
+      async signInWithPassword({ email, password }) {
+        state.rpcCalls.push(['auth.signInWithPassword', { email, password }]);
+        return { data: { session }, error: null };
+      },
       async signOut() { return { data: {}, error: null }; }
     },
     from() { return queryBuilder(); },
     async rpc(name, args) {
       state.rpcCalls.push([name, args]);
+      if (name === 'ensure_random_username') {
+        return { data: 'GizemliKurt42', error: null };
+      }
+      if (name === 'change_random_username') {
+        return { data: 'MaviKartal85', error: null };
+      }
+      if (name === 'get_my_account') {
+        const username = state.claimedUsername || 'GizemliKurt42';
+        return {
+          data: { username, accountType: state.claimedUsername ? 'permanent' : 'guest' },
+          error: null
+        };
+      }
+      if (name === 'get_account_login_email') {
+        return { data: 'u_test@guest.local', error: null };
+      }
+      if (name === 'claim_permanent_username') {
+        state.claimedUsername = args.p_username;
+        return { data: { username: args.p_username }, error: null };
+      }
       if (name === 'create_workshop') {
         return {
           data: Object.assign({}, args.workshop_data, {
@@ -268,5 +296,29 @@ describe('Supabase cloud adapter', () => {
     expect(state.inserts[0].workshop_id).toBe('ws-current');
     expect(state.inserts[0].data.a).toBe('auth-user-1');
     expect(state.inserts[0].data.votes['auth-user-1']).toBe('yes');
+  });
+
+  it('creates and restores a permanent username account through Supabase Auth', async () => {
+    const { state, window } = createBackend();
+    await window.supabaseBackendReady;
+    const user = await window.claude.use('user');
+
+    const profile = await user.register('YeniOyuncu', 'guclu-sifre-123');
+    expect(profile.username).toBe('YeniOyuncu');
+    expect(state.rpcCalls).toContainEqual(['claim_permanent_username', { p_username: 'YeniOyuncu' }]);
+
+    const restored = await user.login('YeniOyuncu', 'guclu-sifre-123');
+    expect(restored.accountType).toBe('permanent');
+  });
+
+  it('allocates and changes server-side random usernames', async () => {
+    const { state, window } = createBackend();
+    await window.supabaseBackendReady;
+    const user = await window.claude.use('user');
+
+    expect(await user.ensureGuestProfile()).toBe('GizemliKurt42');
+    expect(await user.changeUsername()).toBe('MaviKartal85');
+    expect(state.rpcCalls).toContainEqual(['ensure_random_username', undefined]);
+    expect(state.rpcCalls).toContainEqual(['change_random_username', undefined]);
   });
 });

@@ -589,20 +589,38 @@ async function boot() {
     addSafeListener(window, 'offline', () => { S.offline = true; updateOfflineBanner(); toast('Çevrimdışı mod - değişiklikler lokal saklanıyor'); }, {}, 'offline-listener');
   }
 
-  // Check for stored username
-  const storedUsername = ls.get(LS_USERNAME);
-  const storedMeId = ls.get("atolye-meid");
-  if (storedUsername) {
-    const generatedMeId = generateUserId(storedUsername);
-    S.meId = storedMeId || generatedMeId;
-    S.username = storedUsername;
-    S.canWrite = true;
-    // MeId'yi localStorage'da da sakla (oturum kaliciligi icin)
-    ls.set("atolye-meid", S.meId);
+  if (S.db && S.user) {
+    try {
+      const authUser = await S.user.me();
+      let profile = await S.user.profile();
+      if (!profile && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+        profile = await S.user.ensureGuestProfile();
+      }
+      if (profile) {
+        S.meId = authUser?.id || null;
+        S.username = profile.username || ls.get(LS_USERNAME) || "Misafir";
+        S.canWrite = true;
+        ls.set(LS_USERNAME, S.username);
+        ls.set("atolye-meid", S.meId);
+      }
+    } catch (e) {
+      warn("Kullanıcı profili yüklenemedi:", e);
+      S.meId = null;
+      S.username = null;
+      S.canWrite = false;
+    }
   } else {
-    S.meId = null;
-    S.username = null;
-    S.canWrite = false;
+    const storedUsername = ls.get(LS_USERNAME);
+    const storedMeId = ls.get("atolye-meid");
+    if (storedUsername) {
+      S.meId = storedMeId || generateUserId(storedUsername);
+      S.username = storedUsername;
+      S.canWrite = true;
+    } else {
+      S.meId = null;
+      S.username = null;
+      S.canWrite = false;
+    }
   }
 
   S.prevSeen = Number(ls.get(LS_SEEN)) || 0;
@@ -1628,76 +1646,111 @@ function updateCollabStatusUI(status) {
 }
 
 addSafeListener($("f-login"), "submit", async e => {
-  log("🔍 Form submit basladi", { username: $("lg-username").value.trim() });
   e.preventDefault();
   const username = $("lg-username").value.trim();
+  const password = $("lg-password").value;
   const err = $("lg-err");
-
-  log("🔍 Form validation", { username });
-  if (!username) { err.textContent = "Kullanici adi girin."; return; }
-  if (username.length < 2) { err.textContent = "Kullanici adi en az 2 karakter olmali."; return; }
-
-  let authUser;
-  try {
-    authUser = await S.user?.me();
-  } catch (e) {
-    warn("Authentication lookup failed:", e);
-    err.textContent = "Oturum açılamadı. Bağlantınızı kontrol edip tekrar deneyin.";
+  if (!username) { err.textContent = "Kullanıcı adını girin."; return; }
+  if (!password && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+    err.textContent = "Şifrenizi girin.";
     return;
   }
-  const meId = authUser?.id || generateUserId(username);
-  log("🔍 Generated meId", meId);
-  ls.set(LS_USERNAME, username);
-  ls.set("atolye-meid", meId);
-  S.meId = meId;
-  S.username = username;
-  S.canWrite = true;
-  log("🔍 S.meId set", S.meId);
-  if (S.db && !S.globalWorkshopsUnsub) startGlobalWorkshopsListener();
-
-  // Process invite token after login if present
-  const storedInviteToken = ls.get('atolye-invite');
-  if (storedInviteToken) {
-    log("🔍 Processing invite token after login:", storedInviteToken);
-    try {
-      const targetWorkshop = await findWorkshopByInviteCode(storedInviteToken);
-      if (targetWorkshop) {
-        if (await joinWorkshop(targetWorkshop.id)) toast("Atölyeye davet edildiniz! Hoş geldiniz!");
-      } else {
-        warn("🔍 Invalid invitation token after login, no workshop found with this token");
-        toast("Geçersiz davet kodu!");
-      }
-      ls.del('atolye-invite');
-    } catch (e) {
-      warn("Invite lookup failed after login:", e);
-      toast(e.message === "workshop_full"
-        ? "Atölye dolu."
-        : "Davet kodu doğrulanamadı. Bağlantınızı kontrol edip tekrar deneyin.");
-    }
-  }
-
   err.textContent = "";
-  log("🔍 Calling route() - showing lobby");
-  route();
+  try {
+    let profile;
+    let authUser;
+    if (S.user?.login) {
+      profile = await S.user.login(username, password);
+      authUser = await S.user.me();
+      S.meId = authUser?.id || null;
+    } else {
+      authUser = await S.user?.me();
+      S.meId = authUser?.id || generateUserId(username);
+      profile = { username };
+    }
+    S.username = profile.username;
+    S.canWrite = true;
+    ls.set(LS_USERNAME, S.username);
+    ls.set("atolye-meid", S.meId);
+    S.welcomeShown = false;
+    if (S.db && !S.globalWorkshopsUnsub) startGlobalWorkshopsListener();
+    route();
+  } catch (e) {
+    warn("Account login failed:", e);
+    err.textContent = e.message && e.message.includes("Invalid login credentials")
+      ? "Kullanıcı adı veya şifre hatalı."
+      : "Giriş yapılamadı. Bağlantınızı kontrol edip tekrar deneyin.";
+  }
+});
+
+addSafeListener($("f-register"), "submit", async e => {
+  e.preventDefault();
+  const username = $("rg-username").value.trim();
+  const password = $("rg-password").value;
+  const confirm = $("rg-password-confirm").value;
+  const err = $("rg-err");
+  if (username.length < 3) { err.textContent = "Kullanıcı adı en az 3 karakter olmalı."; return; }
+  if (!/^[\p{L}\p{N}_-]+$/u.test(username)) { err.textContent = "Kullanıcı adı sadece harf, rakam, _ ve - içerebilir."; return; }
+  if (password.length < 8) { err.textContent = "Şifre en az 8 karakter olmalı."; return; }
+  if (password !== confirm) { err.textContent = "Şifreler eşleşmiyor."; return; }
+  err.textContent = "";
+  try {
+    let profile;
+    let authUser;
+    if (S.user?.register) {
+      profile = await S.user.register(username, password);
+      authUser = await S.user.me();
+      S.meId = authUser?.id || null;
+    } else {
+      authUser = await S.user?.me();
+      S.meId = authUser?.id || generateUserId(username);
+      profile = { username };
+    }
+    S.username = profile.username;
+    S.canWrite = true;
+    ls.set(LS_USERNAME, S.username);
+    ls.set("atolye-meid", S.meId);
+    S.welcomeShown = false;
+    toast("Hesabınız oluşturuldu.");
+    if (S.db && !S.globalWorkshopsUnsub) startGlobalWorkshopsListener();
+    route();
+  } catch (e) {
+    warn("Account registration failed:", e);
+    err.textContent = e.message && e.message.includes("username_taken")
+      ? "Bu kullanıcı adı zaten alınmış."
+      : e.message && e.message.includes("already been registered")
+        ? "Bu kullanıcı adıyla hesap oluşturulamadı."
+        : e.message || "Hesap oluşturulamadı.";
+  }
 });
 
 async function logout() {
   try {
     if (S.user?.signOut) await S.user.signOut();
+    if (S.user?.startGuestSession) {
+      const username = await S.user.startGuestSession();
+      const authUser = await S.user.me();
+      S.meId = authUser?.id || null;
+      S.username = username;
+      S.canWrite = true;
+      ls.set(LS_USERNAME, S.username);
+      ls.set("atolye-meid", S.meId);
+    } else {
+      ls.del(LS_USERNAME);
+      ls.del("atolye-meid");
+      S.meId = null;
+      S.username = null;
+      S.canWrite = false;
+    }
   } catch (e) {
     warn("Logout failed:", e);
     toast("Oturum kapatılamadı. Tekrar deneyin.");
     return;
   }
-  ls.del(LS_USERNAME);
-  ls.del("atolye-meid");
   ls.del("atolye-current-workshop");
   if (S.settingsUnsub) { S.settingsUnsub(); S.settingsUnsub = null; }
   if (S.globalWorkshopsUnsub) { S.globalWorkshopsUnsub(); S.globalWorkshopsUnsub = null; }
   S.workshops = [];
-  S.meId = null;
-  S.username = null;
-  S.canWrite = false;
   S.currentWorkshop = null;
   S.settings = null;
   S.welcomeShown = false;
@@ -1707,6 +1760,49 @@ async function logout() {
 for (const id of ["btn-logout", "btn-logout-welcome", "btn-logout-lobby"]) {
   addSafeListener($(id), "click", logout, {}, "logout-" + id);
 }
+
+addSafeListener($("auth-tab-login"), "click", () => {
+  $("f-login").hidden = false;
+  $("f-register").hidden = true;
+  $("auth-tab-login").classList.add("active");
+  $("auth-tab-register").classList.remove("active");
+  $("auth-tab-login").setAttribute("aria-selected", "true");
+  $("auth-tab-register").setAttribute("aria-selected", "false");
+});
+addSafeListener($("auth-tab-register"), "click", () => {
+  $("f-login").hidden = true;
+  $("f-register").hidden = false;
+  $("auth-tab-login").classList.remove("active");
+  $("auth-tab-register").classList.add("active");
+  $("auth-tab-login").setAttribute("aria-selected", "false");
+  $("auth-tab-register").setAttribute("aria-selected", "true");
+});
+
+addSafeListener($("btn-change-username-welcome"), "click", async () => {
+  try {
+    const username = await S.user.changeUsername();
+    S.username = username;
+    ls.set(LS_USERNAME, username);
+    $("welcome-username").textContent = username;
+    if ($("lobby-username")) $("lobby-username").textContent = username;
+    toast("Kullanıcı adınız değiştirildi.");
+  } catch (e) {
+    warn("Username change failed:", e);
+    toast("Kullanıcı adı değiştirilemedi.");
+  }
+});
+addSafeListener($("btn-change-username-lobby"), "click", async () => {
+  try {
+    const username = await S.user.changeUsername();
+    S.username = username;
+    ls.set(LS_USERNAME, username);
+    $("lobby-username").textContent = username;
+    toast("Kullanıcı adınız değiştirildi.");
+  } catch (e) {
+    warn("Username change failed:", e);
+    toast("Kullanıcı adı değiştirilemedi.");
+  }
+});
 
 /* Lobby event handlers */
 addSafeListener($("btn-create-workshop"), "click", () => {
@@ -2738,15 +2834,6 @@ addSafeListener($("collab-toggle"), "change", async () => {
     await write(() => S.db.doc("team/settings").update({ collabEnabled: enabled }));
   }
 }, {}, 'collab-toggle-change');
-
-addSafeListener($("btn-logout"), "click", () => {
-  ls.del(LS_USERNAME);
-  S.meId = null;
-  S.username = null;
-  S.canWrite = false;
-  S.welcomeShown = false;
-  route();
-}, {}, 'btn-logout-click');
 
 addSafeListener($("btn-publish"), "click", () => {
   alert("Yerel yayin paketini olusturmak icin 'npm run build' komutunu calistirin.");

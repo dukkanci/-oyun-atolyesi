@@ -33,12 +33,28 @@
   <div class="gate-card">
     <div class="gate-mark"><span style="background:var(--k-fikir)"></span><span style="background:var(--k-mekanik)"></span><span style="background:var(--k-hikaye)"></span><span style="background:var(--k-sanat)"></span></div>
     <h1>Oyun Atölyesi</h1>
-    <p>Kullanıcı adınızı girip atölyeye girin.</p>
+    <p>Hesabınıza kullanıcı adı ve şifreyle giriş yapın veya yeni hesap oluşturun.</p>
+    <div class="auth-tabs" role="tablist" aria-label="Kullanıcı işlemleri">
+      <button class="auth-tab active" id="auth-tab-login" type="button" role="tab" aria-selected="true">Giriş Yap</button>
+      <button class="auth-tab" id="auth-tab-register" type="button" role="tab" aria-selected="false">Hesap Oluştur</button>
+    </div>
     <form id="f-login">
       <label class="label" for="lg-username">Kullanıcı adı</label>
-      <input class="field" id="lg-username" required maxlength="30" placeholder="ör. oyuncu1" autocomplete="username">
+      <input class="field" id="lg-username" required maxlength="30" placeholder="Kullanıcı adınız" autocomplete="username">
+      <label class="label" for="lg-password">Şifre</label>
+      <input class="field" id="lg-password" type="password" minlength="8" maxlength="72" autocomplete="current-password">
       <p class="err" id="lg-err"></p>
       <button class="btn primary" type="submit">Giriş Yap</button>
+    </form>
+    <form id="f-register" hidden>
+      <label class="label" for="rg-username">Kullanıcı adı</label>
+      <input class="field" id="rg-username" required minlength="3" maxlength="30" placeholder="Kullanıcı adınız" autocomplete="username">
+      <label class="label" for="rg-password">Şifre</label>
+      <input class="field" id="rg-password" type="password" required minlength="8" maxlength="72" autocomplete="new-password">
+      <label class="label" for="rg-password-confirm">Şifre tekrarı</label>
+      <input class="field" id="rg-password-confirm" type="password" required minlength="8" maxlength="72" autocomplete="new-password">
+      <p class="err" id="rg-err"></p>
+      <button class="btn primary" type="submit">Hesap Oluştur</button>
     </form>
   </div>
 </section>
@@ -49,6 +65,7 @@
     <div class="welcome-header">
       <h1>Hoş Geldiniz, <span id="welcome-username"></span>!</h1>
     </div>
+    <button class="btn ghost username-change" id="btn-change-username-welcome" type="button">Kullanıcı Adını Değiştir</button>
     <p class="welcome-desc">Atölyelerinizi görmek ve yönetmek için lobiyi açın.</p>
     <button class="btn primary" id="btn-open-lobby" type="button">Lobi Listele</button>
     <button class="btn ghost" id="btn-logout-welcome" type="button">Çıkış Yap</button>
@@ -70,6 +87,7 @@
       <h1>Oyun Atölyesi</h1>
       <div class="lobby-user">
         <span id="lobby-username"></span>
+        <button class="btn ghost" id="btn-change-username-lobby" type="button">Adı Değiştir</button>
         <button class="btn ghost" id="btn-logout-lobby" type="button">Çıkış</button>
       </div>
     </div>

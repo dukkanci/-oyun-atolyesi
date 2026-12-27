@@ -245,6 +245,46 @@
       me() {
         return Promise.resolve({ id: currentUserId });
       },
+      profile() {
+        const username = localStorage.getItem('atolye-username');
+        return Promise.resolve(username ? { username, accountType: 'permanent' } : null);
+      },
+      ensureGuestProfile() {
+        const existing = localStorage.getItem('atolye-username');
+        if (existing) return Promise.resolve(existing);
+        const adjectives = ['Gizemli', 'Mavi', 'Hızlı', 'Gece', 'Cesur'];
+        const nouns = ['Kurt', 'Kartal', 'Tilki', 'Panda', 'Kedi'];
+        const username = adjectives[Math.floor(Math.random() * adjectives.length)]
+          + nouns[Math.floor(Math.random() * nouns.length)]
+          + (10 + Math.floor(Math.random() * 990));
+        localStorage.setItem('atolye-username', username);
+        return Promise.resolve(username);
+      },
+      changeUsername() {
+        const adjectives = ['Gizemli', 'Mavi', 'Hızlı', 'Gece', 'Cesur'];
+        const nouns = ['Kurt', 'Kartal', 'Tilki', 'Panda', 'Kedi'];
+        const username = adjectives[Math.floor(Math.random() * adjectives.length)]
+          + nouns[Math.floor(Math.random() * nouns.length)]
+          + (10 + Math.floor(Math.random() * 990));
+        localStorage.setItem('atolye-username', username);
+        return Promise.resolve(username);
+      },
+      login(username) {
+        if (!username) return Promise.reject(new Error('Kullanıcı adı veya şifre hatalı.'));
+        localStorage.setItem('atolye-username', username);
+        return Promise.resolve({ username, accountType: 'permanent' });
+      },
+      register(username) {
+        if (!username) return Promise.reject(new Error('invalid_username'));
+        localStorage.setItem('atolye-username', username);
+        return Promise.resolve({ username, accountType: 'permanent' });
+      },
+      startGuestSession() {
+        return this.ensureGuestProfile();
+      },
+      signOut() {
+        return Promise.resolve();
+      },
       can(permission) {
         return Promise.resolve(true); // Herkese yazma izni ver
       },

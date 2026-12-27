@@ -149,6 +149,11 @@ textarea.field { resize: vertical; min-height: 120px; font-size: 16px; line-heig
 .gate-mark { display: flex; gap: 4px; }
 .gate-mark span { width: 14px; height: 14px; border-radius: 3px; }
 .err { color: var(--danger); font-size: 13px; min-height: 1em; margin: 0; }
+.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: 10px; background: var(--paper-2); }
+.auth-tab { border: 0; border-radius: 7px; padding: 9px 10px; background: transparent; color: var(--muted); font-weight: 800; cursor: pointer; transition: .18s ease; }
+.auth-tab.active { background: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
+.username-change { justify-self: start; border: 1px solid var(--line); color: var(--teal); transition: transform .18s ease, border-color .18s ease; }
+.username-change:active { transform: scale(.96); }
 
 /* ---------- app ---------- */
 .top {
