@@ -273,9 +273,11 @@ async function render() {
     if (S.settings && S.settings.createdBy) ids.add(S.settings.createdBy);
     const currentWorkshop = S.workshops.find(workshop => workshop.id === S.currentWorkshop);
     for (const id of Object.keys(currentWorkshop && currentWorkshop.members || {})) ids.add(id);
+    if (typeof vrRoomParticipantsIds === "function") for (const id of vrRoomParticipantsIds()) ids.add(id);
     ids.delete(undefined); ids.delete(null);
     if (S.user && ids.size) S.profiles = await S.user.profiles([...ids]);
     computeColors(); S.lastIds = ids; watchPings(); renderAvList(); renderPeople(ids); renderNewKinds(); renderFilters(); renderCards(); renderEvents(); renderSheetLive(); renderChat(false); renderChatBadge(); renderUpd();
+    if (typeof renderVoiceRoomUI === "function") renderVoiceRoomUI();
   } catch (e) {
     error("Render error:", e);
   }
@@ -331,6 +333,7 @@ function openVoicePage() {
 }
 /* room yoksa da 📞 görünsün: doğrudan GitHub sayfasını açar */
 function voiceFallback() {
+  if ($("vroom")) return;
   $("vcall").hidden = false;
   $("vc-join").textContent = "📞 Sesli sohbet başlat";
   addSafeListener($("vc-join"), "click", openVoicePage, {}, 'vc-join-fallback');

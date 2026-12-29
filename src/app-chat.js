@@ -669,3 +669,526 @@ addSafeListener($("chat-in"), "keydown", e => {
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendChat(); }
 }, {}, 'chat-in-keydown-enter');
 addSafeListener(document, "visibilitychange", () => { if (!document.hidden && S.view === "chat") markChatSeen(); }, {}, 'chat-visibilitychange');
+
+/* ---------- voice chat room ("sesli sohbet odasi") ---------- */
+const VR = {
+  workshopId: null,
+  tabId: Math.random().toString(36).slice(2, 10),
+  peerId: null,
+  transport: null, // "supabase" | "ws" | null
+  supaChannel: null,
+  supaReady: false,
+  ws: null,
+  wsRetry: null,
+  destroyed: true,
+  joined: false,
+  joining: false,
+  muted: false,
+  speaking: false,
+  stream: null,
+  vadCtx: null,
+  vadSrc: null,
+  vadAnalyser: null,
+  vadRaf: 0,
+  vadHoldUntil: 0,
+  participants: [], // [{ peerId, userId, muted, speaking, ts }]
+  pcs: {},
+  pend: {},
+  profileReqKey: ""
+};
+
+function vrEnsurePeerId() {
+  if (!S.meId) return null;
+  VR.peerId = S.meId + ":" + VR.tabId;
+  return VR.peerId;
+}
+
+function vrUniqueUsers() {
+  const byUser = new Map();
+  for (const p of VR.participants) {
+    if (!p || !p.userId) continue;
+    const prev = byUser.get(p.userId);
+    if (!prev) {
+      byUser.set(p.userId, { userId: p.userId, muted: !!p.muted, speaking: !p.muted && !!p.speaking, count: 1 });
+    } else {
+      prev.count += 1;
+      prev.muted = prev.muted && !!p.muted;
+      prev.speaking = prev.speaking || (!p.muted && !!p.speaking);
+    }
+  }
+  return [...byUser.values()];
+}
+
+function vrRoomParticipantsIds() {
+  return [...new Set(VR.participants.map(p => p && p.userId).filter(Boolean))];
+}
+
+function vrSendSignal(to, kind, extra) {
+  if (!to || !VR.peerId) return;
+  const payload = Object.assign({ from: VR.peerId, to, kind }, extra || {});
+  if (VR.transport === "supabase" && VR.supaChannel && VR.supaReady) {
+    VR.supaChannel.send({ type: "broadcast", event: "voice-signal", payload }).catch(() => {});
+  } else if (VR.transport === "ws" && VR.ws && VR.ws.readyState === WebSocket.OPEN) {
+    try { VR.ws.send(JSON.stringify(Object.assign({ type: "signal" }, payload))); } catch (e) {}
+  }
+}
+
+function vrPublishState() {
+  if (!VR.joined || !S.meId) return;
+  const peerId = vrEnsurePeerId();
+  const state = {
+    peerId,
+    userId: S.meId,
+    joined: true,
+    muted: !!VR.muted,
+    speaking: !VR.muted && !!VR.speaking,
+    ts: Date.now()
+  };
+  if (VR.transport === "supabase" && VR.supaChannel && VR.supaReady) {
+    VR.supaChannel.track(state).catch(() => {});
+  } else if (VR.transport === "ws" && VR.ws && VR.ws.readyState === WebSocket.OPEN) {
+    try { VR.ws.send(JSON.stringify(Object.assign({ type: "state" }, state))); } catch (e) {}
+  }
+  vrSyncLocalParticipant();
+  renderVoiceRoomUI();
+}
+
+function vrSyncLocalParticipant() {
+  const peerId = VR.peerId;
+  const others = VR.participants.filter(p => p && p.peerId !== peerId);
+  if (VR.joined && peerId && S.meId) {
+    others.push({
+      peerId,
+      userId: S.meId,
+      muted: !!VR.muted,
+      speaking: !VR.muted && !!VR.speaking,
+      ts: Date.now()
+    });
+  }
+  VR.participants = others;
+}
+
+function vrClosePeer(peerId) {
+  const pc = VR.pcs[peerId];
+  if (pc) {
+    delete VR.pcs[peerId];
+    delete VR.pend[peerId];
+    try { pc.close(); } catch (e) {}
+  }
+  const safeId = "vr-a-" + String(peerId).replace(/[^A-Za-z0-9_-]/g, "_");
+  const audio = document.getElementById(safeId);
+  if (audio) audio.remove();
+}
+
+function vrMakePc(peerId) {
+  if (VR.pcs[peerId]) return VR.pcs[peerId];
+  if (typeof RTCPeerConnection !== "function" || !VR.stream) return null;
+  const pc = new RTCPeerConnection({
+    iceServers: [
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun1.l.google.com:19302" }
+    ]
+  });
+  VR.pcs[peerId] = pc;
+  VR.pend[peerId] = [];
+  VR.stream.getTracks().forEach(t => pc.addTrack(t, VR.stream));
+  pc.onicecandidate = e => {
+    if (e.candidate) vrSendSignal(peerId, "ice", { cand: e.candidate.toJSON() });
+  };
+  pc.ontrack = e => {
+    const root = $("vr-audio-root") || document.body;
+    const safeId = "vr-a-" + String(peerId).replace(/[^A-Za-z0-9_-]/g, "_");
+    let a = document.getElementById(safeId);
+    if (!a) {
+      a = document.createElement("audio");
+      a.id = safeId;
+      a.autoplay = true;
+      a.playsInline = true;
+      root.appendChild(a);
+    }
+    if (e.streams && e.streams[0]) a.srcObject = e.streams[0];
+    a.play().catch(() => {});
+  };
+  pc.onconnectionstatechange = () => {
+    if (pc.connectionState === "failed" || pc.connectionState === "closed") vrClosePeer(peerId);
+  };
+  return pc;
+}
+
+async function vrFlushIce(peerId) {
+  const pc = VR.pcs[peerId];
+  const q = VR.pend[peerId] || [];
+  VR.pend[peerId] = [];
+  if (!pc) return;
+  for (const c of q) await pc.addIceCandidate(c).catch(() => {});
+}
+
+function vrSyncPeers() {
+  if (!VR.joined || !VR.stream || !VR.peerId) return;
+  const remotePeers = VR.participants.filter(p => p && p.peerId && p.peerId !== VR.peerId);
+  for (const p of remotePeers) {
+    if (!VR.pcs[p.peerId] && VR.peerId < p.peerId) {
+      const pc = vrMakePc(p.peerId);
+      if (pc) {
+        pc.createOffer()
+          .then(o => pc.setLocalDescription(o))
+          .then(() => vrSendSignal(p.peerId, "offer", { sdp: pc.localDescription.sdp }))
+          .catch(() => vrClosePeer(p.peerId));
+      }
+    }
+  }
+  const activeSet = new Set(remotePeers.map(p => p.peerId));
+  for (const peerId of Object.keys(VR.pcs)) {
+    if (!activeSet.has(peerId)) vrClosePeer(peerId);
+  }
+}
+
+async function vrHandleSignal(d) {
+  if (!VR.joined || !VR.stream || !d || d.to !== VR.peerId || typeof d.from !== "string" || d.from === VR.peerId) return;
+  const from = d.from;
+  try {
+    if (d.kind === "offer" && typeof d.sdp === "string") {
+      vrClosePeer(from);
+      const pc = vrMakePc(from);
+      if (!pc) return;
+      await pc.setRemoteDescription({ type: "offer", sdp: d.sdp });
+      await vrFlushIce(from);
+      await pc.setLocalDescription(await pc.createAnswer());
+      vrSendSignal(from, "answer", { sdp: pc.localDescription.sdp });
+    } else if (d.kind === "answer" && typeof d.sdp === "string" && VR.pcs[from]) {
+      await VR.pcs[from].setRemoteDescription({ type: "answer", sdp: d.sdp });
+      await vrFlushIce(from);
+    } else if (d.kind === "ice" && d.cand && typeof d.cand === "object") {
+      const pc = VR.pcs[from];
+      if (pc && pc.remoteDescription) await pc.addIceCandidate(d.cand).catch(() => {});
+      else (VR.pend[from] = VR.pend[from] || []).push(d.cand);
+    } else if (d.kind === "bye") {
+      vrClosePeer(from);
+    }
+  } catch (e) {
+    vrClosePeer(from);
+  }
+}
+
+function vrOnParticipants(list) {
+  VR.participants = Array.isArray(list) ? list.filter(p => p && p.userId && p.peerId) : [];
+  if (VR.joined && VR.peerId && S.meId && !VR.participants.some(p => p.peerId === VR.peerId)) {
+    VR.participants.push({
+      peerId: VR.peerId,
+      userId: S.meId,
+      muted: !!VR.muted,
+      speaking: !VR.muted && !!VR.speaking,
+      ts: Date.now()
+    });
+  }
+  const missing = vrRoomParticipantsIds().filter(id => !(S.profiles && S.profiles[id]));
+  if (missing.length) {
+    const key = missing.sort().join(",");
+    if (key !== VR.profileReqKey) {
+      VR.profileReqKey = key;
+      if (typeof render === "function") render();
+    }
+  }
+  vrSyncPeers();
+  renderVoiceRoomUI();
+}
+
+function vrStopVad() {
+  if (VR.vadRaf && typeof cancelAnimationFrame === "function") cancelAnimationFrame(VR.vadRaf);
+  VR.vadRaf = 0;
+  try { if (VR.vadSrc) VR.vadSrc.disconnect(); } catch (e) {}
+  VR.vadSrc = null;
+  VR.vadAnalyser = null;
+  try { if (VR.vadCtx && typeof VR.vadCtx.close === "function") VR.vadCtx.close().catch(() => {}); } catch (e) {}
+  VR.vadCtx = null;
+  VR.vadHoldUntil = 0;
+}
+
+function vrStartVad(stream) {
+  vrStopVad();
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC || !stream) return;
+  try {
+    const ctx = new AC();
+    if (ctx.state === "suspended" && typeof ctx.resume === "function") ctx.resume().catch(() => {});
+    const src = ctx.createMediaStreamSource(stream);
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 512;
+    analyser.smoothingTimeConstant = 0.6;
+    src.connect(analyser);
+    VR.vadCtx = ctx;
+    VR.vadSrc = src;
+    VR.vadAnalyser = analyser;
+    const buf = new Uint8Array(analyser.fftSize);
+    const tick = () => {
+      if (!VR.joined || !VR.vadAnalyser) return;
+      if (VR.muted) {
+        if (VR.speaking) { VR.speaking = false; vrPublishState(); }
+      } else {
+        analyser.getByteTimeDomainData(buf);
+        let sum = 0;
+        for (let i = 0; i < buf.length; i++) {
+          const v = (buf[i] - 128) / 128;
+          sum += v * v;
+        }
+        const rms = Math.sqrt(sum / buf.length);
+        const now = Date.now();
+        if (rms > 0.03) {
+          VR.vadHoldUntil = now + 380;
+          if (!VR.speaking) { VR.speaking = true; vrPublishState(); }
+        } else if (VR.speaking && rms < 0.018 && now > VR.vadHoldUntil) {
+          VR.speaking = false;
+          vrPublishState();
+        }
+      }
+      if (typeof requestAnimationFrame === "function") VR.vadRaf = requestAnimationFrame(tick);
+    };
+    tick();
+  } catch (e) {}
+}
+
+function renderVoiceRoomUI() {
+  const corner = $("vr-corner");
+  const countEl = $("vr-count");
+  const avatarsEl = $("vr-avatars");
+  const joinBtn = $("vr-join");
+  const muteBtn = $("vr-mute");
+  if (!joinBtn) return;
+
+  const users = vrUniqueUsers();
+  const total = users.length;
+
+  if (corner && countEl && avatarsEl) {
+    corner.hidden = total === 0;
+    if (total > 0) {
+      countEl.textContent = total + " kişi";
+      avatarsEl.replaceChildren();
+      for (const u of users) {
+        const label = who(u.userId) + (u.muted ? " · mikrofon kapalı" : u.speaking ? " · konuşuyor" : " · odada");
+        avatarsEl.append(
+          h("span", {
+            class: "vr-av-wrap" + (u.speaking ? " speaking" : "") + (u.muted ? " muted" : ""),
+            title: label,
+            "aria-label": label
+          },
+          avatar(u.userId, "sm"),
+          u.muted ? h("span", { class: "vr-mute-dot", "aria-hidden": "true" }, "🔇") : null)
+        );
+      }
+    }
+  }
+
+  joinBtn.classList.toggle("active", VR.joined);
+  joinBtn.disabled = VR.joining;
+  joinBtn.setAttribute("aria-pressed", String(VR.joined));
+  if (VR.joining) joinBtn.textContent = "⏳ Bağlanılıyor…";
+  else if (VR.joined) joinBtn.textContent = "📴 Odadan ayrıl";
+  else if (total > 0) joinBtn.textContent = "🎙️ Sesli sohbet odası (" + total + ")";
+  else joinBtn.textContent = "🎙️ Sesli sohbet odası";
+
+  if (muteBtn) {
+    muteBtn.hidden = !VR.joined;
+    muteBtn.setAttribute("aria-pressed", String(VR.muted));
+    muteBtn.classList.toggle("muted", VR.muted);
+    muteBtn.textContent = VR.muted ? "🔇" : "🎙️";
+    muteBtn.title = VR.muted ? "Mikrofonu aç" : "Mikrofonu kapat";
+  }
+}
+
+function vrConnectSupabase(wid) {
+  VR.transport = "supabase";
+  VR.supaReady = false;
+  const ch = window.supabaseClient.channel("voice-room:" + wid, {
+    config: {
+      presence: { key: vrEnsurePeerId() || ("guest-" + VR.tabId) },
+      broadcast: { self: false }
+    }
+  });
+  VR.supaChannel = ch;
+  ch.on("presence", { event: "sync" }, () => {
+    const state = ch.presenceState() || {};
+    const list = [];
+    for (const entries of Object.values(state)) {
+      for (const item of entries || []) {
+        if (item && item.joined && item.userId && item.peerId) list.push(item);
+      }
+    }
+    vrOnParticipants(list);
+  });
+  ch.on("broadcast", { event: "voice-signal" }, msg => {
+    vrHandleSignal(msg && msg.payload);
+  });
+  ch.subscribe(status => {
+    if (status === "SUBSCRIBED") {
+      VR.supaReady = true;
+      if (VR.joined) vrPublishState();
+    } else if (status === "CLOSED" || status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+      VR.supaReady = false;
+    }
+  });
+}
+
+function vrConnectWs(wid) {
+  if (typeof WebSocket !== "function") return;
+  VR.transport = "ws";
+  if (VR.wsRetry) { clearSafeTimeout(VR.wsRetry); VR.wsRetry = null; }
+  const proto = location.protocol === "https:" ? "wss:" : "ws:";
+  const url = proto + "//" + location.host + "/voice/" + encodeURIComponent(wid);
+  let ws;
+  try { ws = new WebSocket(url); } catch (e) { return; }
+  VR.ws = ws;
+  ws.onopen = () => {
+    if (VR.ws !== ws) return;
+    const peerId = vrEnsurePeerId();
+    if (VR.joined) {
+      ws.send(JSON.stringify({ type: "join", peerId, userId: S.meId, muted: VR.muted, speaking: VR.speaking }));
+    } else {
+      ws.send(JSON.stringify({ type: "observe", peerId, userId: S.meId }));
+    }
+  };
+  ws.onmessage = ev => {
+    try {
+      const msg = JSON.parse(ev.data);
+      if (msg.type === "presence") vrOnParticipants(msg.participants);
+      else if (msg.type === "signal") vrHandleSignal(msg);
+    } catch (e) {}
+  };
+  ws.onclose = () => {
+    if (VR.ws !== ws) return;
+    VR.ws = null;
+    if (!VR.destroyed && VR.workshopId === wid) {
+      VR.wsRetry = setSafeTimeout(() => { if (!VR.destroyed && VR.workshopId === wid) vrConnectWs(wid); }, 2000);
+    }
+  };
+  ws.onerror = () => {};
+}
+
+function initVoiceRoom() {
+  const wid = S.currentWorkshop;
+  if (!wid || !S.meId) return;
+  if (!VR.destroyed && VR.workshopId === wid && (VR.supaChannel || VR.ws)) {
+    renderVoiceRoomUI();
+    return;
+  }
+  destroyVoiceRoom();
+  VR.destroyed = false;
+  VR.workshopId = wid;
+  vrEnsurePeerId();
+  if (window.supabaseClient && typeof window.supabaseClient.channel === "function") {
+    vrConnectSupabase(wid);
+  } else {
+    vrConnectWs(wid);
+  }
+  renderVoiceRoomUI();
+}
+
+async function joinVoiceRoom() {
+  if (VR.joining) return;
+  if (VR.joined) { leaveVoiceRoom(); return; }
+  if (!S.meId || !S.currentWorkshop) { toast("Önce bir atölyeye gir."); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    toast("Bu tarayıcı sesli sohbet için mikrofon erişimini desteklemiyor.");
+    return;
+  }
+  unlockAudio();
+  initVoiceRoom();
+  VR.joining = true;
+  renderVoiceRoomUI();
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+    });
+  } catch (e) {
+    VR.joining = false;
+    renderVoiceRoomUI();
+    toast("Mikrofon izni alınamadı. Tarayıcı ayarlarından mikrofona izin verip tekrar dene.");
+    return;
+  }
+  if (VR.destroyed) {
+    stream.getTracks().forEach(t => t.stop());
+    VR.joining = false;
+    return;
+  }
+  VR.stream = stream;
+  VR.joining = false;
+  VR.joined = true;
+  VR.muted = false;
+  VR.speaking = false;
+  vrEnsurePeerId();
+  vrStartVad(stream);
+  if (VR.transport === "ws" && VR.ws && VR.ws.readyState === WebSocket.OPEN) {
+    try { VR.ws.send(JSON.stringify({ type: "join", peerId: VR.peerId, userId: S.meId, muted: false, speaking: false })); } catch (e) {}
+  }
+  vrSyncLocalParticipant();
+  vrPublishState();
+  vrSyncPeers();
+  renderVoiceRoomUI();
+  toast("Sesli sohbet odasına katıldın");
+}
+
+function leaveVoiceRoom(silent) {
+  if (!VR.joined && !VR.stream) return;
+  for (const peerId of Object.keys(VR.pcs)) {
+    vrSendSignal(peerId, "bye");
+    vrClosePeer(peerId);
+  }
+  vrStopVad();
+  if (VR.stream) {
+    VR.stream.getTracks().forEach(t => t.stop());
+    VR.stream = null;
+  }
+  VR.joined = false;
+  VR.joining = false;
+  VR.muted = false;
+  VR.speaking = false;
+  if (VR.transport === "supabase" && VR.supaChannel && VR.supaReady) {
+    VR.supaChannel.untrack().catch(() => {});
+  } else if (VR.transport === "ws" && VR.ws && VR.ws.readyState === WebSocket.OPEN) {
+    try { VR.ws.send(JSON.stringify({ type: "leave", peerId: VR.peerId, userId: S.meId })); } catch (e) {}
+  }
+  vrSyncLocalParticipant();
+  renderVoiceRoomUI();
+  if (!silent) toast("Sesli sohbet odasından ayrıldın");
+}
+
+function toggleVoiceMute() {
+  if (!VR.joined || !VR.stream) return;
+  VR.muted = !VR.muted;
+  VR.stream.getAudioTracks().forEach(t => { t.enabled = !VR.muted; });
+  if (VR.muted) VR.speaking = false;
+  vrPublishState();
+}
+
+function destroyVoiceRoom() {
+  VR.destroyed = true;
+  leaveVoiceRoom(true);
+  if (VR.wsRetry) { clearSafeTimeout(VR.wsRetry); VR.wsRetry = null; }
+  if (VR.ws) {
+    const oldWs = VR.ws;
+    VR.ws = null;
+    try { oldWs.close(); } catch (e) {}
+  }
+  if (VR.supaChannel) {
+    const oldCh = VR.supaChannel;
+    VR.supaChannel = null;
+    VR.supaReady = false;
+    try {
+      if (window.supabaseClient && typeof window.supabaseClient.removeChannel === "function") {
+        window.supabaseClient.removeChannel(oldCh);
+      } else if (typeof oldCh.unsubscribe === "function") {
+        oldCh.unsubscribe();
+      }
+    } catch (e) {}
+  }
+  VR.transport = null;
+  VR.workshopId = null;
+  VR.participants = [];
+  VR.profileReqKey = "";
+  renderVoiceRoomUI();
+}
+
+if ($("vr-join")) addSafeListener($("vr-join"), "click", joinVoiceRoom, {}, "vr-join-click");
+if ($("vr-mute")) addSafeListener($("vr-mute"), "click", toggleVoiceMute, {}, "vr-mute-click");
+addSafeListener(window, "pagehide", () => leaveVoiceRoom(true), {}, "vr-pagehide");
+

@@ -505,7 +505,26 @@
       </div>
       <div class="cards" id="cards"></div>
       <section class="panel chat" id="chat" hidden>
-        <div class="chat-head"><h2>Sohbet</h2><span class="chat-online" id="chat-online"></span><span class="vcall" id="vcall" hidden><button type="button" id="vc-join">📞 Sesli sohbete katıl</button><button type="button" id="vc-mute" hidden aria-label="Mikrofonu kapat veya aç" title="Mikrofonu kapat / aç">🎙️</button><span class="vc-who" id="vc-who"></span></span><span class="hint">Fikirlerden ayrı, ikinizin konuşma alanı · Enter gönderir, Shift + Enter yeni satır</span></div>
+        <div class="chat-head">
+          <div class="chat-head-top">
+            <div class="chat-head-title">
+              <h2>Sohbet</h2>
+              <span class="chat-online" id="chat-online"></span>
+            </div>
+            <div class="vr-corner" id="vr-corner" hidden>
+              <span class="vr-count" id="vr-count"></span>
+              <div class="vr-avatars" id="vr-avatars" aria-label="Sesli sohbet odasındaki kişiler"></div>
+            </div>
+          </div>
+          <div class="chat-head-sub">
+            <span class="hint">Fikirlerden ayrı, ikinizin konuşma alanı · Enter gönderir, Shift + Enter yeni satır</span>
+            <div class="vroom" id="vroom">
+              <button type="button" class="vr-btn" id="vr-join" aria-pressed="false">🎙️ Sesli sohbet odası</button>
+              <button type="button" class="vr-mute" id="vr-mute" hidden aria-pressed="false" aria-label="Mikrofonu kapat veya aç" title="Mikrofonu kapat / aç">🎙️</button>
+            </div>
+          </div>
+          <span class="vcall" id="vcall" hidden><button type="button" id="vc-join">📞 Sesli sohbete katıl</button><button type="button" id="vc-mute" hidden aria-label="Mikrofonu kapat veya aç" title="Mikrofonu kapat / aç">🎙️</button><span class="vc-who" id="vc-who"></span></span>
+        </div>
         <div class="chat-log" id="chat-log" aria-live="polite"></div>
         <div class="typing" id="typing" aria-live="polite" hidden></div>
         <div class="replybar" id="replybar" hidden></div>
@@ -592,3 +611,4 @@
     <div class="pc-actions" id="pc-actions"></div>
   </div>
 </div>
+<div id="vr-audio-root" hidden></div>

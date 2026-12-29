@@ -794,6 +794,7 @@ async function initYjsCollaboration() {
   // Set up yjs observers
   setupYjsObservers();
   watchPings();
+  if (typeof initVoiceRoom === "function") initVoiceRoom();
 
   // Listen for connection status changes
   S.yjsClient.on('status', (status) => {
@@ -827,6 +828,7 @@ function initFirebaseListeners() {
   startJobs();
   startUpdates();
   watchPings();
+  if (typeof initVoiceRoom === "function") initVoiceRoom();
 
   if (!S.lsUnsub) S.lsUnsub = S.db.collection("lastseen").onSnapshot(s => {
     S.lastSeenOnline = Object.fromEntries(s.docs.map(d => [d.id, d.data().at]));
@@ -854,6 +856,7 @@ function cleanupFirebaseListeners() {
   if (S.stkUnsub) { S.stkUnsub(); S.stkUnsub = null; }
   if (S.pingUnsub) { S.pingUnsub(); S.pingUnsub = null; }
   if (typeof resetPings === "function") resetPings();
+  if (typeof destroyVoiceRoom === "function") destroyVoiceRoom();
   if (S.jobsUnsub) { S.jobsUnsub(); S.jobsUnsub = null; S.jobsPrev = null; }
   S.notesLoaded = false;
 

@@ -22,9 +22,13 @@ const server = http.createServer(app);
 // Separate WebSocket servers routed by upgrade path
 const signalingWss = new WebSocket.Server({ noServer: true });
 const yjsWss = new WebSocket.Server({ noServer: true });
+const voiceWss = new WebSocket.Server({ noServer: true });
 
 // Store connected clients for WebRTC signaling
 const signalingClients = new Set();
+
+// Room-scoped voice chat presence: roomName -> Map<ws, { peerId, userId, joined, muted, speaking }>
+const voiceRooms = new Map();
 
 // Yjs protocol message types
 const MSG_SYNC = 0;
@@ -333,10 +337,132 @@ server.on('upgrade', (req, socket, head) => {
     return;
   }
 
+  if (pathname === '/voice' || pathname.startsWith('/voice/')) {
+    const roomName = sanitizeRoomName(pathname.replace(/^\/voice\/?/, ''));
+    voiceWss.handleUpgrade(req, socket, head, (ws) => {
+      setupVoiceConnection(ws, roomName);
+    });
+    return;
+  }
+
   signalingWss.handleUpgrade(req, socket, head, (ws) => {
     signalingWss.emit('connection', ws, req);
   });
 });
+
+function broadcastVoicePresence(roomName) {
+  const room = voiceRooms.get(roomName);
+  if (!room) return;
+  const participants = [];
+  room.forEach(info => {
+    if (info && info.joined && info.userId && info.peerId) {
+      participants.push({
+        peerId: info.peerId,
+        userId: info.userId,
+        muted: !!info.muted,
+        speaking: !info.muted && !!info.speaking,
+        ts: info.ts || Date.now()
+      });
+    }
+  });
+  const payload = JSON.stringify({ type: 'presence', participants });
+  room.forEach((_, client) => {
+    if (client.readyState === WebSocket.OPEN) {
+      try { client.send(payload); } catch (err) { /* ignore */ }
+    }
+  });
+}
+
+function setupVoiceConnection(ws, initialRoom) {
+  ws.isAlive = true;
+  let roomName = initialRoom || 'default';
+  if (!voiceRooms.has(roomName)) voiceRooms.set(roomName, new Map());
+  const state = { peerId: null, userId: null, joined: false, muted: false, speaking: false, ts: Date.now() };
+  voiceRooms.get(roomName).set(ws, state);
+
+  const sendPresenceToOne = () => {
+    const room = voiceRooms.get(roomName);
+    if (!room || ws.readyState !== WebSocket.OPEN) return;
+    const participants = [];
+    room.forEach(info => {
+      if (info && info.joined && info.userId && info.peerId) {
+        participants.push({
+          peerId: info.peerId,
+          userId: info.userId,
+          muted: !!info.muted,
+          speaking: !info.muted && !!info.speaking,
+          ts: info.ts || Date.now()
+        });
+      }
+    });
+    try { ws.send(JSON.stringify({ type: 'presence', participants })); } catch (err) { /* ignore */ }
+  };
+
+  sendPresenceToOne();
+  ws.on('pong', () => { ws.isAlive = true; });
+
+  ws.on('message', raw => {
+    try {
+      const msg = JSON.parse(raw);
+      if (!msg || typeof msg !== 'object') return;
+      const room = voiceRooms.get(roomName);
+      if (!room) return;
+
+      if (msg.type === 'observe') {
+        if (typeof msg.peerId === 'string') state.peerId = msg.peerId.slice(0, 128);
+        if (typeof msg.userId === 'string') state.userId = msg.userId.slice(0, 128);
+        sendPresenceToOne();
+      } else if (msg.type === 'join') {
+        if (typeof msg.peerId === 'string') state.peerId = msg.peerId.slice(0, 128);
+        if (typeof msg.userId === 'string') state.userId = msg.userId.slice(0, 128);
+        state.joined = true;
+        state.muted = !!msg.muted;
+        state.speaking = !state.muted && !!msg.speaking;
+        state.ts = Date.now();
+        broadcastVoicePresence(roomName);
+      } else if (msg.type === 'state' && state.joined) {
+        state.muted = !!msg.muted;
+        state.speaking = !state.muted && !!msg.speaking;
+        state.ts = Date.now();
+        broadcastVoicePresence(roomName);
+      } else if (msg.type === 'leave') {
+        if (state.joined) {
+          state.joined = false;
+          state.muted = false;
+          state.speaking = false;
+          broadcastVoicePresence(roomName);
+        }
+      } else if (msg.type === 'signal' && typeof msg.to === 'string') {
+        const out = JSON.stringify({
+          type: 'signal',
+          from: state.peerId || msg.from,
+          to: msg.to,
+          kind: msg.kind,
+          sdp: msg.sdp,
+          cand: msg.cand
+        });
+        room.forEach((info, client) => {
+          if (client !== ws && client.readyState === WebSocket.OPEN && info.peerId === msg.to) {
+            try { client.send(out); } catch (err) { /* ignore */ }
+          }
+        });
+      }
+    } catch (err) {
+      console.warn('Voice WebSocket message error:', err.message);
+    }
+  });
+
+  const cleanup = () => {
+    const room = voiceRooms.get(roomName);
+    if (!room || !room.has(ws)) return;
+    const wasJoined = state.joined;
+    room.delete(ws);
+    if (room.size === 0) voiceRooms.delete(roomName);
+    else if (wasJoined) broadcastVoicePresence(roomName);
+  };
+  ws.on('close', cleanup);
+  ws.on('error', cleanup);
+}
 
 // WebSocket signaling for WebRTC
 signalingWss.on('connection', (ws) => {
@@ -371,7 +497,7 @@ signalingWss.on('connection', (ws) => {
 
 // Heartbeat to drop stale sockets
 const heartbeat = setInterval(() => {
-  [signalingWss, yjsWss].forEach(wss => {
+  [signalingWss, yjsWss, voiceWss].forEach(wss => {
     wss.clients.forEach(ws => {
       if (ws.isAlive === false) return ws.terminate();
       ws.isAlive = false;
