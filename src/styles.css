@@ -1492,16 +1492,43 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   border-radius: 24px;
   overflow: hidden;
   border: 2.5px solid var(--ld-ink-border);
-  background: var(--paper-2);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--teal) 18%, var(--bg)), color-mix(in srgb, var(--teal) 8%, var(--paper-2)));
   aspect-ratio: 16 / 9;
   position: relative;
   box-shadow: var(--ld-frame-shadow);
+}
+.ld-media-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 28px color-mix(in srgb, var(--bg) 32%, transparent);
+  background: radial-gradient(ellipse at center, transparent 58%, color-mix(in srgb, var(--teal) 14%, transparent) 100%);
 }
 .ld-media-frame img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ld-media-frame img {
+    filter: brightness(0.86) saturate(1.04) contrast(1.04);
+  }
+  :root:not([data-theme="light"]) .ld-media-frame::after {
+    box-shadow: inset 0 0 36px rgba(13, 23, 27, 0.45);
+    background: radial-gradient(ellipse at center, transparent 54%, rgba(13, 23, 27, 0.34) 100%);
+  }
+}
+:root[data-theme="dark"] .ld-media-frame img,
+:root[data-theme="black"] .ld-media-frame img {
+  filter: brightness(0.84) saturate(1.04) contrast(1.04);
+}
+:root[data-theme="dark"] .ld-media-frame::after,
+:root[data-theme="black"] .ld-media-frame::after {
+  box-shadow: inset 0 0 36px rgba(13, 23, 27, 0.48);
+  background: radial-gradient(ellipse at center, transparent 54%, rgba(13, 23, 27, 0.38) 100%);
 }
 .ld-deco {
   position: absolute;
@@ -2017,7 +2044,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   text-align: left;
 }
 .ld-closing-frame {
-  background: var(--bg);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--teal) 18%, var(--bg)), color-mix(in srgb, var(--accent) 10%, var(--bg)));
   border-radius: 20px;
   box-shadow: 7px 7px 0 var(--teal);
 }
