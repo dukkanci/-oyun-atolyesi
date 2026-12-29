@@ -1,6 +1,6 @@
 /* ---------- game progress + release notes ---------- */
-const UPD_TYPES = { ozellik: ["Yeni ozellik", "gorev"], duzeltme: ["Hata duzeltme", "hata"], icerik: ["Icerik / hikâye", "hikaye"], denge: ["Denge / ayar", "mekanik"], gorsel: ["Gorsel / ses", "sanat"], diger: ["Diger", "fikir"] };
-const PHASES = { fikir: "Fikir asamasi", prototip: "Prototip", alfa: "Alfa", beta: "Beta", yayin: "Yayinda" };
+const UPD_TYPES = { ozellik: ["Yeni özellik", "gorev"], duzeltme: ["Hata düzeltme", "hata"], icerik: ["İçerik / hikâye", "hikaye"], denge: ["Denge / ayar", "mekanik"], gorsel: ["Görsel / ses", "sanat"], diger: ["Diğer", "fikir"] };
+const PHASES = { fikir: "Fikir aşaması", prototip: "Prototip", alfa: "Alfa", beta: "Beta", yayin: "Yayında" };
 const PHASE_ORDER = Object.keys(PHASES);
 S.updates = []; S.updPrev = null; S.updSeen = Number(ls.get("atolye-upd-seen")) || 0;
 S.jobs = []; S.jobsPrev = null;
@@ -14,11 +14,10 @@ function startJobs() {
     S.jobsPrev = new Set(S.jobs.map(j => j.id));
     if (fresh.length) {
       playSound("new");
-      render().then(() => notify({ job: true, by: fresh[0].a, text: "yeni gorev eklendi", title: fresh[0].title }));
+      render().then(() => notify({ job: true, by: fresh[0].a, text: "yeni görev eklendi", title: fresh[0].title }));
     } else render();
   }, () => {});
 }
-function markUpdSeen() { S.updSeen = Date.now(); ls.set("atolye-upd-seen", String(S.updSeen)); }
 function startUpdates() {
   if (S.updUnsub || !S.db) return;
   S.updUnsub = S.db.collection("updates").orderBy("at", "desc").limit(200).onSnapshot(snap => {
@@ -46,7 +45,7 @@ function startBuilds() {
     S.buildPrev = new Set(S.builds.map(b => b.id));
     if (fresh.length) {
       playSound("new");
-      render().then(() => notify({ upd: true, by: fresh[0].a, text: "oyunun yeni surumunu yukledi", title: fresh[0].ver + (fresh[0].note ? " · " + fresh[0].note : "") }));
+      render().then(() => notify({ upd: true, by: fresh[0].a, text: "oyunun yeni sürümünü yükledi", title: fresh[0].ver + (fresh[0].note ? " · " + fresh[0].note : "") }));
     } else render();
   }, () => {});
 }
@@ -54,36 +53,36 @@ function renderBuilds() {
   const list = $("build-list"); if (!list || !S.builds) return;
   $("bd-file").disabled = !S.assets;
   $("bd-submit").disabled = S.buildUploading;
-  $("bd-submit").textContent = S.buildUploading ? "Yukleniyor…" : "Surumu yukle";
+  $("bd-submit").textContent = S.buildUploading ? "Yükleniyor…" : "Sürümü yükle";
   list.replaceChildren();
-  if (!S.builds.length) list.append(h("div", { class: "empty" }, h("strong", {}, "Henuz oyun dosyasi yok"),
-    "Soldan oyunun guncel surumunu yukle. Her yeni yukleme en uste \"guncel\" olarak gelir, eskiler asagida saklanir."));
+  if (!S.builds.length) list.append(h("div", { class: "empty" }, h("strong", {}, "Henüz oyun dosyası yok"),
+    "Soldan oyunun güncel sürümünü yükle. Her yeni yükleme en üste \"güncel\" olarak gelir, eskiler aşağıda saklanır."));
   S.builds.forEach((b, i) => {
     const mine = b.a === S.meId && S.canWrite;
     const files = Array.isArray(b.files) ? b.files : [];
     const link = typeof b.link === "string" && /^https?:\/\//i.test(b.link) ? b.link : null;
     list.append(h("article", { class: "airun" + (i ? " old" : ""), style: "--uc:" + ucol(b.a) },
-      h("div", { class: "airh" }, h("span", { class: "uver" }, b.ver || "surum"), i ? h("span", { class: "bold" }, "eski") : h("span", { class: "bcur" }, "guncel"),
+      h("div", { class: "airh" }, h("span", { class: "uver" }, b.ver || "sürüm"), i ? h("span", { class: "bold" }, "eski") : h("span", { class: "bcur" }, "güncel"),
         h("span", { class: "mt", style: "margin-left:auto" }, new Date(b.at).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }))),
       b.note ? h("div", { class: "aians" }, b.note) : null,
       files.length || link ? h("div", { class: "mfiles", style: "width:100%" },
-        files.map(fl => assetElement("a", fl.id, { class: "mfile", target: "_blank", rel: "noopener", download: fl.name || "dosya", title: "Indir" }, "href", "",
+        files.map(fl => assetElement("a", fl.id, { class: "mfile", target: "_blank", rel: "noopener", download: fl.name || "dosya", title: "İndir" }, "href", "",
           h("span", { class: "fx" }, String(fl.name || "").split(".").pop().slice(0, 4) || "dosya"),
           h("span", { class: "fn" }, fl.name || "dosya"), h("span", { class: "fs" }, fmtSize(fl.size || 0)))),
-        link ? h("a", { class: "mfile", href: link, target: "_blank", rel: "noopener noreferrer", title: "Baglantiyi ac" },
-          h("span", { class: "fx" }, "link"), h("span", { class: "fn" }, link.replace(/^https?:\/\//i, "")), h("span", { class: "fs" }, "dis baglanti")) : null) : null,
+        link ? h("a", { class: "mfile", href: link, target: "_blank", rel: "noopener noreferrer", title: "Bağlantıyı aç" },
+          h("span", { class: "fx" }, "link"), h("span", { class: "fn" }, link.replace(/^https?:\/\//i, "")), h("span", { class: "fs" }, "dış bağlantı")) : null) : null,
       h("div", { class: "airh" }, avatar(b.a, "sm"), nameEl(b.a), h("span", { class: "mt" }, " · " + ago(b.at)),
         mine && S.buildDel !== b.id ? h("span", { class: "own", style: "margin-left:auto" },
           h("button", { type: "button", class: "del", onclick: () => { S.buildDel = b.id; renderBuilds(); } }, "sil")) : null),
-      mine && S.buildDel === b.id ? h("div", { class: "confirm" }, h("span", {}, "Bu surum ve dosyalari silinsin mi?"),
+      mine && S.buildDel === b.id ? h("div", { class: "confirm" }, h("span", {}, "Bu sürüm ve dosyaları silinsin mi?"),
         h("button", { class: "btn danger sm", type: "button", onclick: async () => {
           const cur = S.builds.find(x => x.id === b.id); if (!cur || cur.a !== S.meId) return;
           if (await write(() => S.db.doc("builds/" + b.id).delete())) {
-            S.buildDel = null; toast("Surum silindi");
+            S.buildDel = null; toast("Sürüm silindi");
             if (S.assets) for (const fl of files) S.assets.delete(fl.id).catch(() => {});
           }
         } }, "Evet, sil"),
-        h("button", { class: "btn ghost sm", type: "button", onclick: () => { S.buildDel = null; renderBuilds(); } }, "Vazgec")) : null));
+        h("button", { class: "btn ghost sm", type: "button", onclick: () => { S.buildDel = null; renderBuilds(); } }, "Vazgeç")) : null));
   });
 }
 addSafeListener($("f-build"), "submit", async e => {
@@ -92,15 +91,15 @@ addSafeListener($("f-build"), "submit", async e => {
   const err = $("bd-err"); err.textContent = "";
   const ver = $("bd-ver").value.trim().slice(0, 20), note = $("bd-note").value.trim().slice(0, 200);
   const link = $("bd-link").value.trim().slice(0, 500), picked = [...$("bd-file").files];
-  if (!ver) { err.textContent = "Surum adini yaz (or. v0.4)."; return; }
-  if (!picked.length && !link) { err.textContent = "Bir dosya sec ya da baglanti ekle."; return; }
-  if (link && !/^https?:\/\//i.test(link)) { err.textContent = "Baglanti http:// veya https:// ile baslamali."; return; }
-  if (picked.length && !S.assets) { err.textContent = "Dosya yuklemek icin sayfanin sahibi seni Duzenleyici yapmali. Simdilik baglanti ekleyebilirsin."; return; }
-  if (picked.length > BUILD_FILES) { err.textContent = "Bir surume en fazla " + BUILD_FILES + " dosya eklenebilir."; return; }
+  if (!ver) { err.textContent = "Sürüm adını yaz (ör. v0.4)."; return; }
+  if (!picked.length && !link) { err.textContent = "Bir dosya seç ya da bağlantı ekle."; return; }
+  if (link && !/^https?:\/\//i.test(link)) { err.textContent = "Bağlantı http:// veya https:// ile başlamalı."; return; }
+  if (picked.length && !S.assets) { err.textContent = "Dosya yüklemek için sayfanın sahibi seni Düzenleyici yapmalı. Şimdilik bağlantı ekleyebilirsin."; return; }
+  if (picked.length > BUILD_FILES) { err.textContent = "Bir sürüme en fazla " + BUILD_FILES + " dosya eklenebilir."; return; }
   for (const f of picked) {
     const type = IMG_TYPES.includes(f.type) ? f.type : fileType(f);
-    if (!type) { err.textContent = (f.name || "Dosya") + ": bu tur yuklenemiyor. Zip/exe gibi paketleri Drive veya itch.io'ya yukleyip baglantisini ekle. Desteklenen: gorsel, PDF, MP4/WEBM, TXT, MD, CSV, JSON."; return; }
-    if (f.size > BUILD_MAX) { err.textContent = (f.name || "Dosya") + " cok buyuk (" + fmtSize(f.size) + "). Dosya basina en fazla 20 MB yuklenebilir; buyuk dosyalar icin baglanti ekle."; return; }
+    if (!type) { err.textContent = (f.name || "Dosya") + ": bu tür yüklenemiyor. Zip/exe gibi paketleri Drive veya itch.io'ya yükleyip bağlantısını ekle. Desteklenen: görsel, PDF, MP4/WEBM, TXT, MD, CSV, JSON."; return; }
+    if (f.size > BUILD_MAX) { err.textContent = (f.name || "Dosya") + " çok büyük (" + fmtSize(f.size) + "). Dosya başına en fazla 20 MB yüklenebilir; büyük dosyalar için bağlantı ekle."; return; }
   }
   S.buildUploading = true; renderBuilds();
   const files = [];
@@ -112,9 +111,9 @@ addSafeListener($("f-build"), "submit", async e => {
     }
   } catch (x) {
     const c = (x && x.code) || "";
-    err.textContent = c === "unsupported_type" ? "Bu dosya turu yuklenemiyor. Zip/exe gibi paketler icin baglanti ekle."
-      : c === "quota_or_state" ? "Dosya alani dolu. Eski surumlerden birini silip tekrar dene."
-      : assetErr(x).replace("Gorsel yuklenemedi", "Dosya yuklenemedi").replace("gorsel yukleyemiyorsun", "dosya yukleyemiyorsun");
+    err.textContent = c === "unsupported_type" ? "Bu dosya türü yüklenemiyor. Zip/exe gibi paketler için bağlantı ekle."
+      : c === "quota_or_state" ? "Dosya alanı dolu. Eski sürümlerden birini silip tekrar dene."
+      : assetErr(x).replace("Görsel yüklenemedi", "Dosya yüklenemedi").replace("görsel yükleyemiyorsun", "dosya yükleyemiyorsun");
     for (const fl of files) S.assets.delete(fl.id).catch(() => {});
     S.buildUploading = false; renderBuilds(); return;
   }
@@ -129,7 +128,7 @@ addSafeListener($("f-build"), "submit", async e => {
   S.buildUploading = false;
   if (ok) {
     $("bd-ver").value = ""; $("bd-note").value = ""; $("bd-link").value = ""; $("bd-file").value = "";
-    toast(ver + " guncel surum olarak yuklendi, ekibe bildirim gitti");
+    toast(ver + " güncel sürüm olarak yüklendi, ekibe bildirim gitti");
   } else for (const fl of files) S.assets.delete(fl.id).catch(() => {});
   renderBuilds();
 });
@@ -145,17 +144,17 @@ function renderUpd() {
   if (document.activeElement !== $("upd-phase")) $("upd-phase").value = p.phase || "fikir";
   const curI = PHASE_ORDER.indexOf(PHASES[p.phase] ? p.phase : "fikir");
   for (const o of $("upd-phase").options) { const i = PHASE_ORDER.indexOf(o.value); o.disabled = i > curI + 1 || (i === curI + 1 && pct < 100); }
-  $("upd-pmeta").textContent = p.at ? (PHASES[p.phase] || "Fikir asamasi") + " · %" + pct + " · son guncelleyen " + who(p.by) + ", " + ago(p.at) : "Henuz durum girilmedi. Asamayi ve yuzdeyi sec, herkes gorsun.";
+  $("upd-pmeta").textContent = p.at ? (PHASES[p.phase] || "Fikir aşaması") + " · %" + pct + " · son güncelleyen " + who(p.by) + ", " + ago(p.at) : "Henüz durum girilmedi. Aşamayı ve yüzdeyi seç, herkes görsün.";
   list.replaceChildren();
-  if (!S.updates.length) list.append(h("div", { class: "empty" }, h("strong", {}, "Henuz guncelleme notu yok"),
-    "Oyunda bir sey degistiginde soldan not ekle: surum, ne eklendi, ne duzeltildi. Ekip buradan takip eder."));
+  if (!S.updates.length) list.append(h("div", { class: "empty" }, h("strong", {}, "Henüz güncelleme notu yok"),
+    "Oyunda bir şey değiştiğinde soldan not ekle: sürüm, ne eklendi, ne düzeltildi. Ekip buradan takip eder."));
   for (const u of S.updates) {
     const t = UPD_TYPES[u.type] || UPD_TYPES.diger;
     const mine = u.a === S.meId && S.canWrite;
     let del = null;
     if (mine && !(S.updEdit && S.updEdit.id === u.id) && S.updDel !== u.id) {
       del = h("span", { class: "own", style: "margin-left:auto" },
-        h("button", { type: "button", onclick: () => { S.updEdit = { id: u.id, ver: u.ver || "", title: u.title || "", body: u.body || "" }; S.updDel = null; renderUpd(); if ($("ue-title")) $("ue-title").focus(); } }, "duzenle"),
+        h("button", { type: "button", onclick: () => { S.updEdit = { id: u.id, ver: u.ver || "", title: u.title || "", body: u.body || "" }; S.updDel = null; renderUpd(); if ($("ue-title")) $("ue-title").focus(); } }, "düzenle"),
         h("button", { type: "button", class: "del", onclick: () => { S.updDel = u.id; S.updEdit = null; renderUpd(); } }, "sil"));
     }
     if (mine && S.updEdit && S.updEdit.id === u.id) { list.append(updEditForm(u)); continue; }
@@ -165,41 +164,41 @@ function renderUpd() {
         h("span", { class: "mt", style: "margin-left:auto" }, new Date(u.at).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }))),
       h("h3", { class: "utitle" }, u.title),
       u.body ? h("div", { class: "aians" }, mdLite(u.body)) : null,
-      h("div", { class: "airh" }, avatar(u.a, "sm"), nameEl(u.a), h("span", { class: "mt" }, " · " + ago(u.at) + (u.ed ? " · duzenlendi" : "")), del),
-      mine && S.updDel === u.id ? h("div", { class: "confirm" }, h("span", {}, "Bu guncelleme notu silinsin mi?"),
+      h("div", { class: "airh" }, avatar(u.a, "sm"), nameEl(u.a), h("span", { class: "mt" }, " · " + ago(u.at) + (u.ed ? " · düzenlendi" : "")), del),
+      mine && S.updDel === u.id ? h("div", { class: "confirm" }, h("span", {}, "Bu güncelleme notu silinsin mi?"),
         h("button", { class: "btn danger sm", type: "button", onclick: async () => {
           const cur = S.updates.find(x => x.id === u.id); if (!cur || cur.a !== S.meId) return;
-          if (await write(() => S.db.doc("updates/" + u.id).delete())) { S.updDel = null; toast("Guncelleme notu silindi"); }
+          if (await write(() => S.db.doc("updates/" + u.id).delete())) { S.updDel = null; toast("Güncelleme notu silindi"); }
         } }, "Evet, sil"),
-        h("button", { class: "btn ghost sm", type: "button", onclick: () => { S.updDel = null; renderUpd(); } }, "Vazgec")) : null));
+        h("button", { class: "btn ghost sm", type: "button", onclick: () => { S.updDel = null; renderUpd(); } }, "Vazgeç")) : null));
   }
 }
 function updEditForm(u) {
   const e = S.updEdit, foc = document.activeElement && document.activeElement.id;
-  const verIn = h("input", { class: "field", id: "ue-ver", value: e.ver, maxlength: "20", placeholder: "Surum (orn. v0.3)", "aria-label": "Surum" });
-  const titleIn = h("input", { class: "field", id: "ue-title", value: e.title, maxlength: "120", placeholder: "Baslik", "aria-label": "Baslik" });
-  const bodyIn = h("textarea", { class: "field", id: "ue-body", rows: "5", placeholder: "Ne degisti?", "aria-label": "Aciklama" });
+  const verIn = h("input", { class: "field", id: "ue-ver", value: e.ver, maxlength: "20", placeholder: "Sürüm (ör. v0.3)", "aria-label": "Sürüm" });
+  const titleIn = h("input", { class: "field", id: "ue-title", value: e.title, maxlength: "120", placeholder: "Başlık", "aria-label": "Başlık" });
+  const bodyIn = h("textarea", { class: "field", id: "ue-body", rows: "5", placeholder: "Ne değişti?", "aria-label": "Açıklama" });
   bodyIn.value = e.body;
   addSafeListener(verIn, "input", () => { e.ver = verIn.value; }, {}, 'upd-edit-ver-input');
   addSafeListener(titleIn, "input", () => { e.title = titleIn.value; }, {}, 'upd-edit-title-input');
   addSafeListener(bodyIn, "input", () => { e.body = bodyIn.value; }, {}, 'upd-edit-body-input');
   const err = h("p", { class: "err" });
   const save = async () => {
-    const title = e.title.trim(); if (!title) { err.textContent = "Baslik bos olamaz."; return; }
+    const title = e.title.trim(); if (!title) { err.textContent = "Başlık boş olamaz."; return; }
     const cur = S.updates.find(x => x.id === u.id); if (!cur || cur.a !== S.meId) { S.updEdit = null; renderUpd(); return; }
-    if (await write(() => S.db.doc("updates/" + u.id).update({ ver: e.ver.trim(), title, body: e.body.trim(), ed: Date.now() }), err)) { S.updEdit = null; renderUpd(); toast("Guncelleme notu duzenlendi"); }
+    if (await write(() => S.db.doc("updates/" + u.id).update({ ver: e.ver.trim(), title, body: e.body.trim(), ed: Date.now() }), err)) { S.updEdit = null; renderUpd(); toast("Güncelleme notu düzenlendi"); }
   };
   const box = h("article", { class: "airun", style: "--uc:" + ucol(u.a) + ";display:grid;gap:8px" },
-    h("div", { class: "airh" }, h("strong", {}, "Guncelleme notunu duzenle")),
+    h("div", { class: "airh" }, h("strong", {}, "Güncelleme notunu düzenle")),
     verIn, titleIn, bodyIn, err,
     h("div", { class: "actions" },
       h("button", { class: "btn primary sm", type: "button", onclick: save }, "Kaydet"),
-      h("button", { class: "btn ghost sm", type: "button", onclick: () => { S.updEdit = null; renderUpd(); } }, "Vazgec")));
+      h("button", { class: "btn ghost sm", type: "button", onclick: () => { S.updEdit = null; renderUpd(); } }, "Vazgeç")));
   if (foc && /^ue-/.test(foc)) setSafeTimeout(() => { const el = $(foc); if (el) el.focus(); }, 0);
   return box;
 }
 async function saveProgress(patch) {
-  if (await write(() => S.db.doc("team/settings").update({ progress: Object.assign({ at: Date.now(), by: S.meId }, patch) }))) toast("Oyunun durumu guncellendi");
+  if (await write(() => S.db.doc("team/settings").update({ progress: Object.assign({ at: Date.now(), by: S.meId }, patch) }))) toast("Oyunun durumu güncellendi");
 }
 addSafeListener($("upd-pct"), "input", e => { $("upd-pctv").textContent = "%" + e.target.value; $("upd-bar").style.width = e.target.value + "%"; }, {}, 'upd-pct-input');
 addSafeListener($("upd-pct"), "change", e => saveProgress({ pct: Number(e.target.value) }), {}, 'upd-pct-change');
@@ -207,8 +206,8 @@ addSafeListener($("upd-phase"), "change", e => {
   const p = (S.settings && S.settings.progress) || {};
   const cur = PHASES[p.phase] ? p.phase : "fikir", pct = Number(p.pct) || 0;
   const from = PHASE_ORDER.indexOf(cur), to = PHASE_ORDER.indexOf(e.target.value);
-  if (to > from + 1) { e.target.value = cur; toast("Asamalar sirayla gecilir, aradaki asamayi atlayamazsin."); return; }
-  if (to === from + 1 && pct < 100) { e.target.value = cur; toast("Bu asama henuz %" + pct + ". Once %100 tamamla, sonra sonraki asamaya gecebilirsin."); return; }
+  if (to > from + 1) { e.target.value = cur; toast("Aşamalar sırayla geçilir, aradaki aşamayı atlayamazsın."); return; }
+  if (to === from + 1 && pct < 100) { e.target.value = cur; toast("Bu aşama henüz %" + pct + ". Önce %100 tamamla, sonra sonraki aşamaya geçebilirsin."); return; }
   saveProgress(to === from + 1 ? { phase: e.target.value, pct: 0 } : { phase: e.target.value });
 });
 addSafeListener($("f-upd"), "submit", async e => {
@@ -225,7 +224,7 @@ addSafeListener($("f-upd"), "submit", async e => {
     ok = await write(() => S.db.collection("updates").add(doc), $("upd-err"));
   }
   if (ok) {
-    $("upd-title").value = ""; $("upd-body").value = ""; toast("Guncelleme yayinlandi, ekibe bildirim gitti");
+    $("upd-title").value = ""; $("upd-body").value = ""; toast("Güncelleme yayınlandı, ekibe bildirim gitti");
   }
 });
 
@@ -312,12 +311,7 @@ addSafeListener($("collab-toggle"), "change", async () => {
   }
 }, {}, 'collab-toggle-change');
 
-addSafeListener($("btn-publish"), "click", () => {
-  alert("Yerel yayin paketini olusturmak icin 'npm run build' komutunu calistirin.");
-}, {}, 'btn-publish-click');
-
-// Kullanici Listesi butonu - event delegation ile (buton DOM'da olmasa bile calisir)
-// Bu sayede buton DOM'a eklendiginde (giris yapildiginda panel gorundugunde) otomatik calisir
+// Kullanıcı Listesi butonu - event delegation ile (buton DOM'da olmasa bile çalışır)
 addSafeListener(document, "click", e => {
   if (e.target.closest("#btn-user-list")) showUserListModal();
 }, {}, 'btn-user-list-delegate');
@@ -334,14 +328,19 @@ function showUserListModal() {
     isCurrent: id === S.meId
   }));
 
-  // Modal olustur
+  const existing = document.getElementById("user-list-modal");
+  if (existing) existing.remove();
+
+  // Modal oluştur
   const modal = document.createElement("dialog");
+  modal.id = "user-list-modal";
   modal.className = "modal-overlay";
+  modal.setAttribute("aria-label", "Kullanıcı Listesi");
   modal.innerHTML = `
     <div class="modal">
       <div class="modal-header">
-        <h3>Kullanici Listesi</h3>
-        <button class="modal-close" aria-label="Kapat">×</button>
+        <h3>Kullanıcı Listesi</h3>
+        <button class="modal-close" type="button" aria-label="Kapat">×</button>
       </div>
       <div class="modal-body">
         ${users.length === 0
@@ -349,35 +348,40 @@ function showUserListModal() {
           : users.map(u => `
             <div class="user-item" data-id="${escapeHtml(u.id)}">
               <span class="user-name">${escapeHtml(u.name)}${u.isCurrent ? ' (Sen)' : ''}</span>
-              ${isCreator && !u.isCurrent ? `<button class="btn danger btn-sm user-remove" data-id="${escapeHtml(u.id)}" title="Kullaniciyi cikar">Cikar</button>` : ''}
+              ${isCreator && !u.isCurrent ? `<button class="btn danger btn-sm user-remove" type="button" data-id="${escapeHtml(u.id)}" title="Kullanıcıyı çıkar">Çıkar</button>` : ''}
             </div>
           `).join('')}
-        </div>
       </div>
     </div>
   `;
 
   document.body.appendChild(modal);
-  modal.showModal();
+  if (typeof modal.showModal === "function") modal.showModal();
+  else modal.setAttribute("open", "");
 
   const closeModal = () => {
-    if (modal.open) modal.close();
+    if (modal.open && typeof modal.close === "function") modal.close();
     modal.remove();
     clearListeners('modal-close-btn');
     clearListeners('modal-close-overlay');
     clearListeners('user-list-esc');
   };
 
-  // Kapatma olaylari
+  // Kapatma olayları
   addSafeListener(modal.querySelector(".modal-close"), "click", closeModal, {}, 'modal-close-btn');
   addSafeListener(modal, "click", e => { if (e.target === modal) closeModal(); }, {}, 'modal-close-overlay');
   addSafeListener(modal, "cancel", e => { e.preventDefault(); closeModal(); }, {}, 'user-list-esc');
 
-  // Cikarma butonlari
+  // Çıkarma butonları
   modal.querySelectorAll(".user-remove").forEach(btn => {
     addSafeListener(btn, "click", async (e) => {
       const userId = e.target.dataset.id;
-      if (confirm("Bu kullaniciyi cikarmak istediginizden emin misiniz?")) {
+      const confirmed = await appConfirm("Bu kullanıcıyı atölyeden çıkarmak istediğinizden emin misiniz?", {
+        title: "Kullanıcıyı Çıkar",
+        confirmText: "Çıkar",
+        danger: true
+      });
+      if (confirmed) {
         btn.disabled = true;
         if (await removeWorkshopMember(userId)) {
           closeModal();

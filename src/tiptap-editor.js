@@ -1,4 +1,4 @@
-// simple-editor.js — Basit contenteditable editör (TipTap olmadan, yjs ile uyumlu)
+// tiptap-editor.js — Basit contenteditable editör (TipTap olmadan, yjs ile uyumlu)
 
 /* global Y, YjsClient, YjsStore */
 
@@ -300,16 +300,33 @@ class SimpleEditor {
     }, null, 'blockquote', 'Alıntı'));
 
     // Media
-    buttons.push(this._createButton('🖼', () => {
-      const url = prompt('Görsel URL:');
+    const safeUrl = raw => {
+      const u = String(raw || '').trim();
+      if (!u) return null;
+      try {
+        const p = new URL(u, window.location.origin);
+        return (p.protocol === 'https:' || p.protocol === 'http:') ? p.href : null;
+      } catch (e) {
+        return null;
+      }
+    };
+
+    buttons.push(this._createButton('🖼', async () => {
+      const raw = typeof appPrompt === 'function'
+        ? await appPrompt('Görsel bağlantısını yapıştır:', { title: 'Görsel ekle', placeholder: 'https://...' })
+        : null;
+      const url = safeUrl(raw);
       if (url) {
         document.execCommand('insertImage', false, url);
         this.editor.focus();
       }
     }, null, 'image', 'Görsel ekle'));
 
-    buttons.push(this._createButton('🎬', () => {
-      const url = prompt('Video URL (MP4/WebM):');
+    buttons.push(this._createButton('🎬', async () => {
+      const raw = typeof appPrompt === 'function'
+        ? await appPrompt('Video bağlantısını yapıştır (MP4/WebM):', { title: 'Video ekle', placeholder: 'https://...' })
+        : null;
+      const url = safeUrl(raw);
       if (url) {
         const video = document.createElement('video');
         video.src = url;
@@ -326,8 +343,11 @@ class SimpleEditor {
     }, null, 'video', 'Video ekle'));
 
     // Link
-    buttons.push(this._createButton('🔗', () => {
-      const url = prompt('Bağlantı URL:');
+    buttons.push(this._createButton('🔗', async () => {
+      const raw = typeof appPrompt === 'function'
+        ? await appPrompt('Bağlantı adresini yapıştır:', { title: 'Bağlantı ekle', placeholder: 'https://...' })
+        : null;
+      const url = safeUrl(raw);
       if (url) {
         document.execCommand('createLink', false, url);
         this.editor.focus();

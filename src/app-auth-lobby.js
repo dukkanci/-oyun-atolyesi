@@ -466,7 +466,12 @@ async function deleteWorkshop(workshopId) {
   const isAdmin = S.isGlobalAdmin || S.isAdmin;
   if (!isCreator && !isAdmin) { toast("Bu atölyeyi silme yetkiniz yok"); return; }
 
-  if (!confirm("Atölye lobi listesinden kaldırılacak ve artık açılamayacak. Emin misiniz?")) return;
+  const confirmed = await appConfirm("Atölye lobi listesinden kaldırılacak ve artık açılamayacak. Emin misiniz?", {
+    title: "Atölyeyi Sil",
+    confirmText: "Sil",
+    danger: true
+  });
+  if (!confirmed) return;
 
   if (S.isGlobalAdmin) {
     if (!S.db?.deleteWorkshopAsAdmin) {
@@ -535,7 +540,10 @@ async function switchWorkshop(workshopId) {
   }
   const migrationMarker = "oyun-atolyesi-supabase-data-migration-v1";
   if (S.db?.hasLocalData && S.db.hasLocalData() && !ls.get(migrationMarker)) {
-    const shouldMigrate = confirm("Bu cihazdaki eski not, sohbet ve dosyalar seçtiğiniz atölyenin üyeleriyle paylaşılacak. Aktarılsın mı?");
+    const shouldMigrate = await appConfirm("Bu cihazdaki eski not, sohbet ve dosyalar seçtiğiniz atölyenin üyeleriyle paylaşılacak. Aktarılsın mı?", {
+      title: "Veri Aktarımı",
+      confirmText: "Aktar"
+    });
     if (shouldMigrate) {
       try {
         await S.db.migrateLocalData(workshopId);
@@ -798,7 +806,7 @@ function initFirebaseListeners() {
     S.notes = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
     const news = detectNews(prev, S.notes);
     render().then(() => { if (news.length) { playSound(topSound(news)); news.slice(0, 3).forEach(notify); } });
-  }, () => toast("Notlar yuklenemedi. Sayfayi yenile."));
+  }, () => toast("Notlar yüklenemedi. Sayfayı yenile."));
 
   startJobs();
   startUpdates();
@@ -815,7 +823,7 @@ function initFirebaseListeners() {
     S.stickers = s.docs.map(d => Object.assign({ id: d.id }, d.data())).filter(x => x.img);
     if (!$("emoji-pop").hidden && S.epTab === "Sticker") renderEmojiPop();
   }, () => {});
-  if (!S.chatUnsub) S.chatUnsub = S.db.collection("chat").orderBy("at", "desc").limit(300).onSnapshot(onChat, () => toast("Sohbet yuklenemedi. Sayfayi yenile."));
+  if (!S.chatUnsub) S.chatUnsub = S.db.collection("chat").orderBy("at", "desc").limit(300).onSnapshot(onChat, () => toast("Sohbet yüklenemedi. Sayfayı yenile."));
 }
 
 // Clean up all Firebase listeners

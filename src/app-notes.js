@@ -43,49 +43,49 @@ function mediaOk(n, m) {
 function cardMedia(n) {
   const im = n.images || [], vd = n.videos || [];
   if (!im.length && !vd.length) return null;
-  const label = [im.length && im.length + " gorsel", vd.length && vd.length + " video"].filter(Boolean).join(" · ");
+  const label = [im.length && im.length + " görsel", vd.length && vd.length + " video"].filter(Boolean).join(" · ");
   const el = im.length ? assetElement("img", im[0], { alt: "", loading: "lazy" })
     : assetElement("video", vd[0], { controls: true, preload: "metadata", playsinline: true, onclick: e => e.stopPropagation() });
   return h("div", { class: "card-img" + (im.length ? "" : " vid"), onclick: im.length ? null : e => e.stopPropagation() }, el, h("span", { class: "imgn" }, label));
 }
 function assetErr(e) {
   const c = (e && e.code) || "bilinmiyor";
-  if (c === "too_large") return "Dosya 20 MB'tan buyuk.";
-  if (c === "unsupported_type") return "Sadece PNG, JPG, GIF, WEBP gorseller ve MP4, WEBM videolar yuklenebilir.";
-  if (c === "quota_or_state") return "Gorsel alani dolu. Eski gorselleri kaldirip tekrar dene.";
-  if (c === "rate_limited") return "Cok hizli yukleniyor. Biraz bekleyip tekrar dene.";
-  if (c === "not_granted" || c === "capability_disabled") return "Bu hesapla gorsel yukleyemiyorsun. Sahibi seni Duzenleyici yapmali.";
-  return "Gorsel yuklenemedi (" + c + ").";
+  if (c === "too_large") return "Dosya 20 MB'tan büyük.";
+  if (c === "unsupported_type") return "Sadece PNG, JPG, GIF, WEBP görseller ve MP4, WEBM videolar yüklenebilir.";
+  if (c === "quota_or_state") return "Görsel alanı dolu. Eski görselleri kaldırıp tekrar dene.";
+  if (c === "rate_limited") return "Çok hızlı yükleniyor. Biraz bekleyip tekrar dene.";
+  if (c === "not_granted" || c === "capability_disabled") return "Bu hesapla görsel yükleyemiyorsun. Sahibi seni Düzenleyici yapmalı.";
+  return "Görsel yüklenemedi (" + c + ").";
 }
 async function uploadMedia(files, errEl) {
   const out = { images: [], videos: [] };
-  if (!S.assets) { errEl.textContent = "Gorsel ve video yukleme sadece Duzenleyicilere acik."; return out; }
+  if (!S.assets) { errEl.textContent = "Görsel ve video yükleme sadece Düzenleyicilere açık."; return out; }
   for (const f of files) {
     const isImg = IMG_TYPES.includes(f.type), isVid = VID_TYPES.includes(f.type);
-    if (!isImg && !isVid) { errEl.textContent = (f.name || "Dosya") + ": sadece PNG, JPG, GIF, WEBP gorseller ve MP4, WEBM videolar yuklenebilir."; continue; }
-    if (f.size > 20 * 1024 * 1024) { errEl.textContent = (f.name || "Dosya") + " 20 MB'tan buyuk."; continue; }
+    if (!isImg && !isVid) { errEl.textContent = (f.name || "Dosya") + ": sadece PNG, JPG, GIF, WEBP görseller ve MP4, WEBM videolar yüklenebilir."; continue; }
+    if (f.size > 20 * 1024 * 1024) { errEl.textContent = (f.name || "Dosya") + " 20 MB'tan büyük."; continue; }
     try { const id = (await S.assets.upload(f, { type: f.type })).id; (isImg ? out.images : out.videos).push(id); }
     catch (e) { errEl.textContent = assetErr(e); }
   }
   return out;
 }
 function lightbox(id) {
-  const lb = h("div", { class: "lightbox", role: "dialog", "aria-label": "Gorsel", onclick: () => lb.remove() }, assetElement("img", id, { alt: "" }));
+  const lb = h("div", { class: "lightbox", role: "dialog", "aria-label": "Görsel", onclick: () => lb.remove() }, assetElement("img", id, { alt: "" }));
   document.body.append(lb);
 }
 function renderNewThumbs() {
   const box = $("nw-thumbs"); box.replaceChildren();
   for (const id of S.newImages) box.append(h("div", { class: "thumb" }, assetElement("img", id, { alt: "" }),
-    h("button", { type: "button", "aria-label": "Gorseli cikar", onclick: () => {
+    h("button", { type: "button", "aria-label": "Görseli çıkar", onclick: () => {
       S.newImages = S.newImages.filter(x => x !== id); renderNewThumbs();
       if (S.assets) S.assets.delete(id).catch(() => {});
     } }, "×")));
   for (const id of S.newVideos) box.append(h("div", { class: "thumb" }, assetElement("video", id, { muted: true, preload: "metadata" }, "src", "#t=0.1"),
-    h("button", { type: "button", "aria-label": "Videoyu cikar", onclick: () => {
+    h("button", { type: "button", "aria-label": "Videoyu çıkar", onclick: () => {
       S.newVideos = S.newVideos.filter(x => x !== id); renderNewThumbs();
       if (S.assets) S.assets.delete(id).catch(() => {});
     } }, "×")));
-  for (let i = 0; i < S.uploading; i++) box.append(h("div", { class: "thumb loading" }, "yukleniyor"));
+  for (let i = 0; i < S.uploading; i++) box.append(h("div", { class: "thumb loading" }, "yükleniyor"));
   $("nw-submit").disabled = S.uploading > 0;
 }
 async function addNewImages(files) {
@@ -224,14 +224,14 @@ function seg(boxId, opts, key) {
   }, n));
 }
 function renderFilters() {
-  seg("flt-who", [["all", "Hepsi"], ["me", "Benim"], ["them", "Arkadasin"]], "who");
+  seg("flt-who", [["all", "Hepsi"], ["me", "Benim"], ["them", "Arkadaşın"]], "who");
   const inDone = S.view === "done";
   $("lbl-status").hidden = $("flt-status").hidden = inDone;
   if (!inDone) {
-    seg("flt-status", [["all", "Hepsi"]].concat(STATUS.filter(s => s[0] !== "bitti"), [["working", "Ilgilenilen"]]), "status");
+    seg("flt-status", [["all", "Hepsi"]].concat(STATUS.filter(s => s[0] !== "bitti"), [["working", "İlgilenilen"]]), "status");
     $("flt-status").style.gridTemplateColumns = "repeat(2, 1fr)";
   }
-  seg("flt-media", [["all", "Hepsi"], ["text", "Metin"], ["image", "Gorsel"], ["video", "Video"]], "media");
+  seg("flt-media", [["all", "Hepsi"], ["text", "Metin"], ["image", "Görsel"], ["video", "Video"]], "media");
   const box = $("flt-kinds"); box.replaceChildren();
   const count = k => S.notes.filter(n => inView(n) && (k === "all" || n.kind === k)).length;
   for (const [k, n] of [["all", "Hepsi"]].concat(KINDS)) box.append(h("button", {
@@ -327,12 +327,12 @@ async function startPresence() {
 // Artifact cercevesi mikrofonu engelliyor; sesli sohbet GitHub Pages'teki sayfada acilir.
 function openVoicePage() {
   window.open("https://dukkanci.github.io/-oyun-atolyesi/efsane-proje/ses/#" + ((S.settings && S.settings.createdAt) || ""), "_blank");
-  toast("Sesli sohbet yeni sekmede aciliyor");
+  toast("Sesli sohbet yeni sekmede açılıyor");
 }
-/* room yoksa da 📞 gorunsun: dogrudan GitHub sayfasini acar */
+/* room yoksa da 📞 görünsün: doğrudan GitHub sayfasını açar */
 function voiceFallback() {
   $("vcall").hidden = false;
-  $("vc-join").textContent = "📞 Sesli sohbet baslat";
+  $("vc-join").textContent = "📞 Sesli sohbet başlat";
   addSafeListener($("vc-join"), "click", openVoicePage, {}, 'vc-join-fallback');
 }
 function startVoiceCall(room) {
@@ -486,12 +486,12 @@ function renderPeople(ids) {
         const seenAt = out.seenAt;
         const at = out.at;
         if (seenAt && typeof seenAt === 'number' && at && typeof at === 'number' && seenAt >= at) {
-          st = "gordu ✓";
+          st = "gördü ✓";
         } else if (seenAt) {
           st = "bekliyor…";
         }
       }
-      chip.append(h("button", { class: "pingbtn", type: "button", title: "Durt: sesli uyari gider", onclick: () => sendPing(id) }, "Durt"),
+      chip.append(h("button", { class: "pingbtn", type: "button", title: "Dürt: sesli uyarı gider", onclick: () => sendPing(id) }, "Dürt"),
         ...(st ? [h("span", { class: "pst" }, st)] : []));
     }
     box.append(chip);
@@ -534,18 +534,18 @@ function renderCards() {
   const box = $("cards"); box.replaceChildren();
   if (S.notes.length && !viewAll.length) {
     box.append(S.view === "done"
-      ? h("div", { class: "empty" }, h("strong", {}, "Henuz biten bir sey yok"), "Bir notu acip ✓ Bitti dediginizde buraya tasinir ve calisma masasindan kalkar.")
+      ? h("div", { class: "empty" }, h("strong", {}, "Henüz biten bir şey yok"), "Bir notu açıp ✓ Bitti dediğinizde buraya taşınır ve çalışma masasından kalkar.")
       : S.view === "star"
-      ? h("div", { class: "empty" }, h("strong", {}, "Henuz yildizli gorev yok"), "Calisma masasindaki bir notun ☆ dugmesine bastiginda buraya tasinir; yildizi kaldirinca masaya geri doner.")
-      : h("div", { class: "empty" }, h("strong", {}, "Masa tertemiz"), "Her sey bitmis ya da yildizli. Yildizlilari ★ Yildizlilar, bitenleri ✓ Bitenler sekmesinde bulabilir ya da yeni bir not ekleyebilirsin."));
+      ? h("div", { class: "empty" }, h("strong", {}, "Henüz yıldızlı görev yok"), "Çalışma masasındaki bir notun ☆ düğmesine bastığında buraya taşınır; yıldızı kaldırınca masaya geri döner.")
+      : h("div", { class: "empty" }, h("strong", {}, "Masa tertemiz"), "Her şey bitmiş ya da yıldızlı. Yıldızlıları ★ Yıldızlılar, bitenleri ✓ Bitenler sekmesinde bulabilir ya da yeni bir not ekleyebilirsin."));
     return;
   }
   if (!S.notes.length) {
-    box.append(h("div", { class: "empty" }, h("strong", {}, "Atolye bos"),
-      "Soldaki kutudan ilk notu ekle: bir oyun fikri, bir mekanik ya da yapilacak bir is. Arkadasin girdiginde hepsini gorecek."));
+    box.append(h("div", { class: "empty" }, h("strong", {}, "Atölye boş"),
+      "Soldaki kutudan ilk notu ekle: bir oyun fikri, bir mekanik ya da yapılacak bir iş. Arkadaşın girdiğinde hepsini görecek."));
     return;
   }
-  if (!list.length) { box.append(h("div", { class: "empty" }, h("strong", {}, "Eslesen not yok"), "Filtreleri ya da aramayi degistir.")); return; }
+  if (!list.length) { box.append(h("div", { class: "empty" }, h("strong", {}, "Eşleşen not yok"), "Filtreleri ya da aramayı değiştir.")); return; }
   for (const n of list) {
     const rc = (n.replies || []).length;
     box.append(h("div", {
@@ -553,9 +553,9 @@ function renderCards() {
       onclick: () => openSheet(n.id),
       onkeydown: e => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openSheet(n.id); } }
     },
-      isUnseenNew(n) && h("span", { class: "reddot", title: "Yeni paylasildi, henuz acmadin", "aria-label": "Yeni not" }),
+      isUnseenNew(n) && h("span", { class: "reddot", title: "Yeni paylaşıldı, henüz açmadın", "aria-label": "Yeni not" }),
       isFresh(n) && h("span", { class: "newdot" }, "yeni"),
-      n.pinned && h("span", { class: "pin-badge", title: "Sabitlenmis" }, "📌"),
+      n.pinned && h("span", { class: "pin-badge", title: "Sabitlenmiş" }, "📌"),
       h("div", { class: "meta" }, h("span", { class: "tag" }, (KICON[n.kind] || "") + " " + (KIND[n.kind] || n.kind)),
         n.status !== "acik" && h("span", { class: "status " + n.status },
           n.status === "bitti" ? "✓ Bitti · " + ago(n.doneAt || n.updatedAt) : STATUS_N[n.status]), starBtn(n), pinBtn(n)),
@@ -567,7 +567,7 @@ function renderCards() {
       n.kind === "fikir" && voteBox(n),
       h("div", { class: "meta" }, h("span", { class: "by" }, avatar(n.author, "sm"), nameEl(n.author)), h("span", {}, ago(n.createdAt)), workBtn(n), finishBtn(n)),
       rc ? h("div", { class: "card-replies" },
-        rc > 3 && h("div", { class: "more" }, "+" + (rc - 3) + " onceki yanit"),
+        rc > 3 && h("div", { class: "more" }, "+" + (rc - 3) + " önceki yanıt"),
         n.replies.slice(-3).map(r => h("div", { class: "cr" }, avatar(r.a, "sm"),
           h("div", { style: "--uc:" + ucol(r.a) }, h("span", { class: "crw" }, nameEl(r.a), " · " + ago(r.at)), h("div", { class: "crt" }, linkify(r.t)), n.kind === "fikir" ? replyVotes(n, r, true) : null)))
       ) : null
@@ -582,7 +582,7 @@ function linkCard(u) {
   try { host = new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return null; }
   const yt = /(^|\.)youtube\.com$|^youtu\.be$/.test(host);
   return h("a", { class: "lnk" + (yt ? " yt" : ""), href: u, target: "_blank", rel: "noopener noreferrer",
-    title: "Yeni sekmede ac", onclick: e => e.stopPropagation() },
+    title: "Yeni sekmede aç", onclick: e => e.stopPropagation() },
     h("span", { class: "lk" }, yt ? "▶ YouTube" : "↗ " + host), h("span", { class: "lu" }, u));
 }
 function linkify(text) {
@@ -605,25 +605,25 @@ function lockedFor(n) {
 }
 function lockMsg(n, del) {
   const names = workers(n).map(w => who(w.id)).join(" ve ");
-  return names + " bu konuyla ilgileniyor. " + (del ? "Silmek" : "Bitirmek") + " icin once “Ben ilgileniyorum” de ya da " + names + " bitirsin.";
+  return names + " bu konuyla ilgileniyor. " + (del ? "Silmek" : "Bitirmek") + " için önce “Ben ilgileniyorum” de ya da " + names + " bitirsin.";
 }
 function workBanner(n) {
   const ws = workers(n);
   if (!ws.length || n.status === "bitti") return null;
   return h("div", { class: "working" }, h("span", { class: "wico", "aria-hidden": "true" }, "⚒"),
     h("div", { class: "wl" }, ws.map(w => h("span", { class: "wp" }, avatar(w.id, "sm"), nameEl(w.id))),
-      h("span", { class: "ws" }, "ilgileniyor · " + ago(ws[0].at) + " basladi")));
+      h("span", { class: "ws" }, "ilgileniyor · " + ago(ws[0].at) + " başladı")));
 }
 function workBtn(n) {
   if (!S.canWrite || !S.meId || n.status === "bitti") return null;
   const mine = !!(n.working || {})[S.meId];
   return h("button", { type: "button", class: "wb" + (mine ? " on" : ""), "aria-pressed": String(mine),
-    onclick: e => { e.stopPropagation(); toggleWork(n); } }, mine ? "⚒ Ilgileniyorsun · birak" : "⚒ Ben ilgileniyorum");
+    onclick: e => { e.stopPropagation(); toggleWork(n); } }, mine ? "⚒ İlgileniyorsun · bırak" : "⚒ Ben ilgileniyorum");
 }
 /* one-click finish straight from the card (same rules as the sheet's ✓ Bitti) */
 function finishBtn(n) {
   if (!S.canWrite || !S.meId || n.status === "bitti" || lockedFor(n)) return null;
-  return h("button", { type: "button", class: "wb fin", title: "Notu bitti olarak isaretle",
+  return h("button", { type: "button", class: "wb fin", title: "Notu bitti olarak işaretle",
     onclick: e => { e.stopPropagation(); finishNote(n.id); } }, "✓ Bitir");
 }
 async function finishNote(id) {
@@ -631,14 +631,14 @@ async function finishNote(id) {
   if (lockedFor(cur)) { toast(lockMsg(cur)); return; }
   const at = Date.now();
   if (await write(() => S.db.doc("notes/" + id).update({ status: "bitti", doneAt: at, updatedAt: at, updatedBy: S.meId })))
-    toast("Bitti! Not, Bitenler paneline tasindi");
+    toast("Bitti! Not, Bitenler paneline taşındı");
 }
 async function toggleWork(n) {
   const mine = !!(n.working || {})[S.meId], at = Date.now();
   const patch = { working: { [S.meId]: mine ? null : { at } } };
   if (!mine && n.status === "acik") patch.status = "suruyor";
   if (await write(() => S.db.doc("notes/" + n.id).update(patch)))
-    toast(mine ? "Artik bu konuyla ilgilenmiyorsun" : "Herkes bu konuyla ilgilendigini goruyor");
+    toast(mine ? "Artık bu konuyla ilgilenmiyorsun" : "Herkes bu konuyla ilgilendiğini görüyor");
 }
 
 /* ---------- stars: shared by the whole team, anyone may star any note (not limited to the author) ---------- */
@@ -646,15 +646,15 @@ const byStar = (a, b) => (b.starred ? 1 : 0) - (a.starred ? 1 : 0);
 function starBtn(n) {
   const on = !!n.starred, can = !!(S.canWrite && S.meId);
   return h("button", { type: "button", class: "star" + (on ? " on" : ""), "aria-pressed": String(on), disabled: !can,
-    "aria-label": on ? "Yildizi kaldir" : "Yildizla",
-    title: on ? "Yildizli" + (n.starred.by ? " · " + who(n.starred.by) + " yildizladi" : "") + (can ? " · kaldirmak icin tikla" : "") : "Onemli: yildizla, hep en basta dursun",
+    "aria-label": on ? "Yıldızı kaldır" : "Yıldızla",
+    title: on ? "Yıldızlı" + (n.starred.by ? " · " + who(n.starred.by) + " yıldızladı" : "") + (can ? " · kaldırmak için tıkla" : "") : "Önemli: yıldızla, hep en başta dursun",
     onclick: e => { e.stopPropagation(); toggleStar(n.id); } }, on ? "★" : "☆");
 }
 async function toggleStar(id) {
   const cur = S.notes.find(x => x.id === id); if (!cur || !S.meId) return;
   const on = !cur.starred;
   if (await write(() => S.db.doc("notes/" + id).update({ starred: on ? { by: S.meId, at: Date.now() } : null })))
-    toast(on ? (cur.status === "bitti" ? "Yildizlandi" : "Yildizlandi, not ★ Yildizlilar sekmesine tasindi") : (cur.status === "bitti" ? "Yildiz kaldirildi" : "Yildiz kaldirildi, not calisma masasina dondu"));
+    toast(on ? (cur.status === "bitti" ? "Yıldızlandı" : "Yıldızlandı, not ★ Yıldızlılar sekmesine taşındı") : (cur.status === "bitti" ? "Yıldız kaldırıldı" : "Yıldız kaldırıldı, not çalışma masasına döndü"));
 }
 
 /* ---------- pins: pinned notes sit at the very top (above starred) ---------- */
@@ -662,8 +662,8 @@ const byPin = (a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.pinnedAt |
 function pinBtn(n) {
   const on = !!n.pinned, can = !!(S.canWrite && S.meId);
   return h("button", { type: "button", class: "pin" + (on ? " on" : ""), "aria-pressed": String(on), disabled: !can,
-    "aria-label": on ? "Sabitlemeyi kaldir" : "Sabitle",
-    title: on ? "Sabitlenmis" + (n.pinnedBy ? " · " + who(n.pinnedBy) + " sabitledi" : "") + (can ? " · kaldirmak icin tikla" : "") : "Onemli: sabitle, her zaman en ustte dursun",
+    "aria-label": on ? "Sabitlemeyi kaldır" : "Sabitle",
+    title: on ? "Sabitlenmiş" + (n.pinnedBy ? " · " + who(n.pinnedBy) + " sabitledi" : "") + (can ? " · kaldırmak için tıkla" : "") : "Önemli: sabitle, her zaman en üstte dursun",
     onclick: e => { e.stopPropagation(); togglePin(n.id); } }, on ? "📌" : "📍");
 }
 async function togglePin(id) {
@@ -671,7 +671,7 @@ async function togglePin(id) {
   const on = !cur.pinned;
   const patch = on ? { pinned: true, pinnedAt: Date.now(), pinnedBy: S.meId } : { pinned: null, pinnedAt: null, pinnedBy: null };
   if (await write(() => S.db.doc("notes/" + id).update(patch)))
-    toast(on ? (cur.status === "bitti" ? "Sabitlendi" : "Sabitlendi, not en ustte duracak") : (cur.status === "bitti" ? "Sabitleme kaldirildi" : "Sabitleme kaldirildi, not normal siraya dondu"));
+    toast(on ? (cur.status === "bitti" ? "Sabitlendi" : "Sabitlendi, not en üstte duracak") : (cur.status === "bitti" ? "Sabitleme kaldırıldı" : "Sabitleme kaldırıldı, not normal sıraya döndü"));
 }
 
 /* ---------- idea voting ---------- */
@@ -680,9 +680,9 @@ function voteBox(n) {
   const people = [...new Set((S.colorOrder || []).concat(Object.keys(n.votes || {})))].filter(Boolean);
   if (!people.length && S.meId) people.push(S.meId);
   const yes = people.filter(id => vget(n, id) === "yes").length, no = people.filter(id => vget(n, id) === "no").length;
-  const [cls, text] = people.length && yes === people.length ? ["ok", "✓ Onaylandi"]
+  const [cls, text] = people.length && yes === people.length ? ["ok", "✓ Onaylandı"]
     : people.length && no === people.length ? ["bad", "✕ Reddedildi"]
-    : yes && no ? ["mixed", "Gorus ayriligi"]
+    : yes && no ? ["mixed", "Görüş ayrılığı"]
     : ["wait", "Oy bekleniyor"];
   const mine = vget(n, S.meId);
   const btns = S.canWrite && S.meId ? [
@@ -696,7 +696,7 @@ function voteBox(n) {
     h("div", { class: "voters" }, people.map(id => {
       const v = vget(n, id);
       return h("span", { class: "voter " + (v || "wait") }, avatar(id, "sm"), nameEl(id),
-        h("span", { class: "vv" }, v === "yes" ? "✓ onayladi" : v === "no" ? "✕ reddetti" : "bekliyor"));
+        h("span", { class: "vv" }, v === "yes" ? "✓ onayladı" : v === "no" ? "✕ reddetti" : "bekliyor"));
     })));
 }
 const rkey = r => r.a + "_" + r.at;
@@ -708,11 +708,11 @@ function replyVotes(n, r, compact) {
   const can = !!(S.canWrite && S.meId);
   const btn = (v, label, ids) => h("button", { type: "button", class: "rv " + v + (mine === v ? " on" : ""), disabled: !can,
     "aria-pressed": String(mine === v), "aria-label": (v === "yes" ? "Onayla" : "Reddet") + ", " + ids.length + " oy",
-    title: ids.length ? ids.map(who).join(", ") : "Henuz kimse",
+    title: ids.length ? ids.map(who).join(", ") : "Henüz kimse",
     onclick: e => { e.stopPropagation(); voteReply(n.id, r, mine === v ? null : v); } }, label + " " + ids.length);
   return h("div", { class: "rvotes", onclick: e => e.stopPropagation() },
     btn("yes", "✓", yesIds), btn("no", "✕", noIds),
-    !compact && ents.length ? h("span", { class: "rvn" }, ents.map(([id, v]) => h("span", {}, nameEl(id), v.v === "yes" ? " onayladi" : " reddetti"))) : null);
+    !compact && ents.length ? h("span", { class: "rvn" }, ents.map(([id, v]) => h("span", {}, nameEl(id), v.v === "yes" ? " onayladı" : " reddetti"))) : null);
 }
 async function voteReply(noteId, r, v) {
   if (!S.meId) return;
@@ -723,7 +723,7 @@ async function vote(id, v) {
   if (!S.meId) return;
   const at = Date.now();
   if (await write(() => S.db.doc("notes/" + id).update({ votes: { [S.meId]: v ? { v, at } : null } })))
-    toast(v === "yes" ? "Onay verdin" : v === "no" ? "Reddettin" : "Oyunu geri aldin");
+    toast(v === "yes" ? "Onay verdin" : v === "no" ? "Reddettin" : "Oyunu geri aldın");
 }
 
 function renderEvents() {
@@ -734,17 +734,17 @@ function renderEvents() {
   for (const n of S.notes) {
     addEvent(n.createdAt, n.author, "not ekledi: ", n);
     if (n.updatedAt - n.createdAt > 2000 && !(n.replies || []).some(r => r.at === n.updatedAt))
-      addEvent(n.updatedAt, n.updatedBy, "notu guncelledi: ", n);
-    for (const r of n.replies || []) addEvent(r.at, r.a, "yanit yazdi: ", n);
+      addEvent(n.updatedAt, n.updatedBy, "notu güncelledi: ", n);
+    for (const r of n.replies || []) addEvent(r.at, r.a, "yanıt yazdı: ", n);
     for (const [uid, val] of Object.entries(n.votes || {})) if (val) addEvent(val.at, uid, val.v === "yes" ? "onay verdi: " : "reddetti: ", n);
-    for (const w of workers(n)) addEvent(w.at, w.id, "ilgilenmeye basladi: ", n);
-    if (n.starred && n.starred.at) addEvent(n.starred.at, n.starred.by, "★ yildizladi: ", n);
+    for (const w of workers(n)) addEvent(w.at, w.id, "ilgilenmeye başladı: ", n);
+    if (n.starred && n.starred.at) addEvent(n.starred.at, n.starred.by, "★ yıldızladı: ", n);
     for (const m of Object.values(n.rvotes || {})) for (const [uid, val] of Object.entries(m || {}))
-      if (val) addEvent(val.at, uid, val.v === "yes" ? "bir yorumu onayladi: " : "bir yorumu reddetti: ", n);
+      if (val) addEvent(val.at, uid, val.v === "yes" ? "bir yorumu onayladı: " : "bir yorumu reddetti: ", n);
   }
   evs.sort((a, b) => b.at - a.at);
   const box = $("events"); box.replaceChildren();
-  if (!evs.length) { box.append(h("p", { class: "hint" }, "Ikinizin ekledigi, duzenledigi ve yanitladigi her sey burada sirayla gorunur.")); return; }
+  if (!evs.length) { box.append(h("p", { class: "hint" }, "İkinizin eklediği, düzenlediği ve yanıtladığı her şey burada sırayla görünür.")); return; }
   for (const e of evs.slice(0, 40)) box.append(h("div", {
     class: "ev" + (S.prevSeen && e.at > S.prevSeen && e.by !== S.meId ? " fresh" : ""),
     role: "button", tabindex: "0", onclick: () => openSheet(e.note.id),
@@ -844,7 +844,7 @@ function openSheet(id) {
     const patch = cur.author === S.meId
       ? { title: titleIn.value.trim() || cur.title, body: bodyContent, kind: kindSel.value, status: statSel.value }
       : { title: cur.title, body: cur.body || "", kind: cur.kind, status: statSel.value };
-    if (patch.title === cur.title && patch.body === (cur.body || "") && patch.kind === cur.kind && patch.status === cur.status) { toast("Degisiklik yok"); return; }
+    if (patch.title === cur.title && patch.body === (cur.body || "") && patch.kind === cur.kind && patch.status === cur.status) { toast("Değişiklik yok"); return; }
     const finishing = patch.status === "bitti" && cur.status !== "bitti";
     if (finishing && lockedFor(cur)) { statSel.value = cur.status; saveErr.textContent = lockMsg(cur); return; }
     const reopening = cur.status === "bitti" && patch.status !== "bitti";
@@ -862,16 +862,16 @@ function openSheet(id) {
     }
 
     if (ok) {
-      if (finishing) { closeSheet(); toast("Bitti! Not, Bitenler paneline tasindi"); }
-      else if (reopening) { closeSheet(); toast(cur.starred ? "Not tekrar acildi, ★ Yildizlilar sekmesine dondu" : "Not tekrar calisma masasina dondu"); }
+      if (finishing) { closeSheet(); toast("Bitti! Not, Bitenler paneline taşındı"); }
+      else if (reopening) { closeSheet(); toast(cur.starred ? "Not tekrar açıldı, ★ Yıldızlılar sekmesine döndü" : "Not tekrar çalışma masasına döndü"); }
       else toast("Kaydedildi");
     }
   };
   const askDelete = () => {
     const curD = S.notes.find(x => x.id === id);
-    if (curD && curD.author !== S.meId) { saveErr.textContent = "Bu notu sadece yazan kisi silebilir."; return; }
+    if (curD && curD.author !== S.meId) { saveErr.textContent = "Bu notu sadece yazan kişi silebilir."; return; }
     if (curD && lockedFor(curD)) { saveErr.textContent = lockMsg(curD, true); return; }
-    delBox.replaceChildren(h("div", { class: "confirm" }, h("span", {}, "Bu not ve yanitlari silinsin mi?"),
+    delBox.replaceChildren(h("div", { class: "confirm" }, h("span", {}, "Bu not ve yanıtları silinsin mi?"),
       h("button", { class: "btn danger", type: "button", onclick: async () => {
         let ok = false;
         if (S.collabEnabled && S.yjsStore) {
@@ -882,10 +882,10 @@ function openSheet(id) {
         }
         if (ok) { closeSheet(); toast("Not silindi"); }
       } }, "Evet, sil"),
-      h("button", { class: "btn ghost", type: "button", onclick: () => delBox.replaceChildren() }, "Vazgec")));
+      h("button", { class: "btn ghost", type: "button", onclick: () => delBox.replaceChildren() }, "Vazgeç")));
   };
 
-  const replyIn = h("textarea", { class: "field", id: "sh-reply", rows: "2", placeholder: "Yanit yaz, Enter ile gonder…", style: "min-height:60px" });
+  const replyIn = h("textarea", { class: "field", id: "sh-reply", rows: "2", placeholder: "Yanıt yaz, Enter ile gönder…", style: "min-height:60px" });
   const sendReply = async () => {
     const t = replyIn.value.trim(); if (!t) return;
     const cur = S.notes.find(x => x.id === id); if (!cur) return;
@@ -919,35 +919,35 @@ function openSheet(id) {
   };
 
   const sheet = h("div", { class: "scrim", onclick: e => { if (e.target === e.currentTarget) closeSheet(); } },
-    h("div", { class: "sheet", role: "dialog", "aria-label": "Not ayrintisi" },
+    h("div", { class: "sheet", role: "dialog", "aria-label": "Not ayrıntısı" },
       h("div", { class: "sheet-head" }, h("span", { class: "label", id: "sh-meta" }), h("span", { id: "sh-star", style: "margin-left:auto;display:inline-flex" }), h("button", { class: "btn ghost", type: "button", onclick: closeSheet }, "Kapat")),
       titleIn,
       h("div", { class: "row2" },
-        h("label", {}, h("span", { class: "label" }, "Tur"), kindSel),
+        h("label", {}, h("span", { class: "label" }, "Tür"), kindSel),
         h("label", {}, h("span", { class: "label" }, "Durum"), statSel)),
       h("div", { id: "sh-work", class: "actions" }),
       h("div", { id: "sh-votes" }),
       bodyIn,
       h("div", { class: "lnks", id: "sh-links" }),
       h("div", { class: "gallery", id: "sh-gallery" }),
-      S.assets && h("label", { class: "btn sm", for: "sh-file" }, "Gorsel / video ekle",
+      S.assets && h("label", { class: "btn sm", for: "sh-file" }, "Görsel / video ekle",
         h("input", { type: "file", id: "sh-file", accept: IMG_TYPES.concat(VID_TYPES).join(","), multiple: true, hidden: true, onchange: addImgs })),
       h("div", { class: "actions" },
-        own && h("button", { class: "btn primary", type: "button", onclick: save }, "Degisiklikleri kaydet"),
+        own && h("button", { class: "btn primary", type: "button", onclick: save }, "Değişiklikleri kaydet"),
         n.status !== "bitti"
           ? h("button", { class: "btn", type: "button", onclick: () => { statSel.value = "bitti"; save(); } }, "✓ Bitti")
-          : h("button", { class: "btn", type: "button", onclick: () => { statSel.value = "acik"; save(); } }, "Tekrar ac"),
+          : h("button", { class: "btn", type: "button", onclick: () => { statSel.value = "acik"; save(); } }, "Tekrar aç"),
         own && h("button", { class: "btn ghost danger", type: "button", onclick: askDelete }, "Sil"),
-        !own && h("span", { class: "hint", style: "flex-basis:100%" }, "Bu notu " + who(n.author) + " yazdi; icerigini sadece o duzenleyip silebilir. Sen yanit yazabilir, yildizlayabilir, bitirebilirsin."),
+        !own && h("span", { class: "hint", style: "flex-basis:100%" }, "Bu notu " + who(n.author) + " yazdı; içeriğini sadece o düzenleyip silebilir. Sen yanıt yazabilir, yıldızlayabilir, bitirebilirsin."),
         h("span", { class: "hint", id: "sh-changed" })),
       saveErr, delBox,
-      h("span", { class: "label" }, "Konusma"),
+      h("span", { class: "label" }, "Konuşma"),
       h("div", { class: "replies", id: "sh-replies" }),
       replyIn,
-      h("div", { class: "actions" }, h("button", { class: "btn", type: "button", onclick: sendReply }, "Yanitla"),
+      h("div", { class: "actions" }, h("button", { class: "btn", type: "button", onclick: sendReply }, "Yanıtla"),
         S.canWrite && (S.colorOrder || []).filter(x => x !== S.meId).map(pid =>
-          h("button", { class: "pingbtn", type: "button", onclick: () => sendPing(pid, id) }, "Bu not icin durt: " + who(pid))),
-        h("span", { class: "hint" }, "Enter gonderir · Shift + Enter yeni satir"))
+          h("button", { class: "pingbtn", type: "button", onclick: () => sendPing(pid, id) }, "Bu not için dürt: " + who(pid))),
+        h("span", { class: "hint" }, "Enter gönderir · Shift + Enter yeni satır"))
     ));
   sheet.dataset.base = String(n.updatedAt);
   $("sheet-root").replaceChildren(sheet);
@@ -960,14 +960,14 @@ function renderSheetLive() {
   const n = S.notes.find(x => x.id === S.openId);
   if (!n) { closeSheet(); toast("Bu not silindi"); return; }
   const meta = $("sh-meta"); if (!meta) return;
-  meta.textContent = who(n.author) + " yazdi · " + ago(n.createdAt);
+  meta.textContent = who(n.author) + " yazdı · " + ago(n.createdAt);
   const shs = $("sh-star"); if (shs) shs.replaceChildren(starBtn(n));
   const base = Number($("sheet-root").firstChild.dataset.base);
   $("sh-changed").textContent = n.updatedAt > base && n.updatedBy !== S.meId
-    ? who(n.updatedBy) + " bu notu az once degistirdi. Kaydedersen senin hâlin gecerli olur." : "";
+    ? who(n.updatedBy) + " bu notu az önce değiştirdi. Kaydedersen senin hâlin geçerli olur." : "";
   const lk = n.status !== "bitti" && lockedFor(n);
   $("sh-work").replaceChildren(...[workBanner(n), workBtn(n),
-    lk ? h("span", { class: "hint", style: "flex-basis:100%" }, "Kilitli: bu notu sadece ilgilenen kisi bitirebilir ya da silebilir.") : null].filter(Boolean));
+    lk ? h("span", { class: "hint", style: "flex-basis:100%" }, "Kilitli: bu notu sadece ilgilenen kişi bitirebilir ya da silebilir.") : null].filter(Boolean));
   const bo = $("sh-status").querySelector('option[value="bitti"]');
   if (bo) bo.disabled = !!lk;
 
@@ -1002,9 +1002,9 @@ function renderSheetLive() {
   const gal = $("sh-gallery"); gal.replaceChildren();
   const media = (n.images || []).map(x => ["images", x]).concat((n.videos || []).map(x => ["videos", x]));
   for (const [field, mid] of media) {
-    const rm = S.canWrite && n.author === S.meId && h("button", { class: "btn ghost sm", type: "button" }, "Kaldir");
+    const rm = S.canWrite && n.author === S.meId && h("button", { class: "btn ghost sm", type: "button" }, "Kaldır");
     if (rm) addSafeListener(rm, "click", async () => {
-      if (rm.dataset.sure !== "1") { rm.dataset.sure = "1"; rm.textContent = "Emin misin? Tekrar tikla"; return; }
+      if (rm.dataset.sure !== "1") { rm.dataset.sure = "1"; rm.textContent = "Emin misin? Tekrar tıkla"; return; }
       const cur = S.notes.find(x => x.id === n.id); if (!cur) return;
       const at = Date.now();
       let ok = false;
@@ -1025,10 +1025,10 @@ function renderSheetLive() {
   }
   const box = $("sh-replies"); box.replaceChildren();
   const rs = n.replies || [];
-  if (!rs.length) box.append(h("p", { class: "hint", style: "margin:0" }, "Henuz yanit yok. Fikrini asagiya yaz."));
+  if (!rs.length) box.append(h("p", { class: "hint", style: "margin:0" }, "Henüz yanıt yok. Fikrini aşağıya yaz."));
   const hadFocus = document.activeElement && document.activeElement.id === "sh-redit";
   for (const r of rs) box.append(h("div", { class: "reply", style: "--uc:" + ucol(r.a) }, avatar(r.a),
-    h("div", {}, h("div", { class: "who" }, nameEl(r.a), " · " + ago(r.at), r.ed ? h("span", { class: "mt" }, " · duzenlendi") : null, replyOwn(n, r)),
+    h("div", {}, h("div", { class: "who" }, nameEl(r.a), " · " + ago(r.at), r.ed ? h("span", { class: "mt" }, " · düzenlendi") : null, replyOwn(n, r)),
       replyBody(n, r), n.kind === "fikir" ? replyVotes(n, r, false) : null)));
   if (hadFocus && $("sh-redit")) $("sh-redit").focus();
 }
@@ -1037,28 +1037,28 @@ function replyOwn(n, r) {
   const k = rkey(r);
   if ((S.rEdit && S.rEdit.key === k) || S.rDel === k) return null;
   return h("span", { class: "own" },
-    h("button", { type: "button", onclick: () => { S.rEdit = { noteId: n.id, key: k, t: r.t }; S.rDel = null; renderSheetLive(); if ($("sh-redit")) $("sh-redit").focus(); } }, "duzenle"),
+    h("button", { type: "button", onclick: () => { S.rEdit = { noteId: n.id, key: k, t: r.t }; S.rDel = null; renderSheetLive(); if ($("sh-redit")) $("sh-redit").focus(); } }, "düzenle"),
     h("button", { type: "button", class: "del", onclick: () => { S.rDel = k; S.rEdit = null; renderSheetLive(); } }, "sil"));
 }
 function replyBody(n, r) {
   const k = rkey(r), mine = r.a === S.meId;
   if (mine && S.rEdit && S.rEdit.key === k && S.rEdit.noteId === n.id) {
-    const ta = h("textarea", { class: "field", id: "sh-redit", rows: "2", style: "min-height:60px", "aria-label": "Yaniti duzenle" });
+    const ta = h("textarea", { class: "field", id: "sh-redit", rows: "2", style: "min-height:60px", "aria-label": "Yanıtı düzenle" });
     ta.value = S.rEdit.t;
     addSafeListener(ta, "input", () => { if (S.rEdit) S.rEdit.t = ta.value; }, {}, 'redit-input-' + k);
     addSafeListener(ta, "keydown", e => { if (e.key === "Escape") { e.stopPropagation(); S.rEdit = null; renderSheetLive(); } }, {}, 'redit-keydown-' + k);
     return h("div", {}, ta, h("div", { class: "actions", style: "margin-top:6px" },
       h("button", { class: "btn primary sm", type: "button", onclick: () => saveReplyEdit(n.id, k) }, "Kaydet"),
-      h("button", { class: "btn ghost sm", type: "button", onclick: () => { S.rEdit = null; renderSheetLive(); } }, "Vazgec")));
+      h("button", { class: "btn ghost sm", type: "button", onclick: () => { S.rEdit = null; renderSheetLive(); } }, "Vazgeç")));
   }
   if (mine && S.rDel === k) return h("div", {}, h("div", { class: "bubble" }, linkify(r.t)),
-    h("div", { class: "confirm" }, h("span", {}, "Bu yanit silinsin mi?"),
+    h("div", { class: "confirm" }, h("span", {}, "Bu yanıt silinsin mi?"),
       h("button", { class: "btn danger sm", type: "button", onclick: () => deleteReply(n.id, k) }, "Evet, sil"),
-      h("button", { class: "btn ghost sm", type: "button", onclick: () => { S.rDel = null; renderSheetLive(); } }, "Vazgec")));
+      h("button", { class: "btn ghost sm", type: "button", onclick: () => { S.rDel = null; renderSheetLive(); } }, "Vazgeç")));
   return h("div", { class: "bubble" }, linkify(r.t));
 }
 async function saveReplyEdit(id, k) {
-  const t = ((S.rEdit && S.rEdit.t) || "").trim(); if (!t) { toast("Yanit bos olamaz; silmek istersen \"sil\"i kullan"); return; }
+  const t = ((S.rEdit && S.rEdit.t) || "").trim(); if (!t) { toast("Yanıt boş olamaz; silmek istersen \"sil\"i kullan"); return; }
   const cur = S.notes.find(x => x.id === id); if (!cur) return;
   const r0 = (cur.replies || []).find(x => rkey(x) === k);
   if (!r0 || r0.a !== S.meId) { S.rEdit = null; renderSheetLive(); return; }
@@ -1071,7 +1071,7 @@ async function saveReplyEdit(id, k) {
   } else {
     ok = await write(() => S.db.doc("notes/" + id).update({ replies, updatedAt: at, updatedBy: S.meId }));
   }
-  if (ok) { S.rEdit = null; renderSheetLive(); toast("Yanit guncellendi"); }
+  if (ok) { S.rEdit = null; renderSheetLive(); toast("Yanıt güncellendi"); }
 }
 async function deleteReply(id, k) {
   const cur = S.notes.find(x => x.id === id); if (!cur) return;
@@ -1085,7 +1085,7 @@ async function deleteReply(id, k) {
   } else {
     ok = await write(() => S.db.doc("notes/" + id).update({ replies: cur.replies.filter(x => rkey(x) !== k), updatedAt: at, updatedBy: S.meId }));
   }
-  if (ok) { S.rDel = null; renderSheetLive(); toast("Yanit silindi"); }
+  if (ok) { S.rDel = null; renderSheetLive(); toast("Yanıt silindi"); }
 }
 
 boot();

@@ -1,10 +1,10 @@
-﻿/**
+/**
  * Note kinds: [key, displayName]
  * @type {Array<[string, string]>}
  */
 const KINDS = [
   ["fikir", "Fikir"], ["mekanik", "Mekanik"], ["hikaye", "Hikâye"],
-  ["sanat", "Sanat & Ses"], ["gorev", "Gorev"], ["hata", "Hata"], ["videolar", "Videolar"]
+  ["sanat", "Sanat & Ses"], ["gorev", "Görev"], ["hata", "Hata"], ["videolar", "Videolar"]
 ];
 
 /** @type {Object.<string, string>} */
@@ -14,7 +14,7 @@ const KIND = Object.fromEntries(KINDS);
 const KICON = { fikir: "✦", mekanik: "⚙︎", hikaye: "¶", sanat: "♪", gorev: "✓", hata: "!", videolar: "▶" };
 
 /** @type {Array<[string, string]>} */
-const STATUS = [["acik", "Acik"], ["suruyor", "Suruyor"], ["bitti", "Bitti"]];
+const STATUS = [["acik", "Açık"], ["suruyor", "Sürüyor"], ["bitti", "Bitti"]];
 
 /** @type {Object.<string, string>} */
 const STATUS_N = Object.fromEntries(STATUS);
@@ -133,20 +133,103 @@ function renderWithBoundary(featureName, renderFn, container, fallbackFn) {
     logger.error('Feature render failed', { feature: featureName, error: err.message, stack: err.stack });
     if (fallbackFn) {
       try {
-        container.innerHTML = '';
+        container.replaceChildren();
         fallbackFn(container);
       } catch (fallbackErr) {
         logger.error('Fallback render also failed', { feature: featureName, error: fallbackErr.message });
       }
     } else {
-      container.innerHTML = h('div', { class: 'error-boundary' },
+      container.replaceChildren(h('div', { class: 'error-boundary' },
         h('span', { class: 'error-icon' }, '⚠️'),
         h('p', {}, `${featureName} yüklenemedi.`),
         h('button', { class: 'btn primary', type: 'button', onclick: () => window.location.reload() }, 'Sayfayı Yenile')
-      );
+      ));
     }
     return false;
   }
+}
+
+function appConfirm(message, { title = 'Onay', confirmText = 'Onayla', cancelText = 'İptal', danger = false } = {}) {
+  return new Promise(resolve => {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'modal-overlay';
+    dialog.setAttribute('aria-label', title);
+
+    let settled = false;
+    const finish = result => {
+      if (settled) return;
+      settled = true;
+      if (dialog.open && typeof dialog.close === 'function') dialog.close();
+      dialog.remove();
+      resolve(result);
+    };
+
+    const modal = h('div', { class: 'modal' },
+      h('div', { class: 'modal-header' },
+        h('h3', {}, title),
+        h('button', { class: 'modal-close', type: 'button', 'aria-label': 'Kapat', onclick: () => finish(false) }, '×')
+      ),
+      h('div', { class: 'modal-body', style: 'display:grid;gap:16px' },
+        h('p', { style: 'margin:0' }, message),
+        h('div', { style: 'display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap' },
+          h('button', { class: 'btn ghost', type: 'button', onclick: () => finish(false) }, cancelText),
+          h('button', { class: 'btn ' + (danger ? 'danger' : 'primary'), type: 'button', onclick: () => finish(true) }, confirmText)
+        )
+      )
+    );
+
+    dialog.appendChild(modal);
+    dialog.addEventListener('click', e => { if (e.target === dialog) finish(false); });
+    dialog.addEventListener('cancel', e => { e.preventDefault(); finish(false); });
+    document.body.appendChild(dialog);
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+  });
+}
+
+function appPrompt(message, { title = 'Bilgi gir', placeholder = '', confirmText = 'Ekle', cancelText = 'İptal', defaultValue = '' } = {}) {
+  return new Promise(resolve => {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'modal-overlay';
+    dialog.setAttribute('aria-label', title);
+
+    const input = h('input', { class: 'field', type: 'text', placeholder, value: defaultValue });
+    let settled = false;
+    const finish = result => {
+      if (settled) return;
+      settled = true;
+      if (dialog.open && typeof dialog.close === 'function') dialog.close();
+      dialog.remove();
+      resolve(result);
+    };
+
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); finish(input.value); }
+    });
+
+    const modal = h('div', { class: 'modal' },
+      h('div', { class: 'modal-header' },
+        h('h3', {}, title),
+        h('button', { class: 'modal-close', type: 'button', 'aria-label': 'Kapat', onclick: () => finish(null) }, '×')
+      ),
+      h('div', { class: 'modal-body', style: 'display:grid;gap:12px' },
+        h('p', { style: 'margin:0' }, message),
+        input,
+        h('div', { style: 'display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap' },
+          h('button', { class: 'btn ghost', type: 'button', onclick: () => finish(null) }, cancelText),
+          h('button', { class: 'btn primary', type: 'button', onclick: () => finish(input.value) }, confirmText)
+        )
+      )
+    );
+
+    dialog.appendChild(modal);
+    dialog.addEventListener('click', e => { if (e.target === dialog) finish(null); });
+    dialog.addEventListener('cancel', e => { e.preventDefault(); finish(null); });
+    document.body.appendChild(dialog);
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+    input.focus();
+  });
 }
 
 function h(tag, attrs, ...kids) {
@@ -496,14 +579,14 @@ function renderAvList() {
   const rawCur = (S.settings && S.settings.avatars && S.settings.avatars[S.meId]) || null;
   const cur = AV_ALIAS[rawCur] || rawCur;
   box.replaceChildren();
-  for (const entry of Object.entries(AVATARS).concat([[null, { label: "varsayilan fotograf", symbol: null }]])) {
+  for (const entry of Object.entries(AVATARS).concat([[null, { label: "varsayılan fotoğraf", symbol: null }]])) {
     box.append(
       h(
         "button",
         { type: "button", class: "chip avpick", "aria-pressed": String(cur === entry[0]),
           onclick: async () => {
             if (await write(() => S.db.doc("team/settings").update({ avatars: { [S.meId]: entry[0] } })))
-              toast("Profil fotografi guncellendi");
+              toast("Profil fotoğrafı güncellendi");
           }
         },
       entry[1].symbol ? h("svg", { class: "avpick-svg", "aria-hidden": "true" }, h("use", { href: "#" + entry[1].symbol })) : null,
@@ -518,11 +601,11 @@ function renderAvList() {
       if (!f) return;
       const got = await uploadMedia([f], { set textContent(v) { if (v) toast(v); } });
       if (got.images[0] && await write(() => S.db.doc("team/settings").update({ avatars: { [S.meId]: "img:" + got.images[0] } })))
-        toast("Profil fotografin guncellendi");
+        toast("Profil fotoğrafın güncellendi");
     });
     const mine = typeof rawCur === "string" && rawCur.startsWith("img:");
     box.append(h("label", { class: "chip avpick", for: "av-file", "aria-pressed": String(mine), style: "cursor:pointer" },
-      mine ? assetElement("img", rawCur.slice(4), { alt: "" }) : null, mine ? "Kendi fotografin · degistir" : "Kendi fotografini yukle"), inp);
+      mine ? assetElement("img", rawCur.slice(4), { alt: "" }) : null, mine ? "Kendi fotoğrafın · değiştir" : "Kendi fotoğrafını yükle"), inp);
   }
 }
 function showNoWrite() {
@@ -537,9 +620,9 @@ async function write(fn, errEl) {
   catch (e) {
     const code = (e && e.code) || "bilinmiyor";
     const msg = code === "invalid_argument"
-      ? "Bu atolyeye yazma iznin yok. Sayfanin sahibi Paylas menusunden seni Duzenleyici olarak eklemeli ve herkese acik linki kapatmali."
-      : code === "quota_exceeded" ? "Depolama dolu. Eski notlari silip tekrar dene."
-      : "Kaydedilemedi (" + code + "). Baglantini kontrol edip tekrar dene.";
+      ? "Bu atölyeye yazma iznin yok. Sayfanın sahibi Paylaş menüsünden seni Düzenleyici olarak eklemeli ve herkese açık linki kapatmalı."
+      : code === "quota_exceeded" ? "Depolama dolu. Eski notları silip tekrar dene."
+      : "Kaydedilemedi (" + code + "). Bağlantını kontrol edip tekrar dene.";
     if (code === "invalid_argument") showNoWrite();
     if (errEl) errEl.textContent = msg; else toast(msg);
     return false;
