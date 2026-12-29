@@ -35,12 +35,24 @@ const CDN_URLS = [
 
 const read = f => fs.readFileSync(path.join(SRC, f), "utf8").replace(/\r\n/g, "\n").replace(/^\uFEFF/, "");
 
-// Copy manifest.json and sw.js to dist/ (they are not inlined in index.html)
+// Copy manifest.json, sw.js, and static image assets to dist/
+function copyDir(src, dest) {
+  fs.mkdirSync(dest, { recursive: true });
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    const srcPath = path.join(src, entry.name);
+    const destPath = path.join(dest, entry.name);
+    if (entry.isDirectory()) copyDir(srcPath, destPath);
+    else fs.copyFileSync(srcPath, destPath);
+  }
+}
+
 function copyStaticAssets() {
   const distDir = path.join(ROOT, "dist");
   fs.mkdirSync(distDir, { recursive: true });
   fs.copyFileSync(path.join(SRC, "manifest.json"), path.join(distDir, "manifest.json"));
   fs.copyFileSync(path.join(SRC, "sw.js"), path.join(distDir, "sw.js"));
+  const assetsDir = path.join(SRC, "assets");
+  if (fs.existsSync(assetsDir)) copyDir(assetsDir, path.join(distDir, "assets"));
 }
 
 const APP_MODULES = [

@@ -28,6 +28,234 @@
   </div>
 </section>
 
+<!-- landing / showcase screen before login & welcome -->
+<section id="s-landing" class="ld-page" hidden>
+  <header class="ld-top">
+    <div class="ld-top-in">
+      <a href="#s-landing" class="ld-brand">
+        <span class="ld-brand-mark" aria-hidden="true">
+          <i class="dot-coral"></i><i class="dot-sun"></i><i class="dot-plum"></i><i class="dot-teal"></i>
+        </span>
+        <span>Oyun Atölyesi</span>
+      </a>
+      <nav class="ld-nav" aria-label="Bölümler">
+        <a href="#ld-ozellikler">Özellikler</a>
+        <a href="#ld-ornekler">Örnekler</a>
+        <a href="#ld-sohbet">Sohbet</a>
+        <a href="#ld-surum">Sürüm Takibi</a>
+      </nav>
+      <div class="ld-top-cta">
+        <button class="btn ld-btn-primary ld-btn-single" id="btn-landing-enter" type="button">Atölyeye Gir</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="ld-main">
+    <!-- Hero: Headline + Friendly Friends Illustration -->
+    <section class="ld-hero">
+      <div class="ld-hero-copy">
+        <div class="ld-hero-kicker">
+          <span class="ld-kicker-spark" aria-hidden="true"></span>
+          <span>Küçük ekipler ve arkadaşlar için ortak çalışma masası</span>
+        </div>
+        <h1 class="ld-title">Bir fikrin mi var not al arkadaşlarınla paylaş ve geliştir.</h1>
+        <p class="ld-lead">
+          Dağınık sohbetler ve kaybolan notlar yerine oyununuz için sıcak, düzenli bir atölye açın.
+          Fikirleri birlikte oylayın, sohbet edin ve her sürümü tek yerde takip edin.
+        </p>
+        <div class="ld-hero-actions">
+          <button class="btn ld-btn-primary ld-cta" id="btn-landing-hero-enter" type="button">Atölyeye Gir</button>
+          <button class="btn ld-btn-teal ld-cta" id="btn-landing-guest" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+            <span>Misafir Ol</span>
+          </button>
+          <button class="btn ld-btn-sun ld-cta" id="btn-landing-register" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+            <span>Hesap Oluştur</span>
+          </button>
+        </div>
+        <div class="ld-meta-row" aria-label="Temel özellikler">
+          <span>Ortak notlar</span>
+          <i aria-hidden="true">·</i>
+          <span>Fikir oylaması</span>
+          <i aria-hidden="true">·</i>
+          <span>Canlı sohbet</span>
+          <i aria-hidden="true">·</i>
+          <span>Sürüm geçmişi</span>
+        </div>
+      </div>
+
+      <div class="ld-hero-art">
+        <span class="ld-deco ld-deco-circle" aria-hidden="true"></span>
+        <span class="ld-deco ld-deco-tri" aria-hidden="true"></span>
+        <span class="ld-deco ld-deco-ring" aria-hidden="true"></span>
+        <div class="ld-media-frame ld-hero-frame">
+          <img src="./assets/images/friends_collab_illustration_1798508123535.jpg"
+               alt="Bir masa etrafında oyun fikirlerini çizen, tartışan ve paylaşan dört arkadaş illüstrasyonu"
+               referrerpolicy="no-referrer"
+               onerror="this.style.display='none';this.parentElement.classList.add('ld-media-fallback');">
+          <div class="ld-media-fallback-copy" aria-hidden="true">Oyun Atölyesi çalışma masası</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cozy Overview Band: Note Kinds + Interactive Mini Workbench -->
+    <section class="ld-showcase" id="ld-ozellikler">
+      <div class="ld-showcase-copy">
+        <div class="ld-card-kicker ld-kicker-coral">Düzenli ve samimi bir çalışma masası</div>
+        <h2 class="ld-h2">Her fikir, hata ve sürüm notu düzenli kalsın.</h2>
+        <p class="ld-p">
+          Her atölyede notlar türüne göre ayrılır; kim neyin üzerinde çalışıyorsa görünür ve herkes
+          aynı sayfada kalır. Yandaki canlı örnekte sekmelere, yıldıza veya oylara tıklayıp deneyebilirsiniz.
+        </p>
+        <div class="ld-kind-grid">
+          <div class="ld-kind-chip"><span class="ld-dot" style="background:var(--k-fikir)"></span><div><strong>Fikir</strong><span>Ekipçe onaylanır ya da reddedilir</span></div></div>
+          <div class="ld-kind-chip"><span class="ld-dot" style="background:var(--k-mekanik)"></span><div><strong>Mekanik</strong><span>Oynanış kuralları ve denge</span></div></div>
+          <div class="ld-kind-chip"><span class="ld-dot" style="background:var(--k-hikaye)"></span><div><strong>Hikâye</strong><span>Karakter ve dünya kurgusu</span></div></div>
+          <div class="ld-kind-chip"><span class="ld-dot" style="background:var(--k-sanat)"></span><div><strong>Sanat &amp; Ses</strong><span>Çizim, animasyon ve müzik</span></div></div>
+          <div class="ld-kind-chip"><span class="ld-dot" style="background:var(--k-gorev)"></span><div><strong>Görev</strong><span>Yapılacaklar ve teslim takibi</span></div></div>
+          <div class="ld-kind-chip"><span class="ld-dot" style="background:var(--k-hata)"></span><div><strong>Hata</strong><span>Öncelikli bug kayıtları</span></div></div>
+        </div>
+      </div>
+
+      <!-- Interactive Mini Workbench Preview -->
+      <div class="ld-preview" aria-label="Etkileşimli atölye örneği">
+        <div class="ld-preview-head">
+          <div class="ld-preview-tabs" role="tablist" aria-label="Örnek sekmeler">
+            <button type="button" role="tab" class="ld-ptab" data-ld-tab="active" aria-selected="true">Çalışma masası</button>
+            <button type="button" role="tab" class="ld-ptab" data-ld-tab="star" aria-selected="false">Yıldızlılar</button>
+            <button type="button" role="tab" class="ld-ptab" data-ld-tab="done" aria-selected="false">Bitenler</button>
+          </div>
+          <span class="ld-preview-hint">Denemek için tıkla</span>
+        </div>
+        <div class="ld-preview-list" id="ld-demo-notes"></div>
+      </div>
+    </section>
+
+    <!-- Asymmetric Friendly Bento Grid -->
+    <section class="ld-bento" id="ld-ornekler">
+      <div class="ld-section-head">
+        <div class="ld-card-kicker ld-kicker-plum">Birlikte üretmenin kolay yolu</div>
+        <h2 class="ld-h2">Atölyede neler yapabilirsiniz?</h2>
+        <p class="ld-p">Gerçek kullanım senaryolarıyla tüm özelliklere göz atın.</p>
+      </div>
+
+      <div class="ld-bento-grid">
+        <!-- Wide Card 1: Chat + Interactive Poll -->
+        <article class="ld-bento-card ld-card-chat ld-span-2" id="ld-sohbet">
+          <div class="ld-card-kicker ld-kicker-teal">01. Sohbet ve anketler</div>
+          <h3 class="ld-h3">Fikirlerden ayrı canlı konuşun, hızlı karar alın</h3>
+          <p class="ld-p">Fotoğraf, dosya ve sesli mesaj paylaşın; ekibi etkileşimli oylamayla tek noktada buluşturun ya da arkadaşınızı sesli uyarıyla dürtün.</p>
+          <div class="ld-chat-demo">
+            <div class="ld-chat-row">
+              <span class="ld-av" style="background:var(--u1)">D</span>
+              <div class="ld-chat-bubble">
+                <div class="ld-chat-meta"><strong>Deniz</strong> · 14:22</div>
+                <p>Mağara bölümünün yeni ışık ayarını yükledim, gölgeler daha okunaklı oldu.</p>
+              </div>
+            </div>
+            <div class="ld-chat-row">
+              <span class="ld-av" style="background:var(--u2)">E</span>
+              <div class="ld-chat-bubble">
+                <div class="ld-chat-meta"><strong>Ece</strong> · 14:23</div>
+                <p>Harika görünüyor. Başlangıç silahı için küçük bir oylama açtım:</p>
+                <div class="ld-poll" id="ld-demo-poll">
+                  <div class="ld-poll-q">Ana karakter hangi silahla başlasın?</div>
+                  <div class="ld-poll-opts"></div>
+                  <div class="ld-poll-foot" id="ld-demo-poll-foot"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2: Invite Code & Private Workshops -->
+        <article class="ld-bento-card ld-card-invite">
+          <div class="ld-card-kicker ld-kicker-coral">02. Özel atölyeler</div>
+          <h3 class="ld-h3">Birden fazla projeyi tek davet koduyla yönetin</h3>
+          <p class="ld-p">Her oyun için ayrı bir oda açın. Davet kodunu paylaşın, arkadaşınız saniyeler içinde ekibe katılsın.</p>
+          <div class="ld-invite-demo">
+            <div class="ld-invite-row">
+              <span class="ld-invite-label">Örnek proje</span>
+              <strong>Proje Fener</strong>
+            </div>
+            <div class="ld-invite-code-box">
+              <code id="ld-demo-code">fener-48a2</code>
+              <button class="btn ld-btn-ghost ld-btn-sm" type="button" id="ld-copy-demo">Kopyala</button>
+            </div>
+            <p class="ld-meta-line">Misafir girişi · E-posta hesabı · Gerçek zamanlı Yjs düzenleme</p>
+          </div>
+        </article>
+
+        <!-- Card 3: Version & Progress Tracker -->
+        <article class="ld-bento-card ld-card-surum ld-span-3" id="ld-surum">
+          <div class="ld-surum-grid">
+            <div>
+              <div class="ld-card-kicker ld-kicker-sun">03. İlerleme ve sürüm takibi</div>
+              <h3 class="ld-h3">Oyunun hangi aşamada olduğunu tek bakışta görün</h3>
+              <p class="ld-p">Aşamayı ve tamamlanma yüzdesini güncelleyin; her sürümde ne değiştiğini madde madde kaydedip yeni test dosyalarını ekleyin.</p>
+              <div class="ld-phase-switch" role="tablist" aria-label="Örnek aşamalar">
+                <button type="button" class="ld-phase-btn" data-ld-phase="prototip" aria-selected="true">Prototip · %45</button>
+                <button type="button" class="ld-phase-btn" data-ld-phase="alfa" aria-selected="false">Alfa · %70</button>
+                <button type="button" class="ld-phase-btn" data-ld-phase="beta" aria-selected="false">Beta · %90</button>
+              </div>
+            </div>
+            <div class="ld-release-demo">
+              <div class="ld-rel-top">
+                <span id="ld-rel-stage">Prototip</span>
+                <strong class="mono tabular-nums" id="ld-rel-pct">%45</strong>
+              </div>
+              <div class="pbar ld-pbar"><i id="ld-rel-bar" style="width:45%"></i></div>
+              <div class="ld-rel-log" id="ld-rel-log"></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Closing CTA -->
+    <section class="ld-closing">
+      <div class="ld-closing-copy">
+        <div class="ld-closing-spark" aria-hidden="true"></div>
+        <h2 class="ld-h2">Hadi fikrini masaya koy</h2>
+        <p class="ld-p">Hemen misafir olarak başlayıp lobiyi gezebilir veya kalıcı bir e-posta hesabı açabilirsin.</p>
+        <div class="ld-hero-actions">
+          <button class="btn ld-btn-primary ld-cta" id="btn-landing-footer-enter" type="button">Atölyeye Gir</button>
+          <button class="btn ld-btn-teal ld-cta" id="btn-landing-login" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            <span>Giriş Yap</span>
+          </button>
+        </div>
+      </div>
+      <div class="ld-media-frame ld-closing-frame">
+        <img src="./assets/images/friends_brainstorm_bubbles_1798508707700.jpg"
+             alt="Masa etrafında konuşma balonlarıyla oyun fikirlerini tartışan dört arkadaş illüstrasyonu"
+             referrerpolicy="no-referrer"
+             loading="lazy"
+             onerror="this.style.display='none';this.parentElement.classList.add('ld-media-fallback');">
+        <div class="ld-media-fallback-copy" aria-hidden="true">Birlikte fikir geliştirme</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ld-footer">
+    <div class="ld-footer-in">
+      <span class="ld-brand">
+        <span class="ld-brand-mark" aria-hidden="true">
+          <i class="dot-coral"></i><i class="dot-sun"></i><i class="dot-plum"></i><i class="dot-teal"></i>
+        </span>
+        <span>Oyun Atölyesi</span>
+      </span>
+      <nav class="ld-footer-nav" aria-label="Alt menü">
+        <a href="#ld-ozellikler">Özellikler</a>
+        <a href="#ld-ornekler">Örnekler</a>
+        <a href="#ld-sohbet">Sohbet</a>
+        <a href="#ld-surum">Sürüm Takibi</a>
+      </nav>
+    </div>
+  </footer>
+</section>
+
 <!-- username login -->
 <section id="s-login" class="gate" hidden>
   <div class="gate-card">

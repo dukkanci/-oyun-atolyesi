@@ -674,21 +674,28 @@ function showLobby() {
   show("s-lobby");
 }
 
+function showLanding() {
+  show("s-landing");
+  if (typeof renderLandingDemos === "function") renderLandingDemos();
+}
+
 function showWelcomeScreen() {
   const usernameEl = $("welcome-username");
   if (usernameEl) usernameEl.textContent = S.username || "Kullanıcı";
   $("btn-account-register-welcome").hidden = S.accountType === "permanent";
   $("btn-account-login-welcome").hidden = S.accountType === "permanent";
+  S.entered = true;
   S.welcomeShown = true;
   show("s-welcome");
 }
 
 function showApp() {
+  S.entered = true;
   show("s-app");
 }
 
 async function route() {
-  log("🔍 route() cagrildi", { meId: S.meId, settings: S.settings, hasSettings: !!S.settings, currentWorkshop: S.currentWorkshop });
+  log("🔍 route() cagrildi", { meId: S.meId, settings: S.settings, hasSettings: !!S.settings, currentWorkshop: S.currentWorkshop, entered: !!S.entered });
   const st = S.settings;
   if (st === undefined) {
     log("🔍 route: settings undefined, showing s-loading");
@@ -697,8 +704,8 @@ async function route() {
 
   // Check if user has username
   if (!S.meId) {
-    log("🔍 route: no meId, showing s-login");
-    show("s-login");
+    log("🔍 route: no meId, showing s-landing");
+    showLanding();
     // Clean up any active subscriptions
     if (S.notesUnsub) { S.notesUnsub(); S.notesUnsub = null; S.notes = []; closeSheet(); }
     if (S.chatUnsub) { S.chatUnsub(); S.chatUnsub = null; S.chat = []; S.chatIds = null; }
@@ -710,7 +717,11 @@ async function route() {
 
   // User has username - check if workshop selected
   if (!S.currentWorkshop) {
-    // Check if we should show welcome screen or lobby
+    if (!S.entered) {
+      log("🔍 route: landing not dismissed yet, showing s-landing");
+      showLanding();
+      return;
+    }
     const showWelcome = !S.welcomeShown;
     if (showWelcome) {
       log("🔍 route: no workshop selected, showing welcome");
@@ -1185,6 +1196,7 @@ addSafeListener($("f-login"), "submit", async e => {
     S.canWrite = true;
     ls.set(LS_USERNAME, S.username);
     ls.set("atolye-meid", S.meId);
+    S.entered = true;
     S.welcomeShown = false;
     if (S.db && !S.globalWorkshopsUnsub) startGlobalWorkshopsListener();
     route();
@@ -1231,6 +1243,7 @@ addSafeListener($("f-register"), "submit", async e => {
     S.canWrite = true;
     ls.set(LS_USERNAME, S.username);
     ls.set("atolye-meid", S.meId);
+    S.entered = true;
     S.welcomeShown = false;
     toast("Hesabınız oluşturuldu.");
     if (S.db && !S.globalWorkshopsUnsub) startGlobalWorkshopsListener();
@@ -1282,11 +1295,16 @@ async function logout() {
   ls.del("atolye-current-workshop");
   if (S.settingsUnsub) { S.settingsUnsub(); S.settingsUnsub = null; }
   if (S.globalWorkshopsUnsub) { S.globalWorkshopsUnsub(); S.globalWorkshopsUnsub = null; }
+  if (S.notesUnsub) { S.notesUnsub(); S.notesUnsub = null; S.notes = []; }
+  if (S.chatUnsub) { S.chatUnsub(); S.chatUnsub = null; S.chat = []; S.chatIds = null; }
+  if (S.lobbyUnsub) { S.lobbyUnsub(); S.lobbyUnsub = null; }
   S.workshops = [];
   S.currentWorkshop = null;
   S.settings = null;
+  S.entered = false;
   S.welcomeShown = false;
   route();
+  toast("Çıkış yapıldı.");
 }
 
 for (const id of ["btn-logout", "btn-logout-welcome", "btn-logout-lobby"]) {
@@ -1457,3 +1475,245 @@ addSafeListener(document, "click", e => {
     document.querySelectorAll("dialog.modal-overlay[open]").forEach(modal => modal.close());
   }
 }, {}, 'modal-close-handler');
+
+/* Landing page navigation & interactive examples */
+const ldState = {
+  tab: "active",
+  notes: [
+    { id: "d1", kind: "fikir", kindLabel: "Fikir", color: "var(--k-fikir)", author: "Deniz", when: "12 dk önce", title: "Gece feneri ışık mekaniği", body: "Fener yakıtı azaldıkça gölgeler uzasın ve düşmanlar yaklaşabilsin.", starred: false, status: "active", votes: { yes: 1, no: 0 }, myVote: null },
+    { id: "d2", kind: "mekanik", kindLabel: "Mekanik", color: "var(--k-mekanik)", author: "Ece", when: "1 sa önce", title: "Zıplama tampon süresi", body: "Platform kenarından ayrıldıktan sonra 120 ms zıplama payı verelim.", starred: true, status: "active" },
+    { id: "d3", kind: "hata", kindLabel: "Hata", color: "var(--k-hata)", author: "Deniz", when: "Dün", title: "Envanter açılınca karakter yürüyor", body: "Panel açıkken hareket girdileri kilitlenmeli; düzeltildi.", starred: false, status: "done" }
+  ],
+  pollChoice: null,
+  pollBase: [
+    { label: "Fener & Hançer", votes: 3 },
+    { label: "Ağır Kılıç", votes: 1 },
+    { label: "Uzun Yay", votes: 2 }
+  ],
+  phase: "prototip",
+  phases: {
+    prototip: {
+      label: "Prototip",
+      pct: 45,
+      logs: [
+        { ver: "v0.4", type: "Hata düzeltme", title: "Zıplama tampon süresi ayarlandı", body: "Platform kenarında takılma sorunu giderildi." },
+        { ver: "v0.3", type: "Yeni özellik", title: "İlk mağara odası ve fener ışığı", body: "Dinamik gölge testi ve temel hareket eklendi." }
+      ]
+    },
+    alfa: {
+      label: "Alfa",
+      pct: 70,
+      logs: [
+        { ver: "v0.7", type: "İçerik / hikâye", title: "İlk üç bölüm ve diyalog akışı", body: "Karakter konuşma ağacı tamamlandı." },
+        { ver: "v0.6", type: "Denge / ayar", title: "Düşman hasar ve dayanıklılık tablosu", body: "İlk oynanış testine göre sayılar güncellendi." }
+      ]
+    },
+    beta: {
+      label: "Beta",
+      pct: 90,
+      logs: [
+        { ver: "v0.9", type: "Görsel / ses", title: "Ortam sesleri ve final efektleri", body: "Adım sesleri ve mağara yankısı eklendi." },
+        { ver: "v0.8", type: "Hata düzeltme", title: "Kayıt yükleme kararlılığı", body: "Farklı çözünürlüklerde arayüz hizalandı." }
+      ]
+    }
+  }
+};
+
+function renderLandingNotes() {
+  const box = $("ld-demo-notes");
+  if (!box) return;
+  const visible = ldState.notes.filter(n => {
+    if (ldState.tab === "done") return n.status === "done";
+    if (ldState.tab === "star") return n.status !== "done" && n.starred;
+    return n.status !== "done" && !n.starred;
+  });
+  document.querySelectorAll("[data-ld-tab]").forEach(btn => {
+    btn.setAttribute("aria-selected", String(btn.dataset.ldTab === ldState.tab));
+  });
+  if (!visible.length) {
+    box.replaceChildren(h("div", { class: "ld-demo-empty" }, "Bu sekmede örnek not kalmadı. Diğer sekmelerden bir notu yıldızlayabilirsin."));
+    return;
+  }
+  box.replaceChildren(...visible.map(n => {
+    const starBtn = h("button", {
+      type: "button",
+      class: "ld-star-btn",
+      "aria-pressed": String(n.starred),
+      onclick: () => { n.starred = !n.starred; renderLandingNotes(); }
+    }, n.starred ? "★ Yıldızlı" : "☆ Yıldızla");
+
+    const voteRow = n.kind === "fikir" ? [
+      h("button", {
+        type: "button",
+        class: "ld-vote-btn yes",
+        "aria-pressed": String(n.myVote === "yes"),
+        onclick: () => { n.myVote = n.myVote === "yes" ? null : "yes"; renderLandingNotes(); }
+      }, "✓ Onayla (" + (n.votes.yes + (n.myVote === "yes" ? 1 : 0)) + ")"),
+      h("button", {
+        type: "button",
+        class: "ld-vote-btn no",
+        "aria-pressed": String(n.myVote === "no"),
+        onclick: () => { n.myVote = n.myVote === "no" ? null : "no"; renderLandingNotes(); }
+      }, "✕ Reddet (" + (n.votes.no + (n.myVote === "no" ? 1 : 0)) + ")")
+    ] : [];
+
+    return h("article", { class: "ld-demo-card" },
+      h("div", { class: "ld-demo-card-top" },
+        h("span", { class: "ld-demo-kmeta" },
+          h("span", { class: "ld-dot", style: "background:" + n.color }),
+          n.kindLabel + " · " + n.author + " · " + n.when
+        ),
+        n.status !== "done" ? starBtn : h("span", { class: "ld-demo-kmeta" }, "Tamamlandı")
+      ),
+      h("h3", { class: "ld-demo-title" }, n.title),
+      h("p", { class: "ld-demo-body" }, n.body),
+      voteRow.length ? h("div", { class: "ld-demo-actions" }, ...voteRow) : null
+    );
+  }));
+}
+
+function renderLandingPoll() {
+  const wrap = $("ld-demo-poll");
+  if (!wrap) return;
+  const optsBox = wrap.querySelector(".ld-poll-opts");
+  const foot = $("ld-demo-poll-foot");
+  const totals = ldState.pollBase.map((o, i) => o.votes + (ldState.pollChoice === i ? 1 : 0));
+  const sum = totals.reduce((a, b) => a + b, 0);
+  optsBox.replaceChildren(...ldState.pollBase.map((o, i) => {
+    const count = totals[i];
+    const pct = sum ? Math.round((count * 100) / sum) : 0;
+    return h("button", {
+      type: "button",
+      class: "ld-poll-opt",
+      style: "--p:" + pct + "%",
+      "aria-pressed": String(ldState.pollChoice === i),
+      onclick: () => { ldState.pollChoice = ldState.pollChoice === i ? null : i; renderLandingPoll(); }
+    },
+      h("span", {}, (ldState.pollChoice === i ? "✓ " : "") + o.label),
+      h("span", { class: "mono tabular-nums" }, count + " oy · %" + pct)
+    );
+  }));
+  if (foot) {
+    foot.textContent = sum + " oy kullanıldı · " + (ldState.pollChoice === null ? "Oy vermek için bir seçeneğe tıkla" : "Seçimini değiştirmek için tekrar tıkla");
+  }
+}
+
+function renderLandingPhases() {
+  const data = ldState.phases[ldState.phase];
+  if (!data || !$("ld-rel-bar")) return;
+  document.querySelectorAll("[data-ld-phase]").forEach(btn => {
+    btn.setAttribute("aria-selected", String(btn.dataset.ldPhase === ldState.phase));
+  });
+  $("ld-rel-stage").textContent = data.label;
+  $("ld-rel-pct").textContent = "%" + data.pct;
+  $("ld-rel-bar").style.width = data.pct + "%";
+  $("ld-rel-log").replaceChildren(...data.logs.map(item =>
+    h("div", { class: "ld-rel-item" },
+      h("strong", {}, item.ver + " · " + item.title),
+      h("span", {}, item.type + " · " + item.body)
+    )
+  ));
+}
+
+function renderLandingDemos() {
+  renderLandingNotes();
+  renderLandingPoll();
+  renderLandingPhases();
+}
+
+function enterFromLanding() {
+  S.entered = true;
+  if (S.meId) {
+    S.welcomeShown = false;
+    showWelcomeScreen();
+  } else {
+    openAccountForm("login");
+  }
+}
+
+async function enterAsGuest() {
+  const btn = $("btn-landing-guest");
+  if (S.meId) {
+    S.entered = true;
+    S.welcomeShown = false;
+    showWelcomeScreen();
+    return;
+  }
+  if (btn) btn.disabled = true;
+  try {
+    if (S.user?.startGuestSession) {
+      const username = await S.user.startGuestSession();
+      const authUser = await S.user.me();
+      S.meId = authUser?.id || generateUserId(username);
+      S.username = username;
+    } else {
+      const username = "Misafir-" + Math.floor(1000 + Math.random() * 9000);
+      S.meId = generateUserId(username);
+      S.username = username;
+    }
+    S.accountType = "guest";
+    S.isGlobalAdmin = false;
+    S.canWrite = true;
+    ls.set(LS_USERNAME, S.username);
+    ls.set("atolye-meid", S.meId);
+    S.entered = true;
+    S.welcomeShown = false;
+    showWelcomeScreen();
+  } catch (e) {
+    warn("Guest session start failed:", e);
+    toast("Misafir oturumu başlatılamadı. Tekrar deneyin.");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+for (const id of ["btn-landing-enter", "btn-landing-hero-enter", "btn-landing-footer-enter"]) {
+  if ($(id)) addSafeListener($(id), "click", enterFromLanding, {}, id + "-click");
+}
+if ($("btn-landing-guest")) {
+  addSafeListener($("btn-landing-guest"), "click", enterAsGuest, {}, "landing-guest-click");
+}
+if ($("btn-landing-register")) {
+  addSafeListener($("btn-landing-register"), "click", () => {
+    openAccountForm("register");
+  }, {}, "landing-register-click");
+}
+if ($("btn-landing-login")) {
+  addSafeListener($("btn-landing-login"), "click", () => {
+    openAccountForm("login");
+  }, {}, "landing-login-click");
+}
+document.querySelectorAll('#s-landing a[href^="#"]').forEach(link => {
+  addSafeListener(link, "click", e => {
+    const id = (link.getAttribute("href") || "").slice(1);
+    const target = id ? $(id) : null;
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, {}, "ld-anchor-" + (link.getAttribute("href") || ""));
+});
+document.querySelectorAll("[data-ld-tab]").forEach(btn => {
+  addSafeListener(btn, "click", () => {
+    ldState.tab = btn.dataset.ldTab;
+    renderLandingNotes();
+  }, {}, "ld-tab-" + btn.dataset.ldTab);
+});
+document.querySelectorAll("[data-ld-phase]").forEach(btn => {
+  addSafeListener(btn, "click", () => {
+    ldState.phase = btn.dataset.ldPhase;
+    renderLandingPhases();
+  }, {}, "ld-phase-" + btn.dataset.ldPhase);
+});
+if ($("ld-copy-demo")) {
+  addSafeListener($("ld-copy-demo"), "click", () => {
+    const code = $("ld-demo-code")?.textContent || "fener-48a2";
+    const btn = $("ld-copy-demo");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).catch(() => {});
+    }
+    btn.textContent = "Kopyalandı ✓";
+    setSafeTimeout(() => { btn.textContent = "Kopyala"; }, 1800);
+  }, {}, "ld-copy-demo-click");
+}
+
