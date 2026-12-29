@@ -221,9 +221,9 @@
         <p class="ld-p">Hemen misafir olarak başlayıp lobiyi gezebilir veya kalıcı bir e-posta hesabı açabilirsin.</p>
         <div class="ld-hero-actions">
           <button class="btn ld-btn-primary ld-cta" id="btn-landing-footer-enter" type="button">Atölyeye Gir</button>
-          <button class="btn ld-btn-teal ld-cta" id="btn-landing-login" type="button">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-            <span>Giriş Yap</span>
+          <button class="btn ld-btn-sun ld-cta" id="btn-landing-login" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+            <span>Hesap oluştur</span>
           </button>
         </div>
       </div>
@@ -302,14 +302,21 @@
       <span class="username-caption">Misafir kullanıcı adınız</span>
       <button class="btn username-change" id="btn-change-username-welcome" type="button">
         <span class="username-change-icon" aria-hidden="true">↻</span>
-        <span>Kullanıcı Adını Değiştir</span>
+        <span>Rasgele adını değiştir</span>
       </button>
+      <button class="btn primary" id="btn-open-lobby-guest" type="button">Misafir Olarak Lobi Listele</button>
     </div>
-    <button class="btn ghost account-login" id="btn-account-login-welcome" type="button">Zaten hesabım var · Giriş yap</button>
+    <button class="btn account-login" id="btn-account-login-welcome" type="button">
+      <svg class="account-login-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+      <span class="account-login-text">
+        <strong>Zaten hesabım var</strong>
+        <span>E-posta ve şifrenle giriş yap</span>
+      </span>
+    </button>
     <p class="welcome-desc">Atölyelerinizi görmek ve yönetmek için lobiyi açın.</p>
     <button class="btn primary" id="btn-open-lobby" type="button">Lobi Listele</button>
     <button class="btn account-keep" id="btn-account-register-welcome" type="button">Hesap Oluştur</button>
-    <button class="btn ghost" id="btn-logout-welcome" type="button">Çıkış Yap</button>
+    <button class="btn btn-logout-box" id="btn-logout-welcome" type="button">Çıkış Yap</button>
   </div>
 </section>
 
@@ -328,10 +335,10 @@
       <h1>Oyun Atölyesi</h1>
       <div class="lobby-user">
         <span id="lobby-username"></span>
-        <button class="btn username-change" id="btn-change-username-lobby" type="button"><span aria-hidden="true">↻</span> Adı Değiştir</button>
+        <button class="btn username-change" id="btn-change-username-lobby" type="button"><span aria-hidden="true">↻</span> Rasgele adını değiştir</button>
         <button class="btn ghost account-register-lobby" id="btn-account-register-lobby" type="button">E-posta hesabı oluştur</button>
-        <button class="btn ghost account-login-lobby" id="btn-account-login-lobby" type="button">Giriş</button>
-        <button class="btn ghost" id="btn-logout-lobby" type="button">Çıkış</button>
+        <button class="btn account-login-lobby" id="btn-account-login-lobby" type="button">Giriş yap</button>
+        <button class="btn btn-logout-box" id="btn-logout-lobby" type="button">Çıkış</button>
       </div>
     </div>
     <div class="lobby-content">
@@ -427,7 +434,7 @@
           </div>
           <div style="display:grid;gap:6px">
             <span class="label">Hesap</span>
-            <button class="btn danger" id="btn-logout" type="button">Çıkış yap</button>
+            <button class="btn btn-logout-box" id="btn-logout" type="button">Çıkış yap</button>
           </div>
           <div style="display:grid;gap:6px">
             <span class="label">Kullanıcılar</span>

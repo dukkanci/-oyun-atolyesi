@@ -127,6 +127,22 @@ h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; }
 .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
 .btn.ghost:hover { color: var(--ink); border-color: var(--line); }
 .btn.danger { color: var(--danger); }
+.btn.btn-logout-box {
+  color: var(--danger);
+  border: 1.5px solid var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, var(--paper));
+  font-weight: 800;
+  border-radius: 10px;
+  transition: background-color .16s ease, color .16s ease, transform .16s ease, box-shadow .16s ease;
+}
+.btn.btn-logout-box:hover {
+  background: var(--danger);
+  color: var(--paper);
+  border-color: var(--danger);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--danger) 28%, transparent);
+  transform: translateY(-1px);
+}
+.btn.btn-logout-box:active { transform: scale(.98); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 
 .field { width: 100%; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 8px; padding: 10px 12px; font-size: 15px; }
@@ -162,7 +178,55 @@ textarea.field { resize: vertical; min-height: 120px; font-size: 16px; line-heig
 .username-change-icon { font-size: 19px; line-height: 1; }
 .account-keep { background: linear-gradient(110deg, var(--teal), color-mix(in srgb, var(--teal) 76%, var(--accent))); color: var(--paper); border: 0; box-shadow: 0 5px 16px color-mix(in srgb, var(--teal) 24%, transparent); transition: transform .18s ease, box-shadow .18s ease; }
 .account-keep:hover { box-shadow: 0 7px 20px color-mix(in srgb, var(--teal) 32%, transparent); transform: translateY(-1px); }
-.account-login { color: var(--teal); }
+.account-login {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 13px 18px;
+  border-radius: 14px;
+  border: 2px solid var(--teal);
+  background: color-mix(in srgb, var(--teal) 12%, var(--paper));
+  color: var(--ink);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--teal) 18%, transparent);
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;
+}
+.account-login:hover {
+  background: color-mix(in srgb, var(--teal) 18%, var(--paper));
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--teal) 26%, transparent);
+  transform: translateY(-1px);
+}
+.account-login:active { transform: scale(.98); }
+.account-login-icon {
+  flex-shrink: 0;
+  color: var(--teal);
+}
+.account-login-text {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  line-height: 1.2;
+}
+.account-login-text strong {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.account-login-text span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--teal);
+}
+.account-login-lobby {
+  border: 1.5px solid var(--teal);
+  background: color-mix(in srgb, var(--teal) 10%, var(--paper));
+  color: var(--teal);
+  font-weight: 800;
+}
+.account-login-lobby:hover {
+  background: color-mix(in srgb, var(--teal) 18%, var(--paper));
+}
 
 /* ---------- app ---------- */
 .top {

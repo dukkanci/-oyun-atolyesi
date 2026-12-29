@@ -684,6 +684,7 @@ function showWelcomeScreen() {
   if (usernameEl) usernameEl.textContent = S.username || "Kullanıcı";
   $("btn-account-register-welcome").hidden = S.accountType === "permanent";
   $("btn-account-login-welcome").hidden = S.accountType === "permanent";
+  if ($("btn-open-lobby-guest")) $("btn-open-lobby-guest").hidden = S.accountType === "permanent";
   S.entered = true;
   S.welcomeShown = true;
   show("s-welcome");
@@ -1469,6 +1470,12 @@ addSafeListener($("btn-open-lobby"), "click", () => {
   S.welcomeShown = true;
   showLobby();
 });
+if ($("btn-open-lobby-guest")) {
+  addSafeListener($("btn-open-lobby-guest"), "click", () => {
+    S.welcomeShown = true;
+    showLobby();
+  });
+}
 
 addSafeListener(document, "click", e => {
   if (e.target.classList.contains("modal-overlay") || e.target.classList.contains("modal-close")) {
@@ -1647,7 +1654,9 @@ async function enterAsGuest() {
       S.meId = authUser?.id || generateUserId(username);
       S.username = username;
     } else {
-      const username = "Misafir-" + Math.floor(1000 + Math.random() * 9000);
+      const username = typeof window.pickRandomGuestUsername === "function"
+        ? window.pickRandomGuestUsername()
+        : "Misafir-" + Math.floor(1000 + Math.random() * 9000);
       S.meId = generateUserId(username);
       S.username = username;
     }
@@ -1680,7 +1689,7 @@ if ($("btn-landing-register")) {
 }
 if ($("btn-landing-login")) {
   addSafeListener($("btn-landing-login"), "click", () => {
-    openAccountForm("login");
+    openAccountForm("register");
   }, {}, "landing-login-click");
 }
 document.querySelectorAll('#s-landing a[href^="#"]').forEach(link => {

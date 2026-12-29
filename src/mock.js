@@ -24,6 +24,36 @@
   function initMock() {
     'use strict';
 
+    const GUEST_ADJECTIVES = [
+      'Gizemli', 'Mavi', 'Hızlı', 'Gece', 'Cesur', 'Uslu', 'Parlak', 'Yıldızlı',
+      'Sessiz', 'Çevik', 'Bilge', 'Neşeli', 'Kızıl', 'Altın', 'Gümüş', 'Zümrüt',
+      'Sakin', 'Kuzey', 'Güney', 'Rüzgarlı', 'Dalgıç', 'Meraklı', 'Atik', 'Sıcak',
+      'Serin', 'Kıvılcım', 'Bulutlu', 'Yalın', 'Efsane', 'Güneşli', 'Kehribar', 'Berrak',
+      'Özgür', 'Zarif', 'Dinç', 'Fırtına', 'Yosun', 'Sabırlı', 'Taze', 'Canlı',
+      'Derin', 'Dürüst', 'İnce', 'Şanslı', 'Maceracı', 'Karanfil', 'Turkuaz', 'Bakır'
+    ];
+    const GUEST_NOUNS = [
+      'Kurt', 'Kartal', 'Tilki', 'Panda', 'Kedi', 'Ayı', 'Tavşan', 'Penguen',
+      'Aslan', 'Kurbağa', 'Baykuş', 'Şahin', 'Kuğu', 'Sincap', 'Kirpi', 'Yunus',
+      'Samur', 'Geyik', 'Puma', 'Kuzgun', 'Serçe', 'Kelebek', 'Kırlangıç', 'Kaplumbağa',
+      'Vaşak', 'Atmaca', 'Kaptan', 'Kaşif', 'Mimar', 'Ozan', 'Çizer', 'Stratejist',
+      'Avcı', 'Gezgin', 'Yolcu', 'Pilot', 'Dümenci', 'Usta', 'Fener', 'Pusula',
+      'Yıldız', 'Bulut', 'Mercan', 'Kaya', 'Nehir', 'Doruk', 'Kalyon', 'Şimşek'
+    ];
+
+    function pickRandomGuestUsername(current) {
+      let candidate = '';
+      for (let i = 0; i < 20; i++) {
+        const adj = GUEST_ADJECTIVES[Math.floor(Math.random() * GUEST_ADJECTIVES.length)];
+        const noun = GUEST_NOUNS[Math.floor(Math.random() * GUEST_NOUNS.length)];
+        const num = 10 + Math.floor(Math.random() * 990);
+        candidate = adj + noun + num;
+        if (candidate !== current) return candidate;
+      }
+      return candidate;
+    }
+    window.pickRandomGuestUsername = pickRandomGuestUsername;
+
     // --- Yardımcılar ---
     const uuid = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
       const r = Math.random() * 16 | 0;
@@ -254,20 +284,13 @@
       ensureGuestProfile() {
         const existing = localStorage.getItem('atolye-username');
         if (existing) return Promise.resolve(existing);
-        const adjectives = ['Gizemli', 'Mavi', 'Hızlı', 'Gece', 'Cesur'];
-        const nouns = ['Kurt', 'Kartal', 'Tilki', 'Panda', 'Kedi'];
-        const username = adjectives[Math.floor(Math.random() * adjectives.length)]
-          + nouns[Math.floor(Math.random() * nouns.length)]
-          + (10 + Math.floor(Math.random() * 990));
+        const username = pickRandomGuestUsername();
         localStorage.setItem('atolye-username', username);
         return Promise.resolve(username);
       },
       changeUsername() {
-        const adjectives = ['Gizemli', 'Mavi', 'Hızlı', 'Gece', 'Cesur'];
-        const nouns = ['Kurt', 'Kartal', 'Tilki', 'Panda', 'Kedi'];
-        const username = adjectives[Math.floor(Math.random() * adjectives.length)]
-          + nouns[Math.floor(Math.random() * nouns.length)]
-          + (10 + Math.floor(Math.random() * 990));
+        const current = localStorage.getItem('atolye-username');
+        const username = pickRandomGuestUsername(current);
         localStorage.setItem('atolye-username', username);
         return Promise.resolve(username);
       },
