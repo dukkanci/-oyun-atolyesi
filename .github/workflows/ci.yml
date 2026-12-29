@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 15
     defaults:
       run:
-        working-directory: efsane-proje/efsane-proje
+        working-directory: .
 
     steps:
       - name: Checkout repository
@@ -53,7 +53,7 @@ jobs:
     timeout-minutes: 30
     defaults:
       run:
-        working-directory: efsane-proje/efsane-proje
+        working-directory: .
 
     steps:
       - name: Checkout repository
@@ -99,7 +99,7 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: efsane-proje/efsane-proje
+        working-directory: .
 
     steps:
       - name: Checkout repository
@@ -143,7 +143,7 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: efsane-proje/efsane-proje
+        working-directory: .
 
     steps:
       - name: Checkout repository

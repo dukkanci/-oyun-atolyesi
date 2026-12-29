@@ -5,9 +5,9 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "build": "node build.js",
-    "check": "node build.js --check",
-    "dev": "node build.js --dev",
+    "build": "node build.cjs",
+    "check": "node build.cjs --check",
+    "dev": "node build.cjs && node server.js",
     "test": "vitest run",
     "test:watch": "vitest"
   },
