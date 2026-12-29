@@ -581,6 +581,7 @@ async function switchWorkshop(workshopId) {
       if (S.currentWorkshop !== workshopId) return;
       if (snapshot.exists) S.settings = { ...selectedSettings, ...snapshot.data() };
       else await settingsRef.set(selectedSettings);
+      if (typeof ensureDefaultAvatar === "function") await ensureDefaultAvatar(S.meId);
     } catch (e) {
       warn("Workshop settings initialization failed:", e);
       toast("Atölye ayarları kaydedilemedi. Bağlantınızı kontrol edin.");
@@ -589,6 +590,7 @@ async function switchWorkshop(workshopId) {
     S.settingsUnsub = S.db.doc("team/settings").onSnapshot(snap => {
       if (snap.exists) S.settings = { ...S.settings, ...snap.data() };
       S.isAdmin = S.settings?.isAdmin === true && S.settings?.adminUserId === S.meId;
+      if (typeof ensureDefaultAvatar === "function") ensureDefaultAvatar(S.meId);
       route();
     }, err => {
       warn("Workshop settings listener error:", err);
@@ -795,6 +797,7 @@ async function initYjsCollaboration() {
   setupYjsObservers();
   watchPings();
   if (typeof initVoiceRoom === "function") initVoiceRoom();
+  if (typeof ensureDefaultAvatar === "function") ensureDefaultAvatar(S.meId);
 
   // Listen for connection status changes
   S.yjsClient.on('status', (status) => {
@@ -829,6 +832,7 @@ function initFirebaseListeners() {
   startUpdates();
   watchPings();
   if (typeof initVoiceRoom === "function") initVoiceRoom();
+  if (typeof ensureDefaultAvatar === "function") ensureDefaultAvatar(S.meId);
 
   if (!S.lsUnsub) S.lsUnsub = S.db.collection("lastseen").onSnapshot(s => {
     S.lastSeenOnline = Object.fromEntries(s.docs.map(d => [d.id, d.data().at]));
@@ -857,6 +861,7 @@ function cleanupFirebaseListeners() {
   if (S.pingUnsub) { S.pingUnsub(); S.pingUnsub = null; }
   if (typeof resetPings === "function") resetPings();
   if (typeof destroyVoiceRoom === "function") destroyVoiceRoom();
+  if (typeof resetDefaultAvatarState === "function") resetDefaultAvatarState();
   if (S.jobsUnsub) { S.jobsUnsub(); S.jobsUnsub = null; S.jobsPrev = null; }
   S.notesLoaded = false;
 

@@ -566,6 +566,53 @@ function rotPick(id) {
 }
 let lastSlot = rotSlot();
 setSafeInterval(() => { if (rotSlot() !== lastSlot) { lastSlot = rotSlot(); if (S.settings) render(); } }, 60000);
+const avatarAssignInFlight = new Set();
+const avatarExplicitDefault = new Set();
+function pickRandomAvatarKey(existingAvatars) {
+  const keys = Object.keys(AVATARS);
+  const used = new Set(
+    Object.values(existingAvatars || {})
+      .map(v => AV_ALIAS[v] || v)
+      .filter(v => v && AVATARS[v])
+  );
+  const available = keys.filter(k => !used.has(k));
+  const pool = available.length ? available : keys;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function fallbackAvatar(id) {
+  const keys = Object.keys(AVATARS);
+  const str = String(id || "");
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+  return AVATARS[keys[hash % keys.length]];
+}
+function resetDefaultAvatarState() {
+  avatarAssignInFlight.clear();
+  avatarExplicitDefault.clear();
+}
+async function ensureDefaultAvatar(targetId) {
+  const uid = targetId || S.meId;
+  if (!uid || !S.currentWorkshop || !S.db || !S.settings) return;
+  const sessionKey = S.currentWorkshop + ":" + uid;
+  if (avatarExplicitDefault.has(sessionKey) || avatarAssignInFlight.has(sessionKey)) return;
+  const curAvatars = (S.settings && S.settings.avatars && typeof S.settings.avatars === "object") ? S.settings.avatars : {};
+  const raw = curAvatars[uid];
+  const hasValidPreset = typeof raw === "string" && (raw === "rotate" || raw.startsWith("img:") || !!AVATARS[AV_ALIAS[raw] || raw]);
+  if (hasValidPreset) return;
+
+  const picked = pickRandomAvatarKey(curAvatars);
+  const nextAvatars = Object.assign({}, curAvatars, { [uid]: picked });
+  avatarAssignInFlight.add(sessionKey);
+  try {
+    S.settings = Object.assign({}, S.settings, { avatars: nextAvatars });
+    await S.db.doc("team/settings").update({ avatars: nextAvatars });
+    if (typeof render === "function") render();
+  } catch (e) {
+    // Fallback rendering in avatar() still ensures no empty circle is shown
+  } finally {
+    avatarAssignInFlight.delete(sessionKey);
+  }
+}
 function avatar(id, cls) {
   const p = S.profiles[id], style = "box-shadow:0 0 0 2px " + ucol(id);
   const raw = S.settings && S.settings.avatars && S.settings.avatars[id];
@@ -582,7 +629,10 @@ function avatar(id, cls) {
   if (p && p.avatarUrl) {
     return h("img", { class: "av " + (cls || ""), src: p.avatarUrl, alt: "", style, title: pick ? pick.label : null });
   }
-  return h("span", { class: "av " + (cls || ""), style });
+  const fb = fallbackAvatar(id);
+  return h("svg", { class: "av " + (cls || ""), viewBox: "0 0 64 64", style, "aria-hidden": "true", title: fb.label },
+    h("use", { href: "#" + fb.symbol })
+  );
 }
 function renderAvList() {
   const box = $("av-list"); if (!box) return;
@@ -595,6 +645,9 @@ function renderAvList() {
         "button",
         { type: "button", class: "chip avpick", "aria-pressed": String(cur === entry[0]),
           onclick: async () => {
+            const sessionKey = (S.currentWorkshop || "") + ":" + (S.meId || "");
+            if (entry[0] === null) avatarExplicitDefault.add(sessionKey);
+            else avatarExplicitDefault.delete(sessionKey);
             const nextAvatars = Object.assign({}, (S.settings && S.settings.avatars) || {}, { [S.meId]: entry[0] });
             if (await write(() => S.db.doc("team/settings").update({ avatars: nextAvatars }))) {
               S.settings = Object.assign({}, S.settings || {}, { avatars: nextAvatars });
