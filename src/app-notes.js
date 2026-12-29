@@ -275,7 +275,7 @@ async function render() {
     for (const id of Object.keys(currentWorkshop && currentWorkshop.members || {})) ids.add(id);
     ids.delete(undefined); ids.delete(null);
     if (S.user && ids.size) S.profiles = await S.user.profiles([...ids]);
-    computeColors(); S.lastIds = ids; /* watchPings(); */ renderAvList(); renderPeople(ids); renderNewKinds(); renderFilters(); renderCards(); renderEvents(); renderSheetLive(); renderChat(false); renderChatBadge(); renderUpd();
+    computeColors(); S.lastIds = ids; watchPings(); renderAvList(); renderPeople(ids); renderNewKinds(); renderFilters(); renderCards(); renderEvents(); renderSheetLive(); renderChat(false); renderChatBadge(); renderUpd();
   } catch (e) {
     error("Render error:", e);
   }
@@ -487,7 +487,7 @@ function renderPeople(ids) {
         const at = out.at;
         if (seenAt && typeof seenAt === 'number' && at && typeof at === 'number' && seenAt >= at) {
           st = "gördü ✓";
-        } else if (seenAt) {
+        } else if (at) {
           st = "bekliyor…";
         }
       }

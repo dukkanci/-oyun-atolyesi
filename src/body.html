@@ -528,8 +528,9 @@
             <div class="prog">
               <span class="label">Oyunun durumu</span>
               <div class="pbar"><i id="upd-bar"></i></div>
+              <div class="phase-steps" id="upd-phase-steps" aria-label="Aşama ilerleyişi"></div>
               <div class="prow2">
-                <select class="field" id="upd-phase" aria-label="Aşama"><option value="fikir">Fikir aşaması</option><option value="prototip">Prototip</option><option value="alfa">Alfa</option><option value="beta">Beta</option><option value="yayin">Yayında</option></select>
+                <select class="field" id="upd-phase" aria-label="Aşama"><option value="fikir">Fikir aşaması</option><option value="prototip">Prototip aşaması</option><option value="alfa">Alfa aşaması</option><option value="beta">Beta aşaması</option><option value="yayin">Yayın aşaması</option></select>
                 <input type="range" id="upd-pct" min="0" max="100" step="5" value="0" aria-label="Tamamlanma yüzdesi">
                 <b class="mono" id="upd-pctv">%0</b>
               </div>
@@ -580,3 +581,14 @@
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 <div class="notifs" id="notifs" aria-live="polite"></div>
 <div class="pingbar" id="pingbar" role="alert" hidden></div>
+<div class="phase-celebration" id="phase-celebration" role="dialog" aria-modal="true" aria-labelledby="pc-title" hidden>
+  <div class="pc-backdrop" id="pc-backdrop"></div>
+  <div class="pc-card">
+    <div class="pc-confetti" id="pc-confetti" aria-hidden="true"></div>
+    <div class="pc-badge" id="pc-badge" aria-hidden="true">🎉</div>
+    <span class="pc-eyebrow">Aşama Tamamlandı</span>
+    <h3 class="pc-title" id="pc-title"></h3>
+    <p class="pc-sub" id="pc-sub"></p>
+    <div class="pc-actions" id="pc-actions"></div>
+  </div>
+</div>

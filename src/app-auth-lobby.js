@@ -766,6 +766,7 @@ async function initYjsCollaboration() {
 
   // Clean up any existing Firebase listeners
   cleanupFirebaseListeners();
+  S.liveSince = Date.now();
 
   // Create yjs client and connect
   S.yjsClient = new YjsClient(S.currentWorkshop, S.meId, S.username, ucol(S.meId));
@@ -792,6 +793,7 @@ async function initYjsCollaboration() {
 
   // Set up yjs observers
   setupYjsObservers();
+  watchPings();
 
   // Listen for connection status changes
   S.yjsClient.on('status', (status) => {
@@ -813,15 +815,18 @@ function initFirebaseListeners() {
   cleanupFirebaseListeners();
 
   S.liveSince = Date.now();
+  S.notesLoaded = false;
   S.notesUnsub = S.db.collection("notes").orderBy("updatedAt", "desc").limit(500).onSnapshot(snap => {
     const prev = S.notes;
     S.notes = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
     const news = detectNews(prev, S.notes);
+    S.notesLoaded = true;
     render().then(() => { if (news.length) { playSound(topSound(news)); news.slice(0, 3).forEach(notify); } });
   }, () => toast("Notlar yüklenemedi. Sayfayı yenile."));
 
   startJobs();
   startUpdates();
+  watchPings();
 
   if (!S.lsUnsub) S.lsUnsub = S.db.collection("lastseen").onSnapshot(s => {
     S.lastSeenOnline = Object.fromEntries(s.docs.map(d => [d.id, d.data().at]));
@@ -842,13 +847,15 @@ function initFirebaseListeners() {
 function cleanupFirebaseListeners() {
   if (S.notesUnsub) { S.notesUnsub(); S.notesUnsub = null; }
   if (S.chatUnsub) { S.chatUnsub(); S.chatUnsub = null; S.chat = []; S.chatIds = null; }
-  if (S.updUnsub) { S.updUnsub(); S.updUnsub = null; }
-  if (S.buildUnsub) { S.buildUnsub(); S.buildUnsub = null; }
+  if (S.updUnsub) { S.updUnsub(); S.updUnsub = null; S.updPrev = null; }
+  if (S.buildUnsub) { S.buildUnsub(); S.buildUnsub = null; S.buildPrev = null; }
   if (S.lsUnsub) { S.lsUnsub(); S.lsUnsub = null; }
   if (S.seenUnsub) { S.seenUnsub(); S.seenUnsub = null; }
   if (S.stkUnsub) { S.stkUnsub(); S.stkUnsub = null; }
   if (S.pingUnsub) { S.pingUnsub(); S.pingUnsub = null; }
-  if (S.jobsUnsub) { S.jobsUnsub(); S.jobsUnsub = null; }
+  if (typeof resetPings === "function") resetPings();
+  if (S.jobsUnsub) { S.jobsUnsub(); S.jobsUnsub = null; S.jobsPrev = null; }
+  S.notesLoaded = false;
 
   // Clear all Firestore listeners (deduplicated ones)
   clearAllFirestoreListeners();
@@ -873,10 +880,15 @@ function setupYjsObservers() {
       const idx = S.notes.findIndex(n => n.id === key);
       const noteObj = S.yjsStore.yMapToObject(value);
       noteObj.id = key;
+      const prevNote = idx >= 0 ? S.notes[idx] : null;
       if (idx >= 0) {
         S.notes[idx] = noteObj;
       } else {
         S.notes.unshift(noteObj);
+      }
+      if (S.yjsClient && S.yjsClient.status === 'synced') {
+        const news = detectNews(prevNote ? [prevNote] : [], [noteObj]);
+        if (news.length) { playSound(topSound(news)); news.slice(0, 3).forEach(notify); }
       }
     } else {
       // Deleted
@@ -887,17 +899,29 @@ function setupYjsObservers() {
 
   // Chat observer
   S.yjsStore.observeChat((key, value) => {
+    let isFresh = false;
+    let msgObj = null;
     if (value) {
       const idx = S.chat.findIndex(m => m.id === key);
-      const msgObj = S.yjsStore.yMapToObject(value);
+      msgObj = S.yjsStore.yMapToObject(value);
       msgObj.id = key;
       if (idx >= 0) {
         S.chat[idx] = msgObj;
       } else {
         S.chat.unshift(msgObj);
+        const floor = typeof liveFloor === "function" ? liveFloor() : (S.liveSince || 0) - 120000;
+        if (S.yjsClient && S.yjsClient.status === 'synced' && msgObj.a !== S.meId && typeof msgObj.at === "number" && msgObj.at > floor) isFresh = true;
       }
     } else {
       S.chat = S.chat.filter(m => m.id !== key);
+    }
+    if (isFresh && msgObj) {
+      playSound("chat");
+      const viewing = S.view === "chat" && !document.hidden;
+      if (!viewing) {
+        notify({ chat: true, by: msgObj.a, text: msgObj.poll ? "oylama başlattı 📊" : msgObj.sticker || msgObj.cst ? "sticker gönderdi" : msgObj.voice ? "sesli mesaj gönderdi 🎤" : (msgObj.files || []).length ? "dosya gönderdi" : (msgObj.imgs || []).length ? "fotoğraf gönderdi" : "mesaj gönderdi",
+          title: (msgObj.t || (msgObj.poll && msgObj.poll.q) || (msgObj.sticker && STICKERS[msgObj.sticker] ? STICKERS[msgObj.sticker].join(" ") : "") || ((msgObj.files || [])[0] || {}).name || "Fotoğraf").slice(0, 140) });
+      }
     }
     renderChat(false);
     renderChatBadge();
@@ -1294,10 +1318,10 @@ async function logout() {
     return;
   }
   ls.del("atolye-current-workshop");
+  cleanupFirebaseListeners();
+  S.notes = [];
   if (S.settingsUnsub) { S.settingsUnsub(); S.settingsUnsub = null; }
   if (S.globalWorkshopsUnsub) { S.globalWorkshopsUnsub(); S.globalWorkshopsUnsub = null; }
-  if (S.notesUnsub) { S.notesUnsub(); S.notesUnsub = null; S.notes = []; }
-  if (S.chatUnsub) { S.chatUnsub(); S.chatUnsub = null; S.chat = []; S.chatIds = null; }
   if (S.lobbyUnsub) { S.lobbyUnsub(); S.lobbyUnsub = null; }
   S.workshops = [];
   S.currentWorkshop = null;

@@ -1,7 +1,8 @@
 /* ---------- game progress + release notes ---------- */
 const UPD_TYPES = { ozellik: ["Yeni özellik", "gorev"], duzeltme: ["Hata düzeltme", "hata"], icerik: ["İçerik / hikâye", "hikaye"], denge: ["Denge / ayar", "mekanik"], gorsel: ["Görsel / ses", "sanat"], diger: ["Diğer", "fikir"] };
-const PHASES = { fikir: "Fikir aşaması", prototip: "Prototip", alfa: "Alfa", beta: "Beta", yayin: "Yayında" };
+const PHASES = { fikir: "Fikir aşaması", prototip: "Prototip aşaması", alfa: "Alfa aşaması", beta: "Beta aşaması", yayin: "Yayın aşaması" };
 const PHASE_ORDER = Object.keys(PHASES);
+let lastProgressKey = null;
 S.updates = []; S.updPrev = null; S.updSeen = Number(ls.get("atolye-upd-seen")) || 0;
 S.jobs = []; S.jobsPrev = null;
 function markUpdSeen() { S.updSeen = Date.now(); ls.set("atolye-upd-seen", String(S.updSeen)); }
@@ -10,7 +11,8 @@ function startJobs() {
   S.jobsUnsub = S.db.collection("jobs").orderBy("at", "desc").limit(200).onSnapshot(snap => {
     const prev = S.jobsPrev;
     S.jobs = snap.docs.map(d => Object.assign({ id: d.id }, d.data())).filter(j => typeof j.at === "number");
-    const fresh = prev ? S.jobs.filter(j => !prev.has(j.id) && j.a !== S.meId && j.at > S.liveSince) : [];
+    const floor = typeof liveFloor === "function" ? liveFloor() : (S.liveSince || 0) - 120000;
+    const fresh = prev ? S.jobs.filter(j => !prev.has(j.id) && j.a !== S.meId && j.at > floor) : [];
     S.jobsPrev = new Set(S.jobs.map(j => j.id));
     if (fresh.length) {
       playSound("new");
@@ -23,7 +25,8 @@ function startUpdates() {
   S.updUnsub = S.db.collection("updates").orderBy("at", "desc").limit(200).onSnapshot(snap => {
     const prev = S.updPrev;
     S.updates = snap.docs.map(d => Object.assign({ id: d.id }, d.data())).filter(u => typeof u.at === "number");
-    const fresh = prev ? S.updates.filter(u => !prev.has(u.id) && u.a !== S.meId && u.at > S.liveSince) : [];
+    const floor = typeof liveFloor === "function" ? liveFloor() : (S.liveSince || 0) - 120000;
+    const fresh = prev ? S.updates.filter(u => !prev.has(u.id) && u.a !== S.meId && u.at > floor) : [];
     S.updPrev = new Set(S.updates.map(u => u.id));
     if (S.view === "upd" && !document.hidden) markUpdSeen();
     if (fresh.length) {
@@ -41,7 +44,8 @@ function startBuilds() {
   S.buildUnsub = S.db.collection("builds").orderBy("at", "desc").limit(200).onSnapshot(snap => {
     const prev = S.buildPrev;
     S.builds = snap.docs.map(d => Object.assign({ id: d.id }, d.data())).filter(b => typeof b.at === "number");
-    const fresh = prev ? S.builds.filter(b => !prev.has(b.id) && b.a !== S.meId && b.at > S.liveSince) : [];
+    const floor = typeof liveFloor === "function" ? liveFloor() : (S.liveSince || 0) - 120000;
+    const fresh = prev ? S.builds.filter(b => !prev.has(b.id) && b.a !== S.meId && b.at > floor) : [];
     S.buildPrev = new Set(S.builds.map(b => b.id));
     if (fresh.length) {
       playSound("new");
@@ -138,13 +142,34 @@ function renderUpd() {
   const unread = S.updates.filter(u => u.a !== S.meId && u.at > S.updSeen).length;
   $("n-upd").hidden = !unread || S.view === "upd"; $("n-upd").textContent = unread;
   const p = (S.settings && S.settings.progress) || {};
+  const curPhase = PHASES[p.phase] ? p.phase : "fikir";
   const pct = Math.max(0, Math.min(100, Number(p.pct) || 0));
   $("upd-bar").style.width = pct + "%";
   if (document.activeElement !== $("upd-pct")) { $("upd-pct").value = pct; $("upd-pctv").textContent = "%" + pct; }
-  if (document.activeElement !== $("upd-phase")) $("upd-phase").value = p.phase || "fikir";
-  const curI = PHASE_ORDER.indexOf(PHASES[p.phase] ? p.phase : "fikir");
+  if (document.activeElement !== $("upd-phase")) $("upd-phase").value = curPhase;
+  const curI = PHASE_ORDER.indexOf(curPhase);
   for (const o of $("upd-phase").options) { const i = PHASE_ORDER.indexOf(o.value); o.disabled = i > curI + 1 || (i === curI + 1 && pct < 100); }
-  $("upd-pmeta").textContent = p.at ? (PHASES[p.phase] || "Fikir aşaması") + " · %" + pct + " · son güncelleyen " + who(p.by) + ", " + ago(p.at) : "Henüz durum girilmedi. Aşamayı ve yüzdeyi seç, herkes görsün.";
+  const stepsEl = $("upd-phase-steps");
+  if (stepsEl) {
+    stepsEl.replaceChildren();
+    PHASE_ORDER.forEach((key, idx) => {
+      const done = idx < curI || (idx === curI && pct >= 100);
+      const active = idx === curI;
+      if (idx > 0) stepsEl.append(h("span", { class: "ps-arrow", "aria-hidden": "true" }, "→"));
+      stepsEl.append(h("span", { class: "ps-item" + (done ? " done" : active ? " active" : "") },
+        done ? "✓ " : "", PHASES[key]));
+    });
+  }
+  $("upd-pmeta").textContent = p.at ? PHASES[curPhase] + " · %" + pct + " · son güncelleyen " + who(p.by) + ", " + ago(p.at) : "Henüz durum girilmedi. Aşamayı ve yüzdeyi seç, herkes görsün.";
+  const curKey = curPhase + ":" + pct;
+  if (p.at) {
+    if (lastProgressKey !== null && pct >= 100 && lastProgressKey !== curKey) {
+      lastProgressKey = curKey;
+      showPhaseCelebration(curPhase);
+    } else if (lastProgressKey === null || pct < 100) {
+      lastProgressKey = curKey;
+    }
+  }
   list.replaceChildren();
   if (!S.updates.length) list.append(h("div", { class: "empty" }, h("strong", {}, "Henüz güncelleme notu yok"),
     "Oyunda bir şey değiştiğinde soldan not ekle: sürüm, ne eklendi, ne düzeltildi. Ekip buradan takip eder."));
@@ -197,8 +222,80 @@ function updEditForm(u) {
   if (foc && /^ue-/.test(foc)) setSafeTimeout(() => { const el = $(foc); if (el) el.focus(); }, 0);
   return box;
 }
+function closePhaseCelebration() {
+  const modal = $("phase-celebration");
+  if (modal) modal.hidden = true;
+}
+function showPhaseCelebration(phaseKey) {
+  const modal = $("phase-celebration");
+  if (!modal || !PHASES[phaseKey]) return;
+  const label = PHASES[phaseKey];
+  const idx = PHASE_ORDER.indexOf(phaseKey);
+  const nextKey = idx >= 0 && idx < PHASE_ORDER.length - 1 ? PHASE_ORDER[idx + 1] : null;
+  const badge = $("pc-badge");
+  if (badge) badge.textContent = nextKey ? "🎉" : "🏆";
+  const title = $("pc-title");
+  if (title) title.textContent = "Tebrikler! " + label + "nı tamamladın!";
+  const sub = $("pc-sub");
+  if (sub) {
+    sub.textContent = nextKey
+      ? "Harika iş çıkardın! Şimdi " + PHASES[nextKey] + "na geçmeye hazırsın."
+      : "Büyük başarı! Oyunun tüm aşamalarını tamamladın ve yayına hazır!";
+  }
+  const conf = $("pc-confetti");
+  if (conf) {
+    conf.replaceChildren();
+    const colors = ["#f2b705", "#2a9d8f", "#e76f51", "#457b9d", "#e63946", "#8ab17d"];
+    for (let i = 0; i < 24; i++) {
+      const piece = h("i", {
+        class: "pc-piece",
+        style: `left:${(i * 4.2 + (i % 3) * 1.4).toFixed(1)}%;background:${colors[i % colors.length]};animation-delay:${(i % 8) * 0.08}s;--dx:${((i % 2 ? 1 : -1) * (12 + (i % 5) * 9))}px;--rot:${(i % 2 ? 1 : -1) * (180 + (i % 4) * 90)}deg`
+      });
+      conf.append(piece);
+    }
+  }
+  const actions = $("pc-actions");
+  if (actions) {
+    actions.replaceChildren();
+    if (nextKey) {
+      actions.append(
+        h("button", {
+          class: "btn primary",
+          type: "button",
+          onclick: () => {
+            closePhaseCelebration();
+            saveProgress({ phase: nextKey, pct: 0 });
+          }
+        }, PHASES[nextKey] + "na geç →"),
+        h("button", { class: "btn ghost", type: "button", onclick: closePhaseCelebration }, "Burada kal")
+      );
+    } else {
+      actions.append(h("button", { class: "btn primary", type: "button", onclick: closePhaseCelebration }, "Harika!"));
+    }
+  }
+  modal.hidden = false;
+  if (typeof playSound === "function") playSound("done");
+}
+if ($("pc-backdrop")) addSafeListener($("pc-backdrop"), "click", closePhaseCelebration, {}, "pc-backdrop-click");
+addSafeListener(document, "keydown", e => {
+  const modal = $("phase-celebration");
+  if (e.key === "Escape" && modal && !modal.hidden) closePhaseCelebration();
+}, {}, "pc-escape-close");
 async function saveProgress(patch) {
-  if (await write(() => S.db.doc("team/settings").update({ progress: Object.assign({ at: Date.now(), by: S.meId }, patch) }))) toast("Oyunun durumu güncellendi");
+  const prev = (S.settings && S.settings.progress) || {};
+  const prevPhase = PHASES[prev.phase] ? prev.phase : "fikir";
+  const prevPct = Number(prev.pct) || 0;
+  const next = Object.assign({ phase: "fikir", pct: 0 }, prev, patch, { at: Date.now(), by: S.meId });
+  if (!PHASES[next.phase]) next.phase = "fikir";
+  next.pct = Math.max(0, Math.min(100, Number(next.pct) || 0));
+  if (await write(() => S.db.doc("team/settings").update({ progress: next }))) {
+    const completed = next.pct >= 100 && (prevPhase !== next.phase || prevPct < 100);
+    lastProgressKey = next.phase + ":" + next.pct;
+    S.settings = Object.assign({}, S.settings || {}, { progress: next });
+    renderUpd();
+    if (completed) showPhaseCelebration(next.phase);
+    else toast("Oyunun durumu güncellendi");
+  }
 }
 addSafeListener($("upd-pct"), "input", e => { $("upd-pctv").textContent = "%" + e.target.value; $("upd-bar").style.width = e.target.value + "%"; }, {}, 'upd-pct-input');
 addSafeListener($("upd-pct"), "change", e => saveProgress({ pct: Number(e.target.value) }), {}, 'upd-pct-change');

@@ -1,24 +1,46 @@
 /* ---------- notifications & sound ---------- */
 let audioCtx = null;
 S.sound = ls.get("atolye-sound") !== "off";
+const liveFloor = () => (S.liveSince || 0) - 120000;
 function unlockAudio() {
   try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === "suspended") audioCtx.resume();
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended" && typeof audioCtx.resume === "function") {
+      audioCtx.resume().catch(() => {});
+    }
   } catch (e) {}
 }
-for (const ev of ["pointerdown", "keydown"]) addSafeListener(document, ev, unlockAudio, { capture: true }, 'audio-unlock-' + ev);
+function ensureAudioRunning(fn) {
+  try {
+    if (!audioCtx) unlockAudio();
+    if (!audioCtx) return;
+    if (audioCtx.state === "running") {
+      fn(audioCtx);
+    } else if (audioCtx.state === "suspended" && typeof audioCtx.resume === "function") {
+      audioCtx.resume().then(() => {
+        if (audioCtx && audioCtx.state === "running") fn(audioCtx);
+      }).catch(() => {});
+    }
+  } catch (e) {}
+}
+for (const ev of ["pointerdown", "touchstart", "click", "keydown"]) addSafeListener(document, ev, unlockAudio, { capture: true }, 'audio-unlock-' + ev);
+addSafeListener(window, "focus", unlockAudio, {}, "audio-unlock-focus");
+addSafeListener(document, "visibilitychange", () => { if (!document.hidden) unlockAudio(); }, {}, "audio-unlock-vis");
 function chime() {
-  if (!S.sound || !audioCtx || audioCtx.state !== "running") return;
-  const t0 = audioCtx.currentTime;
-  [[880, 0], [1318.5, 0.12]].forEach(([f, d]) => {
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type = "sine"; o.frequency.value = f;
-    g.gain.setValueAtTime(0.0001, t0 + d);
-    g.gain.exponentialRampToValueAtTime(0.25, t0 + d + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.45);
-    o.connect(g).connect(audioCtx.destination);
-    o.start(t0 + d); o.stop(t0 + d + 0.5);
+  if (!S.sound) return;
+  ensureAudioRunning(ctx => {
+    const t0 = ctx.currentTime;
+    [[880, 0], [1318.5, 0.12]].forEach(([f, d]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + d);
+      g.gain.exponentialRampToValueAtTime(0.25, t0 + d + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.45);
+      o.connect(g).connect(ctx.destination);
+      o.start(t0 + d); o.stop(t0 + d + 0.5);
+    });
   });
 }
 const SOUNDS = {
@@ -34,26 +56,28 @@ const SOUNDS = {
   ping:  { label: "Durtme",        fn: force => pingSound(force) }
 };
 function playSound(k, force) {
-  if ((!S.sound && !force) || !audioCtx || audioCtx.state !== "running") return;
+  if (!S.sound && !force) return;
   const s = SOUNDS[k] || SOUNDS.new;
   if (s.fn) return s.fn(force);
-  const t0 = audioCtx.currentTime, vol = s.vol || .25;
-  for (const [f, d, dur, f2] of s.notes) {
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type = s.wave;
-    o.frequency.setValueAtTime(f, t0 + d);
-    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d + dur);
-    g.gain.setValueAtTime(0.0001, t0 + d);
-    g.gain.exponentialRampToValueAtTime(vol, t0 + d + 0.015);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + dur);
-    o.connect(g).connect(audioCtx.destination);
-    o.start(t0 + d); o.stop(t0 + d + dur + 0.05);
-  }
+  ensureAudioRunning(ctx => {
+    const t0 = ctx.currentTime, vol = s.vol || .25;
+    for (const [f, d, dur, f2] of s.notes) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = s.wave;
+      o.frequency.setValueAtTime(f, t0 + d);
+      if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d + dur);
+      g.gain.setValueAtTime(0.0001, t0 + d);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + d + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + dur);
+      o.connect(g).connect(ctx.destination);
+      o.start(t0 + d); o.stop(t0 + d + dur + 0.05);
+    }
+  });
 }
 const PRIO = ["done", "yes", "no", "new", "reply", "work", "edit"];
 const topSound = items => PRIO.find(p => items.some(i => i.snd === p)) || "new";
 for (const [k, s] of Object.entries(SOUNDS)) $("snd-list").append(h("button", { type: "button", class: "chip",
-  onclick: () => { unlockAudio(); setSafeTimeout(() => playSound(k, true), 30); } }, "▶ " + s.label));
+  onclick: () => { unlockAudio(); playSound(k, true); } }, "▶ " + s.label));
 
 function renderSoundBtn() {
   const b = $("btn-sound");
@@ -62,39 +86,40 @@ function renderSoundBtn() {
 }
 addSafeListener($("btn-sound"), "click", () => {
   S.sound = !S.sound; ls.set("atolye-sound", S.sound ? "on" : "off");
-  renderSoundBtn(); unlockAudio(); setSafeTimeout(chime, 30);
+  renderSoundBtn(); unlockAudio(); chime();
 }, {}, 'btn-sound-click');
 renderSoundBtn();
 
 function detectNews(prev, next) {
-  if (!S.meId) return [];
+  if (!S.meId || S.notesLoaded === false) return [];
+  const floor = liveFloor();
   const old = new Map(prev.map(n => [n.id, n]));
   const out = [];
   for (const n of next) {
     const o = old.get(n.id);
     if (!o) {
-      if (n.author !== S.meId && n.createdAt > S.liveSince) out.push({ by: n.author, snd: "new", text: "yeni not ekledi", id: n.id, title: n.title, kind: n.kind });
+      if (n.author !== S.meId && n.createdAt > floor) out.push({ by: n.author, snd: "new", text: "yeni not ekledi", id: n.id, title: n.title, kind: n.kind });
       continue;
     }
     for (const [uid, val] of Object.entries(n.working || {})) {
       const ow = (o.working || {})[uid];
-      if (uid !== S.meId && val && val.at > S.liveSince && (!ow || ow.at !== val.at))
+      if (uid !== S.meId && val && val.at > floor && (!ow || ow.at !== val.at))
         out.push({ by: uid, snd: "work", text: "bu konuyla ilgilenmeye başladı ⚒", id: n.id, title: n.title, kind: n.kind });
     }
     for (const [k, m] of Object.entries(n.rvotes || {})) for (const [uid, val] of Object.entries(m || {})) {
       const orv = ((o.rvotes || {})[k] || {})[uid];
-      if (uid !== S.meId && val && val.at > S.liveSince && (!orv || orv.at !== val.at))
+      if (uid !== S.meId && val && val.at > floor && (!orv || orv.at !== val.at))
         out.push({ by: uid, snd: val.v, text: val.v === "yes" ? "bir yorumu onayladı ✓" : "bir yorumu reddetti ✕", id: n.id, title: n.title, kind: n.kind });
     }
     for (const [uid, val] of Object.entries(n.votes || {})) {
       const ov = (o.votes || {})[uid];
-      if (uid !== S.meId && val && val.at > S.liveSince && (!ov || ov.at !== val.at))
+      if (uid !== S.meId && val && val.at > floor && (!ov || ov.at !== val.at))
         out.push({ by: uid, snd: val.v, text: val.v === "yes" ? "fikre onay verdi ✓" : "fikri reddetti ✕", id: n.id, title: n.title, kind: n.kind });
     }
     if (n.updatedAt === o.updatedAt) continue;
-    const fresh = (n.replies || []).slice((o.replies || []).length).filter(r => r.a !== S.meId && r.at > S.liveSince);
+    const fresh = (n.replies || []).slice((o.replies || []).length).filter(r => r.a !== S.meId && r.at > floor);
     if (fresh.length) out.push({ by: fresh[fresh.length - 1].a, snd: "reply", text: "yanıt yazdı", id: n.id, title: n.title, kind: n.kind, quote: fresh[fresh.length - 1].t });
-    else if (n.updatedBy !== S.meId && n.updatedAt > S.liveSince) out.push({ by: n.updatedBy, snd: n.status === "bitti" && o.status !== "bitti" ? "done" : "edit", text: n.status === "bitti" && o.status !== "bitti" ? "notu bitirdi ✓" : "notu güncelledi", id: n.id, title: n.title, kind: n.kind });
+    else if (n.updatedBy !== S.meId && n.updatedAt > floor) out.push({ by: n.updatedBy, snd: n.status === "bitti" && o.status !== "bitti" ? "done" : "edit", text: n.status === "bitti" && o.status !== "bitti" ? "notu bitirdi ✓" : "notu güncelledi", id: n.id, title: n.title, kind: n.kind });
   }
   return out;
 }
@@ -110,38 +135,65 @@ function notify(item) {
 }
 
 /* ---------- ping ("durt") ---------- */
-S.pingSubs = {}; S.pingOut = {}; S.pingIn = null;
+S.pingSubs = {}; S.pingOut = {}; S.pingIn = null; S.pingInLoaded = false;
 let lastPingAt = 0;
-function pingSound() {
-  if ((!S.sound && !arguments[0]) || !audioCtx || audioCtx.state !== "running") return;
-  const t0 = audioCtx.currentTime;
-  [[660, 0], [660, .18], [990, .36], [660, .85], [660, 1.03], [990, 1.21]].forEach(([f, d]) => {
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type = "square"; o.frequency.value = f;
-    g.gain.setValueAtTime(0.0001, t0 + d);
-    g.gain.exponentialRampToValueAtTime(0.16, t0 + d + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.15);
-    o.connect(g).connect(audioCtx.destination);
-    o.start(t0 + d); o.stop(t0 + d + 0.17);
+function resetPings() {
+  for (const unsub of Object.values(S.pingSubs || {})) {
+    try { if (typeof unsub === "function") unsub(); } catch (e) {}
+  }
+  S.pingSubs = {};
+  S.pingOut = {};
+  S.pingIn = null;
+  S.pingInLoaded = false;
+  lastPingAt = 0;
+  const box = $("pingbar");
+  if (box) { box.hidden = true; box.replaceChildren(); }
+}
+function pingSound(force) {
+  if (!S.sound && !force) return;
+  ensureAudioRunning(ctx => {
+    const t0 = ctx.currentTime;
+    [[660, 0], [660, .18], [990, .36], [660, .85], [660, 1.03], [990, 1.21]].forEach(([f, d]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "square"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + d);
+      g.gain.exponentialRampToValueAtTime(0.16, t0 + d + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.15);
+      o.connect(g).connect(ctx.destination);
+      o.start(t0 + d); o.stop(t0 + d + 0.17);
+    });
   });
 }
 async function sendPing(to, noteId) {
+  unlockAudio();
   const last = S.pingOut[to];
   if (last && last.from === S.meId && Date.now() - last.at < 10000) { toast("Az önce dürttün, biraz bekle"); return; }
   const n = noteId ? S.notes.find(x => x.id === noteId) : null;
-  if (await write(() => S.db.doc("pings/" + to).set({ from: S.meId, at: Date.now(), note: noteId || null, title: n ? n.title : null, seenAt: null })))
+  const payload = { from: S.meId, at: Date.now(), note: noteId || null, title: n ? n.title : null, seenAt: null };
+  if (await write(() => S.db.doc("pings/" + to).set(payload))) {
+    S.pingOut[to] = Object.assign({ id: to }, payload);
+    renderPeople(S.lastIds || new Set());
     toast(who(to) + " dürtüldü");
+  }
 }
 async function ackPing() {
+  const seenAt = Math.max(Date.now(), (S.pingIn && typeof S.pingIn.at === "number" ? S.pingIn.at : 0));
+  if (S.pingIn) S.pingIn = Object.assign({}, S.pingIn, { seenAt });
   $("pingbar").hidden = true;
-  await write(() => S.db.doc("pings/" + S.meId).update({ seenAt: Date.now() }));
+  await write(() => S.db.doc("pings/" + S.meId).update({ seenAt }));
 }
-function renderPingIn() {
+function renderPingIn(isInitial) {
   const p = S.pingIn, box = $("pingbar");
   const active = !!(p && p.from && p.from !== S.meId && !(p.seenAt && p.seenAt >= p.at));
   box.hidden = !active;
   if (!active) return;
-  if (p.at > lastPingAt) { if (p.at > S.liveSince) pingSound(); lastPingAt = p.at; }
+  if (isInitial) {
+    lastPingAt = p.at || 0;
+    if (p.at > liveFloor()) pingSound();
+  } else if (p.at && p.at !== lastPingAt) {
+    lastPingAt = p.at;
+    pingSound();
+  }
   box.replaceChildren(avatar(p.from),
     h("div", { class: "pt" }, h("div", {}, nameEl(p.from), " seni dürttü, cevap bekliyor"),
       h("div", { class: "ps" }, (p.title ? "“" + p.title + "” · " : "") + ago(p.at))),
@@ -151,9 +203,14 @@ function renderPingIn() {
 function watchPings() {
   if (!S.db || !S.meId) return;
   if (!S.pingSubs[S.meId]) S.pingSubs[S.meId] = S.db.doc("pings/" + S.meId).onSnapshot(s => {
-    S.pingIn = s.exists ? s.data() : null; renderPingIn();
+    const isInitial = !S.pingInLoaded;
+    S.pingInLoaded = true;
+    S.pingIn = s.exists ? s.data() : null;
+    renderPingIn(isInitial);
   }, () => {});
-  for (const id of S.colorOrder || []) if (id !== S.meId && !S.pingSubs[id])
+  const others = new Set([...(S.colorOrder || []), ...(S.lastIds || [])]);
+  others.delete(S.meId); others.delete(null); others.delete(undefined);
+  for (const id of others) if (!S.pingSubs[id])
     S.pingSubs[id] = S.db.doc("pings/" + id).onSnapshot(s => {
       const prev = S.pingOut[id], cur = s.exists ? s.data() : null;
       S.pingOut[id] = cur;
@@ -220,7 +277,8 @@ function onChat(snap) {
   const prev = S.chatIds;
   S.chat = snap.docs.map(d => Object.assign({ id: d.id }, d.data())).filter(m => typeof m.at === "number").reverse();
   if (prev) {
-    const fresh = S.chat.filter(m => !prev.has(m.id) && m.a !== S.meId && m.at > S.liveSince);
+    const floor = liveFloor();
+    const fresh = S.chat.filter(m => !prev.has(m.id) && m.a !== S.meId && m.at > floor);
     const viewing = S.view === "chat" && !document.hidden;
     if (fresh.length) {
       playSound("chat");

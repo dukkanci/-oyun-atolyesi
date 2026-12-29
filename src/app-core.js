@@ -232,13 +232,23 @@ function appPrompt(message, { title = 'Bilgi gir', placeholder = '', confirmText
   });
 }
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+const SVG_TAGS = new Set(["svg", "use", "path", "circle", "ellipse", "rect", "polygon", "polyline", "line", "g"]);
 function h(tag, attrs, ...kids) {
-  const el = document.createElement(tag);
+  const isSvg = SVG_TAGS.has(tag);
+  const el = isSvg ? document.createElementNS(SVG_NS, tag) : document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
     if (v == null || v === false) continue;
-    if (k === "class") el.className = v;
+    if (k === "class") {
+      if (isSvg) el.setAttribute("class", v);
+      else el.className = v;
+    }
     else if (k === "style") el.style.cssText = v;
     else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (isSvg && k === "href") {
+      el.setAttribute("href", v);
+      el.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", v);
+    }
     else el.setAttribute(k, v === true ? "" : v);
   }
   for (const c of kids.flat()) if (c != null && c !== false) el.append(c instanceof Node ? c : String(c));
@@ -565,7 +575,7 @@ function avatar(id, cls) {
     return assetElement("img", customId, { class: "av " + (cls || ""), alt: "", style, title: pick ? pick.label : null });
   }
   if (pick && pick.symbol) {
-    return h("svg", { class: "av " + (cls || ""), style, "aria-hidden": "true", title: pick.label },
+    return h("svg", { class: "av " + (cls || ""), viewBox: "0 0 64 64", style, "aria-hidden": "true", title: pick.label },
       h("use", { href: "#" + pick.symbol })
     );
   }
@@ -585,11 +595,15 @@ function renderAvList() {
         "button",
         { type: "button", class: "chip avpick", "aria-pressed": String(cur === entry[0]),
           onclick: async () => {
-            if (await write(() => S.db.doc("team/settings").update({ avatars: { [S.meId]: entry[0] } })))
+            const nextAvatars = Object.assign({}, (S.settings && S.settings.avatars) || {}, { [S.meId]: entry[0] });
+            if (await write(() => S.db.doc("team/settings").update({ avatars: nextAvatars }))) {
+              S.settings = Object.assign({}, S.settings || {}, { avatars: nextAvatars });
+              render();
               toast("Profil fotoğrafı güncellendi");
+            }
           }
         },
-      entry[1].symbol ? h("svg", { class: "avpick-svg", "aria-hidden": "true" }, h("use", { href: "#" + entry[1].symbol })) : null,
+      entry[1].symbol ? h("svg", { class: "avpick-svg", viewBox: "0 0 64 64", "aria-hidden": "true" }, h("use", { href: "#" + entry[1].symbol })) : null,
       entry[1].label
     )
     )
@@ -600,8 +614,14 @@ function renderAvList() {
       const f = inp.files[0]; inp.value = "";
       if (!f) return;
       const got = await uploadMedia([f], { set textContent(v) { if (v) toast(v); } });
-      if (got.images[0] && await write(() => S.db.doc("team/settings").update({ avatars: { [S.meId]: "img:" + got.images[0] } })))
-        toast("Profil fotoğrafın güncellendi");
+      if (got.images[0]) {
+        const nextAvatars = Object.assign({}, (S.settings && S.settings.avatars) || {}, { [S.meId]: "img:" + got.images[0] });
+        if (await write(() => S.db.doc("team/settings").update({ avatars: nextAvatars }))) {
+          S.settings = Object.assign({}, S.settings || {}, { avatars: nextAvatars });
+          render();
+          toast("Profil fotoğrafın güncellendi");
+        }
+      }
     });
     const mine = typeof rawCur === "string" && rawCur.startsWith("img:");
     box.append(h("label", { class: "chip avpick", for: "av-file", "aria-pressed": String(mine), style: "cursor:pointer" },
