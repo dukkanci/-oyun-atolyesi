@@ -328,12 +328,119 @@ addSafeListener($("f-upd"), "submit", async e => {
 /* ---------- settings ---------- */
 // Every workshop has an invite token; entering from the public lobby requires it.
 
+function isWorkshopCreator(workshop) {
+  if (!workshop || !S.meId) return false;
+  return workshop.createdBy === S.meId || workshop.isCreator === true;
+}
+
+function canManageInviteCode(workshop) {
+  return isWorkshopCreator(workshop) || S.isGlobalAdmin === true;
+}
+
+function showInviteCustomError(msg) {
+  const errEl = $("inv-custom-err");
+  if (!errEl) return;
+  errEl.textContent = msg || "";
+  errEl.hidden = !msg;
+}
+
+function validateCustomInviteCode(raw) {
+  const code = String(raw || "").trim().toLowerCase();
+  if (code.length !== 12) {
+    return { ok: false, code, error: "Davet kodu tam 12 haneli olmalıdır." };
+  }
+  if (!/^[a-z0-9]{12}$/.test(code)) {
+    return { ok: false, code, error: "Davet kodu yalnızca İngilizce harf (a-z) ve rakam (0-9) içerebilir." };
+  }
+  return { ok: true, code, error: "" };
+}
+
+function syncInviteSettings(workshop) {
+  const current = workshop || S.workshops.find(item => item.id === S.currentWorkshop && !item.isDeleted);
+  const valEl = $("inv-link-value");
+  if (valEl) valEl.textContent = current?.inviteToken || "";
+  const canEdit = canManageInviteCode(current);
+  const genBtn = $("btn-generate-invite");
+  const customWrap = $("inv-custom-wrap");
+  const nonCreatorHint = $("inv-noncreator-hint");
+  if (genBtn) genBtn.hidden = !canEdit;
+  if (customWrap) customWrap.hidden = !canEdit;
+  if (nonCreatorHint) nonCreatorHint.hidden = !current || canEdit;
+  showInviteCustomError("");
+}
+
+function mapInviteUpdateError(err) {
+  const msg = String(err?.message || err || "");
+  if (msg.includes("only_creator_can_change_invite")) return "Davet kodunu yalnızca atölye kurucusu değiştirebilir.";
+  if (msg.includes("invite_code_already_used")) return "Bu davet kodu başka bir atölyede kullanılıyor. Farklı bir kod deneyin.";
+  if (msg.includes("invalid_invite_code_format")) return "Davet kodu yalnızca harf ve rakam içeren tam 12 haneli olmalıdır.";
+  return "";
+}
+
+async function updateWorkshopInviteCode(newCode, successMsg) {
+  const workshop = S.workshops.find(w => w.id === S.currentWorkshop && !w.isDeleted);
+  if (!workshop) { toast("Önce bir atölye açın."); return false; }
+  if (!canManageInviteCode(workshop)) {
+    const msg = "Davet kodunu yalnızca atölye kurucusu değiştirebilir.";
+    showInviteCustomError(msg);
+    toast(msg);
+    return false;
+  }
+  const checked = validateCustomInviteCode(newCode);
+  if (!checked.ok) {
+    showInviteCustomError(checked.error);
+    toast(checked.error);
+    return false;
+  }
+  const code = checked.code;
+  showInviteCustomError("");
+
+  if (S.db && S.db.collection) {
+    try {
+      const existing = await S.db.collection("workshops").where("inviteToken", "==", code).get();
+      const taken = existing && Array.isArray(existing.docs) && existing.docs.some(doc => {
+        if (doc.id === workshop.id) return false;
+        const data = typeof doc.data === "function" ? doc.data() : null;
+        return !(data && data.isDeleted);
+      });
+      if (taken) {
+        const msg = "Bu davet kodu başka bir atölyede kullanılıyor. Farklı bir kod deneyin.";
+        showInviteCustomError(msg);
+        toast(msg);
+        return false;
+      }
+    } catch (e) {
+      warn("Invite uniqueness pre-check failed:", e);
+    }
+  }
+
+  let saved = false;
+  try {
+    await S.db.collection("workshops").doc(workshop.id).update({ inviteToken: code });
+    saved = true;
+  } catch (e) {
+    const mapped = mapInviteUpdateError(e);
+    const msg = mapped || "Davet kodu kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin.";
+    showInviteCustomError(msg);
+    toast(msg);
+    warn("Invite update failed:", e);
+    return false;
+  }
+  if (!saved) return false;
+  workshop.inviteToken = code;
+  const valEl = $("inv-link-value");
+  if (valEl) valEl.textContent = code;
+  const customIn = $("inv-custom-input");
+  if (customIn) customIn.value = "";
+  toast(successMsg || "Davet kodu güncellendi.");
+  return true;
+}
+
 addSafeListener($("btn-settings"), "click", () => {
   const pop = $("pop-settings"); pop.hidden = !pop.hidden;
   $("btn-settings").setAttribute("aria-expanded", String(!pop.hidden));
   if (!pop.hidden) {
-    const workshop = S.workshops.find(item => item.id === S.currentWorkshop);
-    $("inv-link-value").textContent = workshop?.inviteToken || "";
+    syncInviteSettings();
   }
 }, {}, 'btn-settings-click');
 addSafeListener(document, "click", e => {
@@ -345,13 +452,26 @@ addSafeListener($("f-game"), "submit", async e => {
 }, {}, 'f-game-submit');
 
 addSafeListener($("btn-generate-invite"), "click", async () => {
-  const workshop = S.workshops.find(w => w.id === S.currentWorkshop && !w.isDeleted);
-  if (!workshop) { toast("Önce bir atölye açın."); return; }
   const inviteToken = crypto.randomUUID().replace(/-/g, "").slice(0, 12);
-  if (await write(() => S.db.collection("workshops").doc(workshop.id).update({ inviteToken }))) {
-    $("inv-link-value").textContent = inviteToken;
-  }
+  await updateWorkshopInviteCode(inviteToken, "Yeni rastgele davet kodu oluşturuldu.");
 }, {}, 'generate-invite');
+if ($("btn-save-invite")) {
+  addSafeListener($("btn-save-invite"), "click", async () => {
+    const input = $("inv-custom-input");
+    await updateWorkshopInviteCode(input ? input.value : "", "Özel davet kodu kaydedildi.");
+  }, {}, 'save-custom-invite');
+}
+if ($("inv-custom-input")) {
+  addSafeListener($("inv-custom-input"), "input", () => {
+    showInviteCustomError("");
+  }, {}, 'custom-invite-input');
+  addSafeListener($("inv-custom-input"), "keydown", async e => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      await updateWorkshopInviteCode(e.target.value, "Özel davet kodu kaydedildi.");
+    }
+  }, {}, 'custom-invite-keydown');
+}
 addSafeListener($("btn-copy-invite"), "click", async () => {
   const inviteToken = $("inv-link-value").textContent.trim();
   if (!inviteToken) { toast("Önce davet kodu oluşturun."); return; }
@@ -387,9 +507,9 @@ addSafeListener($("collab-toggle"), "change", async () => {
   const collabHint = $("collab-hint");
 
   if (enabled) {
-    // Check if user is workshop owner/admin
-    if (!S.isAdmin) {
-      toast("Sadece atölye sahibi işbirlikli modu açabilir.");
+    // Check if user is workshop owner or global admin
+    if (!S.isAdmin && !S.isGlobalAdmin) {
+      toast("Sadece atölye sahibi veya yönetici işbirlikli modu açabilir.");
       $("collab-toggle").checked = false;
       return;
     }
@@ -416,41 +536,114 @@ addSafeListener(document, "click", e => {
 function showUserListModal() {
   const workshop = S.workshops.find(item => item.id === S.currentWorkshop);
   const members = workshop && workshop.members || {};
-  const isCreator = !!workshop && workshop.createdBy === S.meId;
+  const isCreator = isWorkshopCreator(workshop);
+  const isAdmin = S.isGlobalAdmin === true;
+  const canRemove = isCreator || isAdmin;
   const users = Object.keys(members).map(id => ({
     id,
     name: id === S.meId
       ? S.username || "Sen"
       : S.profiles[id]?.name || "Arkadaşın " + String(id).slice(0, 8),
-    isCurrent: id === S.meId
+    isCurrent: id === S.meId,
+    isCreator: !!workshop && workshop.createdBy === id
   }));
 
   const existing = document.getElementById("user-list-modal");
   if (existing) existing.remove();
 
-  // Modal oluştur
-  const modal = document.createElement("dialog");
-  modal.id = "user-list-modal";
-  modal.className = "modal-overlay";
-  modal.setAttribute("aria-label", "Kullanıcı Listesi");
-  modal.innerHTML = `
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Kullanıcı Listesi</h3>
-        <button class="modal-close" type="button" aria-label="Kapat">×</button>
-      </div>
-      <div class="modal-body">
-        ${users.length === 0
-          ? '<p class="empty">Atölye üyesi bulunamadı.</p>'
-          : users.map(u => `
-            <div class="user-item" data-id="${escapeHtml(u.id)}">
-              <span class="user-name">${escapeHtml(u.name)}${u.isCurrent ? ' (Sen)' : ''}</span>
-              ${isCreator && !u.isCurrent ? `<button class="btn danger btn-sm user-remove" type="button" data-id="${escapeHtml(u.id)}" title="Kullanıcıyı çıkar">Çıkar</button>` : ''}
-            </div>
-          `).join('')}
-      </div>
-    </div>
-  `;
+  const body = h("div", { class: "modal-body" });
+  if (users.length === 0) {
+    body.append(h("p", { class: "empty" }, "Atölye üyesi bulunamadı."));
+  } else {
+    for (const u of users) {
+      const actions = h("div", { class: "user-item-actions" });
+      if (canRemove && !u.isCurrent) {
+        actions.append(h("button", {
+          class: "btn danger btn-sm user-remove",
+          type: "button",
+          title: "Kullanıcıyı çıkar",
+          onclick: async e => {
+            const btn = e.currentTarget;
+            const confirmed = await appConfirm("Bu kullanıcıyı atölyeden çıkarmak istediğinizden emin misiniz?", {
+              title: "Kullanıcıyı Çıkar",
+              confirmText: "Çıkar",
+              danger: true
+            });
+            if (!confirmed) return;
+            btn.disabled = true;
+            if (await removeWorkshopMember(u.id)) {
+              closeModal();
+              showUserListModal();
+            } else {
+              btn.disabled = false;
+            }
+          }
+        }, "Çıkar"));
+      }
+      if (isAdmin && !u.isCurrent) {
+        actions.append(h("button", {
+          class: "btn danger btn-sm",
+          type: "button",
+          title: "Bu lobiden yasakla",
+          onclick: async e => {
+            const btn = e.currentTarget;
+            const ok = await appConfirm(`${u.name} kullanıcısı bu atölyeden yasaklansın mı? Tekrar katılamaz.`, {
+              title: "Lobiden Yasakla",
+              confirmText: "Yasakla",
+              danger: true
+            });
+            if (!ok) return;
+            btn.disabled = true;
+            if (await banUserAsAdmin(u.id, S.currentWorkshop, "Yönetici tarafından yasaklandı")) {
+              closeModal();
+              showUserListModal();
+            } else {
+              btn.disabled = false;
+            }
+          }
+        }, "Yasakla"));
+        actions.append(h("button", {
+          class: "btn danger btn-sm",
+          type: "button",
+          title: "Tüm atölyelerden yasakla",
+          onclick: async e => {
+            const btn = e.currentTarget;
+            const ok = await appConfirm(`${u.name} kullanıcısı TÜM atölyelerden yasaklansın mı?`, {
+              title: "Genel Yasakla",
+              confirmText: "Genel Yasakla",
+              danger: true
+            });
+            if (!ok) return;
+            btn.disabled = true;
+            if (await banUserAsAdmin(u.id, null, "Yönetici tarafından genel olarak yasaklandı")) {
+              closeModal();
+              showUserListModal();
+            } else {
+              btn.disabled = false;
+            }
+          }
+        }, "Genel Yasakla"));
+      }
+      body.append(h("div", { class: "user-item", "data-id": u.id },
+        h("div", { class: "user-item-info" },
+          h("span", { class: "user-name" }, u.name + (u.isCurrent ? " (Sen)" : "")),
+          u.isCreator ? h("span", { class: "admin-badge creator" }, "Kurucu") : null
+        ),
+        actions
+      ));
+    }
+  }
+
+  const closeBtn = h("button", { class: "modal-close", type: "button", "aria-label": "Kapat" }, "×");
+  const modal = h("dialog", { id: "user-list-modal", class: "modal-overlay", "aria-label": "Kullanıcı Listesi" },
+    h("div", { class: "modal" },
+      h("div", { class: "modal-header" },
+        h("h3", {}, "Kullanıcı Listesi"),
+        closeBtn
+      ),
+      body
+    )
+  );
 
   document.body.appendChild(modal);
   if (typeof modal.showModal === "function") modal.showModal();
@@ -464,47 +657,27 @@ function showUserListModal() {
     clearListeners('user-list-esc');
   };
 
-  // Kapatma olayları
-  addSafeListener(modal.querySelector(".modal-close"), "click", closeModal, {}, 'modal-close-btn');
+  addSafeListener(closeBtn, "click", closeModal, {}, 'modal-close-btn');
   addSafeListener(modal, "click", e => { if (e.target === modal) closeModal(); }, {}, 'modal-close-overlay');
   addSafeListener(modal, "cancel", e => { e.preventDefault(); closeModal(); }, {}, 'user-list-esc');
-
-  // Çıkarma butonları
-  modal.querySelectorAll(".user-remove").forEach(btn => {
-    addSafeListener(btn, "click", async (e) => {
-      const userId = e.target.dataset.id;
-      const confirmed = await appConfirm("Bu kullanıcıyı atölyeden çıkarmak istediğinizden emin misiniz?", {
-        title: "Kullanıcıyı Çıkar",
-        confirmText: "Çıkar",
-        danger: true
-      });
-      if (confirmed) {
-        btn.disabled = true;
-        if (await removeWorkshopMember(userId)) {
-          closeModal();
-          showUserListModal();
-        } else {
-          btn.disabled = false;
-        }
-      }
-    }, {}, 'user-remove-' + btn.dataset.id);
-  });
 }
 
-async function removeWorkshopMember(userId) {
+async function removeWorkshopMember(userId, workshopIdOverride) {
   try {
-    const workshop = S.workshops.find(item => item.id === S.currentWorkshop);
-    if (!workshop || workshop.createdBy !== S.meId || userId === S.meId) {
-      throw new Error("Yalnızca atölye kurucusu diğer üyeleri çıkarabilir.");
+    const targetWsId = workshopIdOverride || S.currentWorkshop;
+    const workshop = S.workshops.find(item => item.id === targetWsId);
+    const allowed = !!workshop && (isWorkshopCreator(workshop) || S.isGlobalAdmin === true);
+    if (!allowed || userId === S.meId) {
+      throw new Error("Yalnızca atölye kurucusu veya yönetici diğer üyeleri çıkarabilir.");
     }
 
     let updatedData;
-    if (S.db.removeWorkshopMember) {
-      const result = await S.db.removeWorkshopMember(S.currentWorkshop, userId);
+    if (S.db && S.db.removeWorkshopMember) {
+      const result = await S.db.removeWorkshopMember(targetWsId, userId);
       if (!result || !result.data) throw new Error("Atölye üyesi çıkarılamadı; atölye bulunamadı.");
       updatedData = result.data;
     } else {
-      const members = { ...workshop.members };
+      const members = { ...(workshop.members || {}) };
       if (!members[userId]) throw new Error("Atölye üyesi bulunamadı.");
       delete members[userId];
       updatedData = {
@@ -512,15 +685,20 @@ async function removeWorkshopMember(userId) {
         memberCount: Object.keys(members).length,
         updatedAt: Date.now()
       };
-      await S.db.doc("workshops/" + S.currentWorkshop).update({
-        members: updatedData.members,
-        memberCount: updatedData.memberCount,
-        updatedAt: updatedData.updatedAt
-      });
+      if (S.db && S.db.doc) {
+        await S.db.doc("workshops/" + targetWsId).update({
+          members: updatedData.members,
+          memberCount: updatedData.memberCount,
+          updatedAt: updatedData.updatedAt
+        });
+      }
     }
 
     Object.assign(workshop, updatedData);
-    delete S.profiles[userId];
+    if (typeof saveGlobalWorkshops === "function" && (!S.db || !S.db.removeWorkshopMember)) {
+      saveGlobalWorkshops(S.workshops);
+    }
+    if (targetWsId === S.currentWorkshop) delete S.profiles[userId];
     renderLobby();
     toast("Kullanıcı atölyeden çıkarıldı.");
     return true;
@@ -530,3 +708,623 @@ async function removeWorkshopMember(userId) {
     return false;
   }
 }
+
+/* ---------- Admin login & moderation panel ---------- */
+const LS_LOCAL_BANS = "atolye-banned-users";
+let adminSelectedWorkshopId = null;
+let adminActiveTab = "lobbies";
+
+function isSupabaseModeActive() {
+  return Boolean(window.supabaseClient);
+}
+
+function loadLocalBans() {
+  try {
+    const raw = ls.get(LS_LOCAL_BANS);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveLocalBans(bans) {
+  try { ls.set(LS_LOCAL_BANS, JSON.stringify(bans)); } catch (e) {}
+}
+
+function getLocalBanForUser(userId, workshopId) {
+  if (!userId) return null;
+  const bans = loadLocalBans();
+  const globalBan = bans.find(b => b.userId === userId && !b.workshopId);
+  if (globalBan) return { banned: true, scope: "global", workshopId: null, reason: globalBan.reason || "" };
+  if (workshopId) {
+    const wsBan = bans.find(b => b.userId === userId && b.workshopId === workshopId);
+    if (wsBan) return { banned: true, scope: "workshop", workshopId, reason: wsBan.reason || "" };
+  }
+  return { banned: false };
+}
+
+async function checkUserBanned(userId, workshopId) {
+  if (S.db && typeof S.db.getMyBanStatus === "function" && userId === S.meId) {
+    try {
+      const status = await S.db.getMyBanStatus(workshopId || null);
+      if (status && status.banned) return status;
+    } catch (e) {
+      warn("Ban status check failed:", e);
+    }
+  }
+  return getLocalBanForUser(userId, workshopId);
+}
+
+async function clearLocalAdminSession() {
+  const token = S.adminBearerToken;
+  S.adminBearerToken = null;
+  if (token) {
+    try {
+      await fetch("/api/admin/logout", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + token }
+      });
+    } catch (e) { /* ignore network errors during logout */ }
+  }
+}
+
+async function verifyLocalAdminSession() {
+  if (!S.adminBearerToken) return isSupabaseModeActive() && S.isGlobalAdmin === true;
+  try {
+    const res = await fetch("/api/admin/status", {
+      headers: { Authorization: "Bearer " + S.adminBearerToken },
+      cache: "no-store"
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    if (!data.authenticated) {
+      S.adminBearerToken = null;
+      S.isGlobalAdmin = false;
+      if (typeof syncAdminButtons === "function") syncAdminButtons();
+      return false;
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function banUserAsAdmin(userId, workshopId, reason) {
+  if (S.isGlobalAdmin !== true) {
+    toast("Bu işlem için yönetici yetkisi gereklidir.");
+    return false;
+  }
+  const cleanUid = String(userId || "").trim();
+  const cleanWsId = workshopId ? String(workshopId).trim() : null;
+  const cleanReason = String(reason || "").trim().slice(0, 240);
+  if (!cleanUid) { toast("Kullanıcı kimliği (ID) gerekli."); return false; }
+  if (cleanUid === S.meId) { toast("Kendinizi yasaklayamazsınız."); return false; }
+
+  try {
+    if (S.db && typeof S.db.banUserAsAdmin === "function") {
+      await S.db.banUserAsAdmin(cleanUid, cleanWsId, cleanReason);
+    } else {
+      if (!await verifyLocalAdminSession()) {
+        toast("Yönetici oturumunuz sona erdi. Tekrar giriş yapın.");
+        return false;
+      }
+      const bans = loadLocalBans().filter(b => !(b.userId === cleanUid && (b.workshopId || null) === cleanWsId));
+      const ws = cleanWsId ? S.workshops.find(w => w.id === cleanWsId) : null;
+      bans.unshift({
+        userId: cleanUid,
+        username: S.profiles[cleanUid]?.name || cleanUid.slice(0, 8),
+        workshopId: cleanWsId,
+        workshopName: ws ? ws.game : (cleanWsId || null),
+        reason: cleanReason,
+        createdAt: Date.now()
+      });
+      saveLocalBans(bans);
+    }
+
+    // Update local workshops membership immediately
+    for (const ws of S.workshops) {
+      if (ws.isDeleted) continue;
+      if (!cleanWsId || ws.id === cleanWsId) {
+        if (ws.members && ws.members[cleanUid]) {
+          const next = { ...ws.members };
+          delete next[cleanUid];
+          ws.members = next;
+          ws.memberCount = Object.keys(next).length;
+          ws.updatedAt = Date.now();
+        }
+      }
+    }
+    if (!isSupabaseModeActive() && typeof saveGlobalWorkshops === "function") {
+      saveGlobalWorkshops(S.workshops);
+    }
+    if (cleanWsId === S.currentWorkshop || !cleanWsId) delete S.profiles[cleanUid];
+    renderLobby();
+    toast(cleanWsId ? "Kullanıcı bu lobiden yasaklandı." : "Kullanıcı tüm lobilerden yasaklandı.");
+    return true;
+  } catch (e) {
+    warn("Admin ban failed:", e);
+    toast("Yasaklama başarısız: " + (e.message || e));
+    return false;
+  }
+}
+
+async function unbanUserAsAdmin(userId, workshopId) {
+  if (S.isGlobalAdmin !== true) {
+    toast("Bu işlem için yönetici yetkisi gereklidir.");
+    return false;
+  }
+  const cleanUid = String(userId || "").trim();
+  const cleanWsId = workshopId ? String(workshopId).trim() : null;
+  try {
+    if (S.db && typeof S.db.unbanUserAsAdmin === "function") {
+      await S.db.unbanUserAsAdmin(cleanUid, cleanWsId);
+    } else {
+      if (!await verifyLocalAdminSession()) {
+        toast("Yönetici oturumunuz sona erdi. Tekrar giriş yapın.");
+        return false;
+      }
+      const next = loadLocalBans().filter(b => !(b.userId === cleanUid && (b.workshopId || null) === cleanWsId));
+      saveLocalBans(next);
+    }
+    toast("Yasak kaldırıldı.");
+    return true;
+  } catch (e) {
+    warn("Admin unban failed:", e);
+    toast("Yasak kaldırılamadı: " + (e.message || e));
+    return false;
+  }
+}
+
+async function fetchBannedUsersForAdmin() {
+  if (S.db && typeof S.db.listBannedUsersAsAdmin === "function") {
+    try {
+      return await S.db.listBannedUsersAsAdmin();
+    } catch (e) {
+      warn("Fetch banned users failed:", e);
+      return [];
+    }
+  }
+  return loadLocalBans();
+}
+
+async function fetchWorkshopMembersForAdmin(workshopId) {
+  if (S.db && typeof S.db.getWorkshopMembersAsAdmin === "function") {
+    try {
+      return await S.db.getWorkshopMembersAsAdmin(workshopId);
+    } catch (e) {
+      warn("Fetch workshop members failed:", e);
+    }
+  }
+  const ws = S.workshops.find(w => w.id === workshopId);
+  if (!ws || !ws.members) return [];
+  const bans = loadLocalBans();
+  return Object.entries(ws.members).map(([uid, info]) => ({
+    userId: uid,
+    username: uid === S.meId ? (S.username || "Sen") : (S.profiles[uid]?.name || uid.slice(0, 8)),
+    joinedAt: info && info.joinedAt ? info.joinedAt : null,
+    isCreator: ws.createdBy === uid,
+    isBannedGlobal: bans.some(b => b.userId === uid && !b.workshopId),
+    isBannedWorkshop: bans.some(b => b.userId === uid && b.workshopId === workshopId)
+  }));
+}
+
+function setAdminFormError(id, msg) {
+  const el = $(id);
+  if (!el) return;
+  el.textContent = msg || "";
+  el.hidden = !msg;
+}
+
+async function openAdminLoginModal() {
+  const modal = $("admin-login-modal");
+  if (!modal) return;
+  if (S.isGlobalAdmin === true) {
+    openAdminPanel();
+    return;
+  }
+  const fSetup = $("f-admin-local-setup");
+  const fLocal = $("f-admin-local-login");
+  if (fSetup) fSetup.hidden = true;
+  if (fLocal) fLocal.hidden = true;
+  setAdminFormError("adm-setup-err", "");
+  setAdminFormError("adm-local-err", "");
+
+  if (typeof modal.showModal === "function") modal.showModal();
+  else modal.setAttribute("open", "");
+
+  try {
+    const res = await fetch("/api/admin/status", { cache: "no-store" });
+    const status = await res.json();
+    if (!status.configured) {
+      if (fSetup) fSetup.hidden = false;
+      setSafeTimeout(() => { if ($("adm-setup-user")) $("adm-setup-user").focus(); }, 60);
+    } else {
+      if (fLocal) fLocal.hidden = false;
+      setSafeTimeout(() => { if ($("adm-local-user")) $("adm-local-user").focus(); }, 60);
+    }
+  } catch (e) {
+    if (fLocal) fLocal.hidden = false;
+    setAdminFormError("adm-local-err", "Sunucu ile iletişim kurulamadı.");
+  }
+}
+
+function closeAdminLoginModal() {
+  const modal = $("admin-login-modal");
+  if (!modal) return;
+  if (modal.open && typeof modal.close === "function") modal.close();
+  else modal.removeAttribute("open");
+}
+
+function closeAdminPanel() {
+  const modal = $("admin-panel-modal");
+  if (!modal) return;
+  if (modal.open && typeof modal.close === "function") modal.close();
+  else modal.removeAttribute("open");
+}
+
+function switchAdminTab(tab) {
+  adminActiveTab = tab;
+  const tabL = $("admin-tab-lobbies");
+  const tabB = $("admin-tab-bans");
+  const vL = $("admin-view-lobbies");
+  const vM = $("admin-view-members");
+  const vB = $("admin-view-bans");
+  if (tabL) { tabL.classList.toggle("active", tab !== "bans"); tabL.setAttribute("aria-selected", String(tab !== "bans")); }
+  if (tabB) { tabB.classList.toggle("active", tab === "bans"); tabB.setAttribute("aria-selected", String(tab === "bans")); }
+  if (vL) vL.hidden = tab !== "lobbies";
+  if (vM) vM.hidden = tab !== "members";
+  if (vB) vB.hidden = tab !== "bans";
+}
+
+async function renderAdminMembersView(workshopId) {
+  adminSelectedWorkshopId = workshopId;
+  const ws = S.workshops.find(w => w.id === workshopId);
+  const titleEl = $("admin-members-title");
+  if (titleEl) titleEl.textContent = (ws ? ws.game : workshopId) + " — Üyeler";
+  const box = $("admin-members-list");
+  if (!box) return;
+  box.replaceChildren(h("p", { class: "hint" }, "Üyeler yükleniyor…"));
+  switchAdminTab("members");
+
+  const members = await fetchWorkshopMembersForAdmin(workshopId);
+  box.replaceChildren();
+  if (!members.length) {
+    box.append(h("div", { class: "empty" }, "Bu lobide kayıtlı üye bulunmuyor."));
+    return;
+  }
+
+  for (const m of members) {
+    const isSelf = m.userId === S.meId;
+    const titleRow = h("div", { class: "admin-row-title" }, m.username || m.userId.slice(0, 8));
+    if (m.isCreator) titleRow.append(h("span", { class: "admin-badge creator" }, "Kurucu"));
+    if (isSelf) titleRow.append(h("span", { class: "admin-badge" }, "Sen"));
+    if (m.isBannedGlobal) titleRow.append(h("span", { class: "admin-badge danger" }, "Genel Yasaklı"));
+    else if (m.isBannedWorkshop) titleRow.append(h("span", { class: "admin-badge danger" }, "Lobi Yasaklı"));
+
+    const actions = h("div", { class: "admin-row-actions" });
+    if (!isSelf) {
+      actions.append(h("button", {
+        type: "button",
+        class: "btn btn-sm",
+        onclick: async () => {
+          const ok = await appConfirm(`${m.username} bu lobiden çıkarılsın mı?`, { title: "Üyeyi Çıkar", confirmText: "Çıkar", danger: true });
+          if (!ok) return;
+          if (await removeWorkshopMember(m.userId, workshopId)) {
+            await renderAdminMembersView(workshopId);
+            await renderAdminKpis();
+          }
+        }
+      }, "Çıkar"));
+      actions.append(h("button", {
+        type: "button",
+        class: "btn danger btn-sm",
+        onclick: async () => {
+          const ok = await appConfirm(`${m.username} bu lobiden yasaklansın mı?`, { title: "Lobiden Yasakla", confirmText: "Yasakla", danger: true });
+          if (!ok) return;
+          if (await banUserAsAdmin(m.userId, workshopId, "Yönetici panelinden yasaklandı")) {
+            await renderAdminMembersView(workshopId);
+            await renderAdminKpis();
+          }
+        }
+      }, "Lobiden Yasakla"));
+      actions.append(h("button", {
+        type: "button",
+        class: "btn danger btn-sm",
+        onclick: async () => {
+          const ok = await appConfirm(`${m.username} TÜM lobilerden yasaklansın mı?`, { title: "Genel Yasakla", confirmText: "Genel Yasakla", danger: true });
+          if (!ok) return;
+          if (await banUserAsAdmin(m.userId, null, "Yönetici panelinden genel olarak yasaklandı")) {
+            await renderAdminMembersView(workshopId);
+            await renderAdminKpis();
+          }
+        }
+      }, "Genel Yasakla"));
+    }
+
+    box.append(h("div", { class: "admin-row" },
+      h("div", { class: "admin-row-info" },
+        titleRow,
+        h("div", { class: "admin-row-meta" },
+          "ID: " + m.userId + (m.joinedAt ? " · Katılım: " + new Date(m.joinedAt).toLocaleDateString("tr-TR") : "")
+        )
+      ),
+      actions
+    ));
+  }
+}
+
+async function renderAdminKpis(bansCache) {
+  const kpiBox = $("admin-kpis");
+  if (!kpiBox) return;
+  const active = S.workshops.filter(w => !w.isDeleted);
+  const totalMembers = active.reduce((sum, w) => sum + (Number(w.memberCount) || Object.keys(w.members || {}).length), 0);
+  const bans = Array.isArray(bansCache) ? bansCache : await fetchBannedUsersForAdmin();
+  kpiBox.replaceChildren(
+    h("div", { class: "admin-kpi" },
+      h("span", { class: "admin-kpi-val" }, String(active.length)),
+      h("span", { class: "admin-kpi-label" }, "Aktif Lobi")
+    ),
+    h("div", { class: "admin-kpi" },
+      h("span", { class: "admin-kpi-val" }, String(totalMembers)),
+      h("span", { class: "admin-kpi-label" }, "Toplam Üyelik")
+    ),
+    h("div", { class: "admin-kpi" },
+      h("span", { class: "admin-kpi-val" }, String(bans.length)),
+      h("span", { class: "admin-kpi-label" }, "Yasaklı Kayıt")
+    )
+  );
+}
+
+async function renderAdminPanel() {
+  const active = S.workshops.filter(w => !w.isDeleted);
+  const bans = await fetchBannedUsersForAdmin();
+  await renderAdminKpis(bans);
+
+  // Lobbies list
+  const wsBox = $("admin-workshops-list");
+  if (wsBox) {
+    wsBox.replaceChildren();
+    if (!active.length) {
+      wsBox.append(h("div", { class: "empty" }, "Aktif lobi bulunmuyor."));
+    } else {
+      for (const ws of active) {
+        const memberCount = Number(ws.memberCount) || Object.keys(ws.members || {}).length;
+        const created = ws.createdAt ? new Date(ws.createdAt).toLocaleDateString("tr-TR") : "—";
+        wsBox.append(h("div", { class: "admin-row" },
+          h("div", { class: "admin-row-info" },
+            h("div", { class: "admin-row-title" },
+              ws.game || "İsimsiz Atölye",
+              ws.id === S.currentWorkshop ? h("span", { class: "admin-badge creator" }, "Açık") : null
+            ),
+            h("div", { class: "admin-row-meta" },
+              `Üye: ${memberCount}/${ws.maxMembers || MAX_MEMBERS_DEFAULT} · Oluşturulma: ${created}` +
+              (ws.inviteToken ? ` · Kod: ${ws.inviteToken}` : "")
+            )
+          ),
+          h("div", { class: "admin-row-actions" },
+            h("button", {
+              type: "button",
+              class: "btn primary btn-sm",
+              onclick: async () => {
+                closeAdminPanel();
+                await joinWorkshop(ws.id);
+              }
+            }, "Yönetici Olarak Aç"),
+            h("button", {
+              type: "button",
+              class: "btn btn-sm",
+              onclick: () => renderAdminMembersView(ws.id)
+            }, "Üyeler"),
+            h("button", {
+              type: "button",
+              class: "btn danger btn-sm",
+              onclick: async () => {
+                await deleteWorkshop(ws.id);
+                await renderAdminPanel();
+              }
+            }, "Sil")
+          )
+        ));
+      }
+    }
+  }
+
+  // Ban scope selector
+  const scopeSel = $("admin-ban-scope");
+  if (scopeSel) {
+    const prev = scopeSel.value;
+    scopeSel.replaceChildren(h("option", { value: "" }, "Tüm lobiler (Genel yasak)"));
+    for (const ws of active) {
+      scopeSel.append(h("option", { value: ws.id }, "Sadece: " + (ws.game || ws.id)));
+    }
+    if (prev) scopeSel.value = prev;
+  }
+
+  // Bans list
+  const banBox = $("admin-bans-list");
+  if (banBox) {
+    banBox.replaceChildren();
+    if (!bans.length) {
+      banBox.append(h("div", { class: "empty" }, "Yasaklı kullanıcı bulunmuyor."));
+    } else {
+      for (const b of bans) {
+        const scopeLabel = b.workshopId ? ("Lobi: " + (b.workshopName || b.workshopId)) : "Genel Yasak";
+        banBox.append(h("div", { class: "admin-row" },
+          h("div", { class: "admin-row-info" },
+            h("div", { class: "admin-row-title" },
+              b.username || b.userId.slice(0, 8),
+              h("span", { class: "admin-badge danger" }, scopeLabel)
+            ),
+            h("div", { class: "admin-row-meta" },
+              `ID: ${b.userId}` +
+              (b.reason ? ` · Sebep: ${b.reason}` : "") +
+              (b.createdAt ? ` · ${new Date(b.createdAt).toLocaleDateString("tr-TR")}` : "")
+            )
+          ),
+          h("div", { class: "admin-row-actions" },
+            h("button", {
+              type: "button",
+              class: "btn btn-sm",
+              onclick: async () => {
+                if (await unbanUserAsAdmin(b.userId, b.workshopId || null)) {
+                  await renderAdminPanel();
+                }
+              }
+            }, "Yasağı Kaldır")
+          )
+        ));
+      }
+    }
+  }
+}
+
+async function openAdminPanel() {
+  if (S.isGlobalAdmin !== true) {
+    openAdminLoginModal();
+    return;
+  }
+  if (!await verifyLocalAdminSession()) {
+    toast("Yönetici oturumunuz sona erdi. Tekrar giriş yapın.");
+    openAdminLoginModal();
+    return;
+  }
+  const modal = $("admin-panel-modal");
+  if (!modal) return;
+  switchAdminTab("lobbies");
+  await renderAdminPanel();
+  if (typeof modal.showModal === "function") modal.showModal();
+  else modal.setAttribute("open", "");
+}
+
+// Wire admin login buttons & panel controls
+["btn-admin-login-gate", "btn-admin-login-welcome", "btn-admin-login-lobby"].forEach(id => {
+  const btn = $(id);
+  if (btn) addSafeListener(btn, "click", () => openAdminLoginModal(), {}, id + "-click");
+});
+["btn-admin-panel-welcome", "btn-admin-panel-lobby", "btn-admin-panel-app"].forEach(id => {
+  const btn = $(id);
+  if (btn) addSafeListener(btn, "click", () => openAdminPanel(), {}, id + "-click");
+});
+if ($("admin-login-close")) addSafeListener($("admin-login-close"), "click", closeAdminLoginModal, {}, "adm-login-close");
+if ($("admin-panel-close")) addSafeListener($("admin-panel-close"), "click", closeAdminPanel, {}, "adm-panel-close");
+if ($("admin-tab-lobbies")) addSafeListener($("admin-tab-lobbies"), "click", () => { switchAdminTab("lobbies"); renderAdminPanel(); }, {}, "adm-tab-lobbies");
+if ($("admin-tab-bans")) addSafeListener($("admin-tab-bans"), "click", () => { switchAdminTab("bans"); renderAdminPanel(); }, {}, "adm-tab-bans");
+if ($("admin-members-back")) addSafeListener($("admin-members-back"), "click", () => { switchAdminTab("lobbies"); renderAdminPanel(); }, {}, "adm-members-back");
+
+if ($("btn-admin-logout")) {
+  addSafeListener($("btn-admin-logout"), "click", async () => {
+    closeAdminPanel();
+    if (S.adminBearerToken) {
+      await clearLocalAdminSession();
+      S.isGlobalAdmin = false;
+      if (typeof syncAdminButtons === "function") syncAdminButtons();
+      renderLobby();
+      toast("Yetkili oturumu kapatıldı.");
+    } else if (isSupabaseModeActive() && typeof logout === "function") {
+      await logout();
+    } else {
+      S.isGlobalAdmin = false;
+      if (typeof syncAdminButtons === "function") syncAdminButtons();
+      renderLobby();
+      toast("Yetkili oturumu kapatıldı.");
+    }
+  }, {}, "adm-logout-click");
+}
+
+if ($("f-admin-local-setup")) {
+  addSafeListener($("f-admin-local-setup"), "submit", async e => {
+    e.preventDefault();
+    const username = ($("adm-setup-user")?.value || "").trim();
+    const pw = $("adm-setup-pw")?.value || "";
+    const pw2 = $("adm-setup-pw2")?.value || "";
+    const submit = $("adm-setup-submit");
+    setAdminFormError("adm-setup-err", "");
+    if (username.length < 3 || username.length > 64) { setAdminFormError("adm-setup-err", "Kullanıcı adı 3-64 karakter olmalı."); return; }
+    if (pw.length < 8) { setAdminFormError("adm-setup-err", "Şifre en az 8 karakter olmalı."); return; }
+    if (pw !== pw2) { setAdminFormError("adm-setup-err", "Şifreler eşleşmiyor."); return; }
+    if (submit) submit.disabled = true;
+    try {
+      const res = await fetch("/api/admin/setup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password: pw })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.token) {
+        setAdminFormError("adm-setup-err", data.error || "Kurulum tamamlanamadı.");
+        return;
+      }
+      S.adminBearerToken = data.token;
+      S.isGlobalAdmin = true;
+      S.canWrite = true;
+      S.entered = true;
+      if ($("adm-setup-user")) $("adm-setup-user").value = "";
+      if ($("adm-setup-pw")) $("adm-setup-pw").value = "";
+      if ($("adm-setup-pw2")) $("adm-setup-pw2").value = "";
+      if (typeof syncAdminButtons === "function") syncAdminButtons();
+      renderLobby();
+      closeAdminLoginModal();
+      toast("Yönetici hesabı oluşturuldu ve giriş yapıldı.");
+      openAdminPanel();
+    } catch (err) {
+      setAdminFormError("adm-setup-err", "Sunucuya bağlanılamadı.");
+    } finally {
+      if (submit) submit.disabled = false;
+    }
+  }, {}, "f-admin-setup-submit");
+}
+
+if ($("f-admin-local-login")) {
+  addSafeListener($("f-admin-local-login"), "submit", async e => {
+    e.preventDefault();
+    const username = ($("adm-local-user")?.value || "").trim();
+    const pw = $("adm-local-pw")?.value || "";
+    const submit = $("adm-local-submit");
+    setAdminFormError("adm-local-err", "");
+    if (!username || !pw) { setAdminFormError("adm-local-err", "Kullanıcı adı ve yönetici şifresini girin."); return; }
+    if (submit) submit.disabled = true;
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password: pw })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.token) {
+        setAdminFormError("adm-local-err", data.error || "Giriş başarısız.");
+        return;
+      }
+      S.adminBearerToken = data.token;
+      S.isGlobalAdmin = true;
+      S.canWrite = true;
+      S.entered = true;
+      if ($("adm-local-pw")) $("adm-local-pw").value = "";
+      if (typeof syncAdminButtons === "function") syncAdminButtons();
+      renderLobby();
+      closeAdminLoginModal();
+      toast("Yetkili oturumu açıldı.");
+      openAdminPanel();
+    } catch (err) {
+      setAdminFormError("adm-local-err", "Sunucuya bağlanılamadı.");
+    } finally {
+      if (submit) submit.disabled = false;
+    }
+  }, {}, "f-admin-local-submit");
+}
+
+if ($("f-admin-quick-ban")) {
+  addSafeListener($("f-admin-quick-ban"), "submit", async e => {
+    e.preventDefault();
+    const uid = ($("admin-ban-uid")?.value || "").trim();
+    const scope = $("admin-ban-scope")?.value || "";
+    const reason = ($("admin-ban-reason")?.value || "").trim();
+    if (!uid) return;
+    if (await banUserAsAdmin(uid, scope || null, reason)) {
+      if ($("admin-ban-uid")) $("admin-ban-uid").value = "";
+      if ($("admin-ban-reason")) $("admin-ban-reason").value = "";
+      await renderAdminPanel();
+    }
+  }, {}, "f-admin-quick-ban-submit");
+}
+

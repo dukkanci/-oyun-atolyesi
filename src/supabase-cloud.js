@@ -326,6 +326,42 @@
       return assertResult(result);
     }
 
+    async function getWorkshopMembersAsAdmin(workshopId) {
+      const result = await client.rpc('admin_get_workshop_members', {
+        target_workshop_id: workshopId
+      });
+      return assertResult(result) || [];
+    }
+
+    async function banUserAsAdmin(userId, workshopId, reason) {
+      const result = await client.rpc('admin_ban_user', {
+        target_user_id: String(userId),
+        target_workshop_id: workshopId || null,
+        ban_reason: reason || null
+      });
+      return assertResult(result);
+    }
+
+    async function unbanUserAsAdmin(userId, workshopId) {
+      const result = await client.rpc('admin_unban_user', {
+        target_user_id: String(userId),
+        target_workshop_id: workshopId || null
+      });
+      return assertResult(result);
+    }
+
+    async function listBannedUsersAsAdmin() {
+      const result = await client.rpc('admin_list_banned_users');
+      return assertResult(result) || [];
+    }
+
+    async function getMyBanStatus(workshopId) {
+      const result = await client.rpc('get_my_ban_status', {
+        target_workshop_id: workshopId || null
+      });
+      return assertResult(result) || { banned: false };
+    }
+
     async function leaveWorkshop(workshopId) {
       const result = await client.rpc('leave_workshop', { target_workshop_id: workshopId });
       return assertResult(result);
@@ -473,6 +509,11 @@
       joinByInviteCode: joinByInviteCode,
       joinWorkshopAsAdmin: joinWorkshopAsAdmin,
       deleteWorkshopAsAdmin: deleteWorkshopAsAdmin,
+      getWorkshopMembersAsAdmin: getWorkshopMembersAsAdmin,
+      banUserAsAdmin: banUserAsAdmin,
+      unbanUserAsAdmin: unbanUserAsAdmin,
+      listBannedUsersAsAdmin: listBannedUsersAsAdmin,
+      getMyBanStatus: getMyBanStatus,
       leaveWorkshop: leaveWorkshop,
       removeWorkshopMember: removeWorkshopMember,
       hasLocalData: hasLocalData,

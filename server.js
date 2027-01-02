@@ -3,6 +3,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+const crypto = require('crypto');
 const WebSocket = require('ws');
 const Y = require('yjs');
 const syncProtocol = require('y-protocols/sync');
@@ -147,6 +148,181 @@ app.get('/', (req, res) => {
 
 // Serve static files (skip default index.html so sendIndexHtml handles it)
 app.use(express.static(DIST_DIR, { index: false }));
+
+// ---------- Admin auth endpoints (for local/preview mode when Supabase is not configured) ----------
+const ADMIN_SESSION_TTL_MS = 8 * 60 * 60 * 1000;
+const ADMIN_RATE_WINDOW_MS = 5 * 60 * 1000;
+const ADMIN_MAX_FAILED_ATTEMPTS = 10;
+
+// Strictly one single authorized admin account is allowed.
+const DEFAULT_SINGLE_ADMIN_USERNAME = 'admin07onur';
+// In-memory credential hash (claimed via one-time setup only when ADMIN_PASSCODE is unset)
+let claimedAdminCredential = null; // { usernameNormalized: string, usernameDisplay: string, salt: Buffer, hash: Buffer }
+// In-memory Bearer tokens: token -> { expiresAt: number, username: string }
+const adminSessions = new Map();
+// Simple per-IP failed login rate limiter
+const adminFailedAttempts = new Map();
+
+function getEnvAdminUsername() {
+  return String(process.env.ADMIN_USERNAME || '').trim();
+}
+
+function getEnvAdminPasscode() {
+  return String(process.env.ADMIN_PASSCODE || '').trim();
+}
+
+function getSingleAdminUsername() {
+  return getEnvAdminUsername() || DEFAULT_SINGLE_ADMIN_USERNAME;
+}
+
+function normalizeAdminUsername(raw) {
+  return String(raw || '').trim().toLowerCase();
+}
+
+function safeHashEqual(aStr, bStr) {
+  const a = crypto.createHash('sha256').update(String(aStr)).digest();
+  const b = crypto.createHash('sha256').update(String(bStr)).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
+function hashAdminPassword(password) {
+  const salt = crypto.randomBytes(16);
+  const hash = crypto.scryptSync(password, salt, 64);
+  return { salt, hash };
+}
+
+function verifyAdminCredentials(username, password) {
+  const cleanUser = normalizeAdminUsername(username);
+  if (!cleanUser || !password) return false;
+  const envPass = getEnvAdminPasscode();
+  if (envPass) {
+    const expectedUser = normalizeAdminUsername(getSingleAdminUsername());
+    if (!safeHashEqual(cleanUser, expectedUser)) return false;
+    return safeHashEqual(String(password), envPass);
+  }
+  if (!claimedAdminCredential) return false;
+  if (!safeHashEqual(cleanUser, claimedAdminCredential.usernameNormalized)) return false;
+  const candidate = crypto.scryptSync(String(password), claimedAdminCredential.salt, 64);
+  return candidate.length === claimedAdminCredential.hash.length &&
+    crypto.timingSafeEqual(candidate, claimedAdminCredential.hash);
+}
+
+function pruneAdminSessions() {
+  const now = Date.now();
+  for (const [token, info] of adminSessions.entries()) {
+    if (!info || info.expiresAt <= now) adminSessions.delete(token);
+  }
+}
+
+function getBearerToken(req) {
+  const header = String(req.headers.authorization || '');
+  const match = header.match(/^Bearer\s+(.+)$/i);
+  return match ? match[1].trim() : '';
+}
+
+function isValidAdminSession(req) {
+  pruneAdminSessions();
+  const token = getBearerToken(req);
+  if (!token) return false;
+  const info = adminSessions.get(token);
+  return Boolean(info && info.expiresAt > Date.now());
+}
+
+function isAdminRateLimited(ip) {
+  const now = Date.now();
+  const entry = adminFailedAttempts.get(ip);
+  if (!entry || entry.resetAt <= now) {
+    adminFailedAttempts.delete(ip);
+    return false;
+  }
+  return entry.count >= ADMIN_MAX_FAILED_ATTEMPTS;
+}
+
+function recordAdminFailure(ip) {
+  const now = Date.now();
+  const entry = adminFailedAttempts.get(ip);
+  if (!entry || entry.resetAt <= now) {
+    adminFailedAttempts.set(ip, { count: 1, resetAt: now + ADMIN_RATE_WINDOW_MS });
+  } else {
+    entry.count += 1;
+  }
+}
+
+function createAdminSessionToken(username) {
+  pruneAdminSessions();
+  const token = crypto.randomBytes(32).toString('hex');
+  adminSessions.set(token, { expiresAt: Date.now() + ADMIN_SESSION_TTL_MS, username: String(username || DEFAULT_SINGLE_ADMIN_USERNAME) });
+  return token;
+}
+
+const adminJson = express.json({ limit: '16kb' });
+
+app.get('/api/admin/status', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const configured = Boolean(getEnvAdminPasscode() || claimedAdminCredential);
+  const authenticated = isValidAdminSession(req);
+  res.json({
+    mode: 'local',
+    configured,
+    authenticated,
+    requiresUsername: true,
+    singleAccount: true,
+    source: getEnvAdminPasscode() ? 'env' : (claimedAdminCredential ? 'setup' : 'none')
+  });
+});
+
+app.post('/api/admin/setup', adminJson, (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (getEnvAdminPasscode()) {
+    return res.status(409).json({ error: 'Tek yetkili hesap sunucu ortamında zaten tanımlı.' });
+  }
+  if (claimedAdminCredential) {
+    return res.status(409).json({ error: 'Tek yetkili hesap zaten oluşturuldu. İkinci bir yetkili hesap eklenemez.' });
+  }
+  const usernameDisplay = typeof req.body?.username === 'string' ? req.body.username.trim() : '';
+  const usernameNormalized = normalizeAdminUsername(usernameDisplay);
+  if (usernameDisplay.length < 3 || usernameDisplay.length > 64 || !/^[\p{L}\p{N}_.-]+$/u.test(usernameDisplay)) {
+    return res.status(400).json({ error: 'Kullanıcı adı 3-64 karakter olmalı; harf, rakam, _, . veya - içerebilir.' });
+  }
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+  if (password.length < 8 || password.length > 128) {
+    return res.status(400).json({ error: 'Yönetici şifresi 8 ile 128 karakter arasında olmalıdır.' });
+  }
+  const { salt, hash } = hashAdminPassword(password);
+  claimedAdminCredential = { usernameNormalized, usernameDisplay, salt, hash };
+  const token = createAdminSessionToken(usernameDisplay);
+  return res.status(201).json({ ok: true, token, adminUsername: usernameDisplay, expiresInMs: ADMIN_SESSION_TTL_MS });
+});
+
+app.post('/api/admin/login', adminJson, (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const ip = String(req.ip || req.socket?.remoteAddress || 'unknown');
+  if (isAdminRateLimited(ip)) {
+    return res.status(429).json({ error: 'Çok fazla başarısız deneme. Lütfen birkaç dakika sonra tekrar deneyin.' });
+  }
+  const configured = Boolean(getEnvAdminPasscode() || claimedAdminCredential);
+  if (!configured) {
+    return res.status(409).json({ error: 'Yetkili hesap henüz oluşturulmadı.', needsSetup: true });
+  }
+  const username = typeof req.body?.username === 'string' ? req.body.username.trim() : '';
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+  if (!username || !password || !verifyAdminCredentials(username, password)) {
+    recordAdminFailure(ip);
+    return res.status(401).json({ error: 'Kullanıcı adı veya yönetici şifresi hatalı.' });
+  }
+  adminFailedAttempts.delete(ip);
+  const displayName = getEnvAdminPasscode() ? getSingleAdminUsername() : claimedAdminCredential.usernameDisplay;
+  const token = createAdminSessionToken(displayName);
+  return res.json({ ok: true, token, adminUsername: displayName, expiresInMs: ADMIN_SESSION_TTL_MS });
+});
+
+app.post('/api/admin/logout', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const token = getBearerToken(req);
+  if (token) adminSessions.delete(token);
+  res.json({ ok: true });
+});
+
 
 // Fallback to index.html for SPA routing (other routes)
 app.get('*', (req, res) => {

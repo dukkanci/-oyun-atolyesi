@@ -729,6 +729,8 @@ async function vote(id, v) {
     toast(v === "yes" ? "Onay verdin" : v === "no" ? "Reddettin" : "Oyunu geri aldın");
 }
 
+const EVENTS_PREVIEW = 7;
+const EVENTS_MAX = 40;
 function renderEvents() {
   const evs = [];
   const addEvent = (at, by, text, note) => {
@@ -747,14 +749,32 @@ function renderEvents() {
   }
   evs.sort((a, b) => b.at - a.at);
   const box = $("events"); box.replaceChildren();
+  const panel = $("log-panel"), moreBtn = $("events-more");
+  const total = Math.min(evs.length, EVENTS_MAX);
+  const canExpand = total > EVENTS_PREVIEW;
+  const expanded = !!S.eventsExpanded && canExpand;
+  if (panel) panel.classList.toggle("expanded", expanded);
+  if (moreBtn) {
+    moreBtn.hidden = !canExpand;
+    moreBtn.textContent = expanded ? "Daha az göster" : "Daha fazlasını göster";
+    moreBtn.setAttribute("aria-expanded", String(expanded));
+  }
   if (!evs.length) { box.append(h("p", { class: "hint" }, "İkinizin eklediği, düzenlediği ve yanıtladığı her şey burada sırayla görünür.")); return; }
-  for (const e of evs.slice(0, 40)) box.append(h("div", {
+  const visible = expanded ? evs.slice(0, EVENTS_MAX) : evs.slice(0, EVENTS_PREVIEW);
+  for (const e of visible) box.append(h("div", {
     class: "ev" + (S.prevSeen && e.at > S.prevSeen && e.by !== S.meId ? " fresh" : ""),
     role: "button", tabindex: "0", onclick: () => openSheet(e.note.id),
     onkeydown: ev => { if (ev.key === "Enter") openSheet(e.note.id); }
   }, avatar(e.by, "sm"), h("div", {},
     h("div", { class: "what" }, nameEl(e.by), " " + e.text, e.note.title),
     h("div", { class: "when" }, ago(e.at)))));
+  if (!expanded) box.scrollTop = 0;
+}
+if ($("events-more")) {
+  addSafeListener($("events-more"), "click", () => {
+    S.eventsExpanded = !S.eventsExpanded;
+    renderEvents();
+  }, {}, 'events-more-click');
 }
 
 /* ---------- detail sheet ---------- */

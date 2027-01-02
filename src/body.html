@@ -289,6 +289,9 @@
       <button class="btn primary" type="submit">Hesap Oluştur</button>
       <button class="btn ghost auth-cancel" type="button">Geri dön</button>
     </form>
+    <div class="admin-entry-row">
+      <button class="btn admin-entry-btn" id="btn-admin-login-gate" type="button">🛡 Yetkili Girişi</button>
+    </div>
   </div>
 </section>
 
@@ -316,6 +319,8 @@
     <p class="welcome-desc">Atölyelerinizi görmek ve yönetmek için lobiyi açın.</p>
     <button class="btn primary" id="btn-open-lobby" type="button">Lobi Listele</button>
     <button class="btn account-keep" id="btn-account-register-welcome" type="button">Hesap Oluştur</button>
+    <button class="btn admin-entry-btn" id="btn-admin-login-welcome" type="button">🛡 Yetkili Girişi</button>
+    <button class="btn admin-panel-btn" id="btn-admin-panel-welcome" type="button" hidden>🛡 Yetkili Paneli</button>
     <button class="btn btn-logout-box" id="btn-logout-welcome" type="button">Çıkış Yap</button>
   </div>
 </section>
@@ -338,6 +343,8 @@
         <button class="btn username-change" id="btn-change-username-lobby" type="button"><span aria-hidden="true">↻</span> Rasgele adını değiştir</button>
         <button class="btn ghost account-register-lobby" id="btn-account-register-lobby" type="button">E-posta hesabı oluştur</button>
         <button class="btn account-login-lobby" id="btn-account-login-lobby" type="button">Giriş yap</button>
+        <button class="btn admin-entry-btn" id="btn-admin-login-lobby" type="button">🛡 Yetkili Girişi</button>
+        <button class="btn admin-panel-btn" id="btn-admin-panel-lobby" type="button" hidden>🛡 Yetkili Paneli</button>
         <button class="btn btn-logout-box" id="btn-logout-lobby" type="button">Çıkış</button>
       </div>
     </div>
@@ -420,8 +427,18 @@
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
               <code id="inv-link-value" style="flex:1;background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-family:var(--f-mono);font-size:13px;word-break:break-all"></code>
               <button class="btn" type="button" id="btn-copy-invite" title="Kopyala">Kopyala</button>
-              <button class="btn" type="button" id="btn-generate-invite" title="Yeni davet kodu oluştur">Yeniden Oluştur</button>
+              <button class="btn" type="button" id="btn-generate-invite" title="Yeni rastgele davet kodu oluştur" hidden>Yeniden Oluştur</button>
             </div>
+            <div id="inv-custom-wrap" style="display:grid;gap:6px;margin-top:2px" hidden>
+              <label class="label" for="inv-custom-input">Özel davet kodu (12 haneli)</label>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <input type="text" id="inv-custom-input" class="field" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Örn: oyunatolye01" style="flex:1;min-width:160px;font-family:var(--f-mono)" title="Tam 12 haneli harf veya rakamlardan oluşan kod yaz">
+                <button class="btn primary" type="button" id="btn-save-invite">Kaydet</button>
+              </div>
+              <span class="hint">İstersen rastgele oluşturmak yerine harf (a-z) ve rakam (0-9) ile tam 12 haneli kendi kodunu yazıp Kaydet'e basabilirsin.</span>
+              <p class="err" id="inv-custom-err" hidden></p>
+            </div>
+            <span class="hint" id="inv-noncreator-hint" hidden>Davet kodunu yalnızca atölye kurucusu değiştirebilir.</span>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px">
               <input type="text" id="invite-code-input" class="field" placeholder="Davet kodunu buraya yapıştır" style="flex:1;min-width:200px" title="Arkadaşın gönderdiği davet kodunu buraya yapıştır">
               <button class="btn" type="button" id="btn-apply-invite" title="Davet kodunu uygula">Katıl</button>
@@ -439,6 +456,10 @@
           <div style="display:grid;gap:6px">
             <span class="label">Kullanıcılar</span>
             <button class="btn" id="btn-user-list" type="button">Kullanıcı Listesi</button>
+          </div>
+          <div style="display:grid;gap:6px" id="settings-admin-wrap" hidden>
+            <span class="label">Yönetici Araçları</span>
+            <button class="btn admin-panel-btn" id="btn-admin-panel-app" type="button">🛡 Yetkili Paneli</button>
           </div>
           <div style="display:grid;gap:6px">
             <span class="label">Bildirim seslerini dinle</span>
@@ -589,9 +610,10 @@
       </section>
     </main>
 
-    <aside class="panel log">
+    <aside class="panel log" id="log-panel">
       <h2>Son hareketler</h2>
-      <div id="events"></div>
+      <div id="events" class="events-list"></div>
+      <button type="button" class="btn ghost log-more" id="events-more" hidden aria-expanded="false">Daha fazlasını göster</button>
     </aside>
   </div>
 </div>
@@ -612,3 +634,79 @@
   </div>
 </div>
 <div id="vr-audio-root" hidden></div>
+
+<!-- Yetkili Girişi modal -->
+<dialog id="admin-login-modal" class="modal-overlay" aria-labelledby="admin-login-title">
+  <div class="modal admin-login-modal">
+    <div class="modal-header">
+      <h3 id="admin-login-title">🛡 Yetkili Girişi</h3>
+      <button class="modal-close" type="button" id="admin-login-close" aria-label="Kapat">×</button>
+    </div>
+    <div class="modal-body admin-login-body">
+      <p class="hint" id="admin-login-desc">Tüm lobileri yönetmek, destek vermek, lobi silmek ve kullanıcı yasaklamak için</p>
+
+      <form id="f-admin-local-setup" class="admin-form" hidden>
+        <p class="admin-setup-note">Henüz yetkili hesap tanımlanmamış. İlk kurulum olarak sistemin tek yetkili hesabını oluşturun.</p>
+        <label class="label" for="adm-setup-user">Yönetici Kullanıcı Adı</label>
+        <input class="field" id="adm-setup-user" type="text" autocomplete="username" minlength="3" maxlength="64" required placeholder="ör. admin07onur">
+        <label class="label" for="adm-setup-pw">Yeni Yönetici Şifresi</label>
+        <input class="field" id="adm-setup-pw" type="password" autocomplete="new-password" minlength="8" maxlength="128" required placeholder="En az 8 karakter">
+        <label class="label" for="adm-setup-pw2">Şifre Tekrarı</label>
+        <input class="field" id="adm-setup-pw2" type="password" autocomplete="new-password" minlength="8" maxlength="128" required placeholder="Şifreyi tekrar yazın">
+        <p class="err" id="adm-setup-err" hidden></p>
+        <button class="btn primary" type="submit" id="adm-setup-submit">Kaydet ve Giriş Yap</button>
+      </form>
+
+      <form id="f-admin-local-login" class="admin-form" hidden>
+        <label class="label" for="adm-local-user">Yönetici Kullanıcı Adı</label>
+        <input class="field" id="adm-local-user" type="text" autocomplete="username" maxlength="64" required placeholder="Yetkili kullanıcı adı">
+        <label class="label" for="adm-local-pw">Yönetici Şifresi</label>
+        <input class="field" id="adm-local-pw" type="password" autocomplete="current-password" maxlength="128" required placeholder="Yönetici şifrenizi girin">
+        <p class="err" id="adm-local-err" hidden></p>
+        <button class="btn primary" type="submit" id="adm-local-submit">Yetkili Olarak Giriş Yap</button>
+      </form>
+    </div>
+  </div>
+</dialog>
+
+<!-- Yetkili Yönetim Paneli modal -->
+<dialog id="admin-panel-modal" class="modal-overlay" aria-labelledby="admin-panel-title">
+  <div class="modal admin-panel-modal">
+    <div class="modal-header admin-panel-header">
+      <div class="admin-panel-title-wrap">
+        <h3 id="admin-panel-title">🛡 Yetkili Yönetim Paneli</h3>
+        <span class="admin-role-tag">Tam Yetki</span>
+      </div>
+      <div class="admin-panel-head-actions">
+        <button class="btn danger btn-sm" type="button" id="btn-admin-logout">Yetkili Çıkışı</button>
+        <button class="modal-close" type="button" id="admin-panel-close" aria-label="Kapat">×</button>
+      </div>
+    </div>
+    <div class="modal-body admin-panel-body">
+      <div class="admin-kpis" id="admin-kpis"></div>
+      <div class="admin-tabs" role="tablist" aria-label="Yönetici bölümleri">
+        <button type="button" role="tab" class="admin-tab active" id="admin-tab-lobbies" aria-selected="true">Lobiler</button>
+        <button type="button" role="tab" class="admin-tab" id="admin-tab-bans" aria-selected="false">Yasaklılar</button>
+      </div>
+      <div id="admin-view-lobbies" class="admin-view">
+        <div id="admin-workshops-list" class="admin-list"></div>
+      </div>
+      <div id="admin-view-members" class="admin-view" hidden>
+        <div class="admin-subhead">
+          <button type="button" class="btn ghost btn-sm" id="admin-members-back">← Lobiler</button>
+          <strong id="admin-members-title">Üyeler</strong>
+        </div>
+        <div id="admin-members-list" class="admin-list"></div>
+      </div>
+      <div id="admin-view-bans" class="admin-view" hidden>
+        <form id="f-admin-quick-ban" class="admin-quick-ban">
+          <input class="field" id="admin-ban-uid" maxlength="128" placeholder="Kullanıcı kimliği (ID)" required>
+          <select class="field" id="admin-ban-scope" aria-label="Yasak kapsamı"></select>
+          <input class="field" id="admin-ban-reason" maxlength="240" placeholder="Sebep (isteğe bağlı)">
+          <button class="btn danger" type="submit">Yasakla</button>
+        </form>
+        <div id="admin-bans-list" class="admin-list"></div>
+      </div>
+    </div>
+  </div>
+</dialog>

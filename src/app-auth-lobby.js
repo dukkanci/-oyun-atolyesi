@@ -347,32 +347,62 @@ async function joinWorkshop(workshopId) {
     await switchWorkshop(workshopId);
     return true;
   }
-  if (!S.isGlobalAdmin && ws.memberCount >= (ws.maxMembers || MAX_MEMBERS_DEFAULT)) {
-    toast("Atölye dolu!");
-    return false;
+  if (!S.isGlobalAdmin) {
+    if (typeof checkUserBanned === "function") {
+      const ban = await checkUserBanned(S.meId, workshopId);
+      if (ban && ban.banned) {
+        const msg = ban.scope === "global"
+          ? "Sistemden yasaklandığınız için atölyelere katılamazsınız." + (ban.reason ? " Sebep: " + ban.reason : "")
+          : "Bu atölyeden yasaklandığınız için tekrar katılamazsınız." + (ban.reason ? " Sebep: " + ban.reason : "");
+        toast(msg);
+        return false;
+      }
+    }
+    if (ws.memberCount >= (ws.maxMembers || MAX_MEMBERS_DEFAULT)) {
+      toast("Atölye dolu!");
+      return false;
+    }
   }
 
   if (S.isGlobalAdmin) {
-    if (!S.db?.joinWorkshopAsAdmin) {
-      toast("Yönetici atölye erişimi kullanılamıyor. Sayfayı yenileyip tekrar deneyin.");
-      return false;
-    }
-    try {
-      const workshop = await S.db.joinWorkshopAsAdmin(workshopId);
-      if (!workshop) {
-        toast("Atölye bulunamadı veya açma yetkiniz yok.");
+    if (S.db?.joinWorkshopAsAdmin) {
+      try {
+        const workshop = await S.db.joinWorkshopAsAdmin(workshopId);
+        if (!workshop) {
+          toast("Atölye bulunamadı veya açma yetkiniz yok.");
+          return false;
+        }
+        const index = S.workshops.findIndex(item => item.id === workshopId);
+        if (index === -1) S.workshops.push(workshop);
+        else S.workshops[index] = workshop;
+        await switchWorkshop(workshopId);
+        return true;
+      } catch (e) {
+        warn("Admin workshop access failed:", e);
+        toast("Atölye açılamadı. Yönetici yetkisi veya bağlantıyı kontrol edin.");
         return false;
       }
-      const index = S.workshops.findIndex(item => item.id === workshopId);
-      if (index === -1) S.workshops.push(workshop);
-      else S.workshops[index] = workshop;
-      await switchWorkshop(workshopId);
-      return true;
-    } catch (e) {
-      warn("Admin workshop access failed:", e);
-      toast("Atölye açılamadı. Yönetici yetkisi veya bağlantıyı kontrol edin.");
-      return false;
     }
+    // Local/preview mode admin join (bypasses invite code and capacity)
+    const now = Date.now();
+    const members = { ...ws.members, [S.meId]: { joinedAt: now, lastSeen: now } };
+    const memberCount = Object.keys(members).length;
+    ws.members = members;
+    ws.memberCount = memberCount;
+    ws.updatedAt = now;
+    if (S.db?.collection) {
+      try {
+        await S.db.collection("workshops").doc(workshopId).update({ members, memberCount, updatedAt: now });
+      } catch (e) {
+        warn("Local admin workshop join failed:", e);
+      }
+    } else {
+      saveGlobalWorkshops(S.workshops);
+    }
+    renderLobby();
+    await switchWorkshop(workshopId);
+    toast("Yönetici olarak atölyeye giriş yapıldı.");
+    return true;
   }
 
   const now = Date.now();
@@ -473,11 +503,7 @@ async function deleteWorkshop(workshopId) {
   });
   if (!confirmed) return;
 
-  if (S.isGlobalAdmin) {
-    if (!S.db?.deleteWorkshopAsAdmin) {
-      toast("Yönetici silme işlemi kullanılamıyor. Sayfayı yenileyip tekrar deneyin.");
-      return;
-    }
+  if (S.isGlobalAdmin && S.db?.deleteWorkshopAsAdmin) {
     try {
       const result = await S.db.deleteWorkshopAsAdmin(workshopId);
       if (!result) throw new Error("Workshop not found.");
@@ -664,12 +690,23 @@ function renderLobby() {
   }
 }
 
+function syncAdminButtons() {
+  const isAdmin = S.isGlobalAdmin === true;
+  const hide = (id, flag) => { const el = $(id); if (el) el.hidden = flag; };
+  hide("btn-admin-login-welcome", isAdmin);
+  hide("btn-admin-panel-welcome", !isAdmin);
+  hide("btn-admin-login-lobby", isAdmin);
+  hide("btn-admin-panel-lobby", !isAdmin);
+  hide("settings-admin-wrap", !isAdmin);
+}
+
 function showLobby() {
   // Update username display
   const usernameEl = $("lobby-username");
   if (usernameEl) usernameEl.textContent = S.username || "Kullanıcı";
   $("btn-account-register-lobby").hidden = S.accountType === "permanent";
   $("btn-account-login-lobby").hidden = S.accountType === "permanent";
+  syncAdminButtons();
 
   // Render workshops
   renderLobby();
@@ -687,6 +724,7 @@ function showWelcomeScreen() {
   $("btn-account-register-welcome").hidden = S.accountType === "permanent";
   $("btn-account-login-welcome").hidden = S.accountType === "permanent";
   if ($("btn-open-lobby-guest")) $("btn-open-lobby-guest").hidden = S.accountType === "permanent";
+  syncAdminButtons();
   S.entered = true;
   S.welcomeShown = true;
   show("s-welcome");
@@ -740,12 +778,14 @@ async function route() {
 
   // Workshop selected - show app
   showApp();
+  syncAdminButtons();
   const lockGameEl = $("lock-game");
   if (lockGameEl) lockGameEl.textContent = st.game || "Oyun Atolyesi";
   $("game-name").textContent = st.game || "Oyun Atolyesi";
   if (document.activeElement !== $("st-game")) $("st-game").value = st.game || "";
   const workshop = S.workshops.find(w => w.id === S.currentWorkshop);
-  $("inv-link-value").textContent = workshop?.inviteToken || "";
+  if (typeof syncInviteSettings === "function") syncInviteSettings(workshop);
+  else $("inv-link-value").textContent = workshop?.inviteToken || "";
 
   // Check if collaborative mode is enabled for this workshop
   S.collabEnabled = st.collabEnabled === true;
@@ -1299,6 +1339,9 @@ addSafeListener($("f-register"), "submit", async e => {
 });
 
 async function logout() {
+  if (typeof clearLocalAdminSession === "function") {
+    try { await clearLocalAdminSession(); } catch (e) { /* ignore */ }
+  }
   try {
     if (S.user?.signOut) await S.user.signOut();
     if (S.user?.startGuestSession) {
@@ -1325,6 +1368,7 @@ async function logout() {
     toast("Oturum kapatılamadı. Tekrar deneyin.");
     return;
   }
+  syncAdminButtons();
   ls.del("atolye-current-workshop");
   cleanupFirebaseListeners();
   S.notes = [];
@@ -1480,9 +1524,14 @@ addSafeListener($("f-join-workshop"), "submit", async e => {
     workshop = await findWorkshopByInviteCode(code, targetWorkshopId);
   } catch (e) {
     warn("Invite lookup failed:", e);
-    err.textContent = e.message === "workshop_full"
-      ? "Atölye dolu."
-      : "Davet kodu doğrulanamadı. Bağlantınızı kontrol edip tekrar deneyin.";
+    const msg = String(e.message || "");
+    err.textContent = msg.includes("user_banned_global")
+      ? "Sistemden yasaklandığınız için atölyelere katılamazsınız."
+      : msg.includes("user_banned_workshop")
+        ? "Bu atölyeden yasaklandığınız için katılamazsınız."
+        : msg === "workshop_full"
+          ? "Atölye dolu."
+          : "Davet kodu doğrulanamadı. Bağlantınızı kontrol edip tekrar deneyin.";
     return;
   }
   if (!workshop) {
